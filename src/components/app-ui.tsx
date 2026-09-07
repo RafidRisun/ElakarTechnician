@@ -1,0 +1,200 @@
+import { useRouter } from 'expo-router';
+import { PropsWithChildren, ReactNode } from 'react';
+import {
+  KeyboardAvoidingView,
+  Platform,
+  Pressable,
+  ScrollView,
+  Text,
+  TextInput,
+  TextInputProps,
+  View,
+  ViewProps,
+} from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import tw from 'twrnc';
+
+import { useI18n } from '@/context/i18n-context';
+
+export const colors = {
+  ink: '#18181B',
+  muted: '#71717A',
+  line: '#E4E4E7',
+  accent: '#0F766E',
+  accentSoft: '#F0FDFA',
+};
+
+type ScreenProps = PropsWithChildren<{
+  scroll?: boolean;
+  keyboard?: boolean;
+  contentStyle?: ViewProps['style'];
+}>;
+
+export function Screen({ children, scroll = false, keyboard = false, contentStyle }: ScreenProps) {
+  const content = scroll ? (
+    <ScrollView
+      keyboardShouldPersistTaps="handled"
+      showsVerticalScrollIndicator={false}
+      contentContainerStyle={[tw`flex-grow px-5 pb-10`, contentStyle]}>
+      {children}
+    </ScrollView>
+  ) : (
+    <View style={[tw`flex-1 px-5`, contentStyle]}>{children}</View>
+  );
+
+  return (
+    <SafeAreaView style={tw`flex-1 bg-white`} edges={['top', 'right', 'bottom', 'left']}>
+      {keyboard ? (
+        <KeyboardAvoidingView
+          style={tw`flex-1`}
+          behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+          {content}
+        </KeyboardAvoidingView>
+      ) : (
+        content
+      )}
+    </SafeAreaView>
+  );
+}
+
+export function Header({ title, subtitle, back = true }: { title: string; subtitle?: string; back?: boolean }) {
+  const router = useRouter();
+  const { t } = useI18n();
+  return (
+    <View style={tw`pt-3 pb-6 relative`}>
+      <View style={tw`absolute right-0 top-3`}>
+        <LanguageToggle />
+      </View>
+      {back ? (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={t('back')}
+          onPress={() => router.back()}
+          hitSlop={12}
+          style={({ pressed }) => [tw`w-10 h-10 items-center justify-center -ml-2 mb-4 rounded-full`, pressed && tw`bg-gray-100`]}>
+          <Text style={tw`text-2xl text-gray-900`}>‹</Text>
+        </Pressable>
+      ) : (
+        <View style={tw`h-5`} />
+      )}
+      <Text style={tw`text-3xl font-bold tracking-tight text-gray-950`}>{title}</Text>
+      {subtitle ? <Text style={tw`text-base leading-6 text-gray-500 mt-2`}>{subtitle}</Text> : null}
+    </View>
+  );
+}
+
+export function LanguageToggle() {
+  const { language, t, toggleLanguage } = useI18n();
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={language === 'bn' ? t('switchEnglish') : t('switchBangla')}
+      onPress={toggleLanguage}
+      style={({ pressed }) => [
+        tw`h-10 min-w-14 rounded-full border border-gray-200 px-3 items-center justify-center bg-white`,
+        pressed && tw`bg-gray-50`,
+      ]}>
+      <Text style={[tw`text-sm font-bold`, { color: colors.accent }]}>{language === 'bn' ? 'EN' : 'বাংলা'}</Text>
+    </Pressable>
+  );
+}
+
+export function Button({
+  label,
+  onPress,
+  variant = 'primary',
+  disabled = false,
+}: {
+  label: string;
+  onPress: () => void;
+  variant?: 'primary' | 'secondary' | 'text';
+  disabled?: boolean;
+}) {
+  const base = tw`min-h-14 rounded-2xl items-center justify-center px-5`;
+  const background =
+    variant === 'primary'
+      ? { backgroundColor: colors.accent }
+      : variant === 'secondary'
+        ? tw`bg-white border border-gray-300`
+        : tw`bg-transparent`;
+  const labelStyle = variant === 'primary' ? tw`text-white` : tw`text-gray-900`;
+
+  return (
+    <Pressable
+      accessibilityRole="button"
+      disabled={disabled}
+      onPress={onPress}
+      style={({ pressed }) => [base, background, pressed && tw`opacity-75`, disabled && tw`opacity-40`]}>
+      <Text style={[tw`text-base font-semibold`, labelStyle]}>{label}</Text>
+    </Pressable>
+  );
+}
+
+export function Field({ label, ...props }: TextInputProps & { label: string }) {
+  return (
+    <View style={tw`mb-4`}>
+      <Text style={tw`text-sm font-medium text-gray-700 mb-2`}>{label}</Text>
+      <TextInput
+        placeholderTextColor="#A1A1AA"
+        style={[
+          tw`h-14 rounded-2xl border border-gray-200 px-4 text-base text-gray-950 bg-white`,
+          props.multiline && tw`h-24 py-4`,
+        ]}
+        {...props}
+      />
+    </View>
+  );
+}
+
+export function ChoiceChip({
+  label,
+  selected,
+  onPress,
+}: {
+  label: string;
+  selected: boolean;
+  onPress: () => void;
+}) {
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityState={{ selected }}
+      onPress={onPress}
+      style={[
+        tw`border rounded-full px-4 py-3 mr-2 mb-2`,
+        selected ? { borderColor: colors.accent, backgroundColor: colors.accentSoft } : tw`border-gray-200 bg-white`,
+      ]}>
+      <Text style={[tw`text-sm font-medium`, selected ? { color: colors.accent } : tw`text-gray-700`]}>{label}</Text>
+    </Pressable>
+  );
+}
+
+export function ProgressBar({ progress }: { progress: number }) {
+  return (
+    <View style={tw`h-2 rounded-full bg-gray-100 overflow-hidden`}>
+      <View
+        style={[
+          tw`h-full rounded-full`,
+          {
+            width: `${Math.min(100, Math.max(0, progress * 100))}%`,
+            backgroundColor: colors.accent,
+          },
+        ]}
+      />
+    </View>
+  );
+}
+
+export function InfoRow({ icon, title, detail }: { icon: ReactNode; title: string; detail: string }) {
+  return (
+    <View style={tw`flex-row items-start py-4 border-b border-gray-100`}>
+      <View style={[tw`w-10 h-10 rounded-full items-center justify-center mr-3`, { backgroundColor: colors.accentSoft }]}>
+        {typeof icon === 'string' ? <Text style={tw`text-lg`}>{icon}</Text> : icon}
+      </View>
+      <View style={tw`flex-1`}>
+        <Text style={tw`text-base font-semibold text-gray-900`}>{title}</Text>
+        <Text style={tw`text-sm leading-5 text-gray-500 mt-1`}>{detail}</Text>
+      </View>
+    </View>
+  );
+}
