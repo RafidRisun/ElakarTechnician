@@ -2,28 +2,28 @@ export const categories = [
   {
     name: 'Electrician',
     labelBn: 'ইলেকট্রিশিয়ান',
-    icon: '⚡',
+    image: require('@/assets/generated/technicians/electrical-technician-white.png'),
     description: 'Wiring, switches and electrical repairs',
     descriptionBn: 'ওয়্যারিং, সুইচ ও বৈদ্যুতিক মেরামত',
   },
   {
     name: 'Fridge Mechanic',
     labelBn: 'ফ্রিজ মেকানিক',
-    icon: '❄',
+    image: require('@/assets/generated/technicians/fridge-technician-rear-service-white.png'),
     description: 'Cooling and refrigerator repair',
     descriptionBn: 'কুলিং ও ফ্রিজ মেরামত',
   },
   {
     name: 'TV Mechanic',
     labelBn: 'টিভি মেকানিক',
-    icon: '▣',
+    image: require('@/assets/generated/technicians/tv-technician-white.png'),
     description: 'TV diagnosis and display repair',
     descriptionBn: 'টিভির সমস্যা নির্ণয় ও ডিসপ্লে মেরামত',
   },
   {
     name: 'AC Mechanic',
     labelBn: 'এসি মেকানিক',
-    icon: '◌',
+    image: require('@/assets/generated/technicians/ac-technician-white.png'),
     description: 'AC service, cleaning and repair',
     descriptionBn: 'এসি সার্ভিস, পরিষ্কার ও মেরামত',
   },
@@ -86,18 +86,18 @@ export const mechanicsByCategory: Record<ServiceCategory, Mechanic[]> = Object.f
         categoryIndex === 0
           ? person.name
           : [
-              ['Sohel Rana', 'Masud Karim', 'Arif Rahman'],
-              ['Naim Ahmed', 'Selim Mia', 'Iqbal Kabir'],
-              ['Bashir Alam', 'Shahin Reza', 'Mizanur Ali'],
-            ][categoryIndex - 1][personIndex],
+            ['Sohel Rana', 'Masud Karim', 'Arif Rahman'],
+            ['Naim Ahmed', 'Selim Mia', 'Iqbal Kabir'],
+            ['Bashir Alam', 'Shahin Reza', 'Mizanur Ali'],
+          ][categoryIndex - 1][personIndex],
       nameBn:
         categoryIndex === 0
           ? person.nameBn
           : [
-              ['সোহেল রানা', 'মাসুদ করিম', 'আরিফ রহমান'],
-              ['নাঈম আহমেদ', 'সেলিম মিয়া', 'ইকবাল কবির'],
-              ['বশির আলম', 'শাহিন রেজা', 'মিজানুর আলী'],
-            ][categoryIndex - 1][personIndex],
+            ['সোহেল রানা', 'মাসুদ করিম', 'আরিফ রহমান'],
+            ['নাঈম আহমেদ', 'সেলিম মিয়া', 'ইকবাল কবির'],
+            ['বশির আলম', 'শাহিন রেজা', 'মিজানুর আলী'],
+          ][categoryIndex - 1][personIndex],
       phone: `01${7 + ((categoryIndex + personIndex) % 3)}${12 + categoryIndex}${345678 + personIndex}`,
       badges: personIndex === 0 ? ['fundamental', 'safety'] : ['fundamental'],
     })),

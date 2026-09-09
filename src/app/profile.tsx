@@ -2,7 +2,7 @@ import { useRouter } from 'expo-router';
 import { Pressable, Text, View } from 'react-native';
 import tw from 'twrnc';
 
-import { Button, colors, LanguageToggle, Screen } from '@/components/app-ui';
+import { Button, colors, HeadingText, Screen } from '@/components/app-ui';
 import { useApp } from '@/context/app-context';
 import { useI18n } from '@/context/i18n-context';
 import { badgeDetails, BadgeType, categories } from '@/data/app-data';
@@ -29,20 +29,17 @@ export default function ProfileScreen() {
   return (
     <Screen scroll>
       <View style={tw`pt-6 flex-row items-center justify-between`}>
-        <Text style={tw`text-xl font-bold text-gray-950`}>{t('brand')}</Text>
-        <View style={tw`flex-row items-center gap-3`}>
-          <LanguageToggle />
-          <Pressable accessibilityRole="button" onPress={() => router.replace('/choose')} hitSlop={10}>
-            <Text style={tw`text-sm font-medium text-gray-500`}>{t('signOut')}</Text>
-          </Pressable>
-        </View>
+        <HeadingText style={tw`text-xl font-bold text-gray-950`}>{t('brand')}</HeadingText>
+        <Pressable accessibilityRole="button" onPress={() => router.replace('/choose')} hitSlop={10}>
+          <Text style={tw`text-sm font-medium text-gray-500`}>{t('signOut')}</Text>
+        </Pressable>
       </View>
 
       <View style={tw`items-center pt-10 pb-7`}>
         <View style={[tw`w-24 h-24 rounded-full items-center justify-center`, { backgroundColor: colors.accentSoft }]}>
           <Text style={[tw`text-3xl font-bold`, { color: colors.accent }]}>{initials}</Text>
         </View>
-        <Text style={tw`text-2xl font-bold text-gray-950 mt-4`}>{profile.name}</Text>
+        <HeadingText style={tw`text-2xl font-bold mt-4`}>{profile.name}</HeadingText>
         <View style={[tw`rounded-full px-4 py-2 mt-2`, { backgroundColor: colors.accentSoft }]}>
           <Text style={[tw`text-sm font-semibold`, { color: colors.accent }]}>
             {language === 'bn' ? service.labelBn : service.name}
@@ -51,7 +48,7 @@ export default function ProfileScreen() {
       </View>
 
       <View style={tw`flex-row items-center justify-between mb-3`}>
-        <Text style={tw`text-lg font-bold text-gray-950`}>{t('badges')}</Text>
+        <HeadingText style={tw`text-lg font-bold text-gray-950`}>{t('badges')}</HeadingText>
         <Pressable accessibilityRole="button" onPress={() => router.push('/badges')}>
           <Text style={[tw`text-sm font-semibold`, { color: colors.accent }]}>{t('viewAll')}</Text>
         </Pressable>
@@ -69,9 +66,9 @@ export default function ProfileScreen() {
             ]}>
             <Text style={tw`text-xl`}>{badges[badge] ? '✓' : '○'}</Text>
             <View>
-              <Text style={tw`text-sm font-semibold text-gray-900`}>
+              <HeadingText style={tw`text-sm font-semibold text-gray-900`}>
                 {language === 'bn' ? badgeDetails[badge].labelBn : badgeDetails[badge].label}
-              </Text>
+              </HeadingText>
               <Text style={tw`text-xs text-gray-500 mt-1`}>{badges[badge] ? t('unlocked') : t('locked')}</Text>
             </View>
           </View>
@@ -84,7 +81,7 @@ export default function ProfileScreen() {
         </View>
       ) : null}
 
-      <Text style={tw`text-lg font-bold text-gray-950 mb-2`}>{t('personalInformation')}</Text>
+      <HeadingText style={tw`text-lg font-bold text-gray-950 mb-2`}>{t('personalInformation')}</HeadingText>
       <View style={tw`border border-gray-200 rounded-2xl px-4`}>
         {profileRows.map(([label, value], index) => (
           <View

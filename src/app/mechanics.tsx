@@ -4,7 +4,7 @@ import { useLocalSearchParams } from 'expo-router';
 import { Pressable, Text, View } from 'react-native';
 import tw from 'twrnc';
 
-import { colors, Header, Screen } from '@/components/app-ui';
+import { colors, Header, HeadingText, Screen } from '@/components/app-ui';
 import { useI18n } from '@/context/i18n-context';
 import { categories, mechanicsByCategory, ServiceCategory } from '@/data/app-data';
 
@@ -38,9 +38,9 @@ export default function MechanicsScreen() {
                 style={tw`w-20 h-20 rounded-2xl bg-gray-100`}
               />
               <View style={tw`flex-1 ml-4`}>
-                <Text style={tw`text-lg font-bold text-gray-950`}>
+                <HeadingText style={tw`text-lg font-bold text-gray-950`}>
                   {language === 'bn' ? mechanic.nameBn : mechanic.name}
-                </Text>
+                </HeadingText>
                 <Text style={tw`text-sm text-gray-500 mt-1`}>
                   ⌖ {language === 'bn' ? mechanic.locationBn : mechanic.location}
                 </Text>
@@ -69,7 +69,7 @@ export default function MechanicsScreen() {
                 onPress={() => Linking.openURL(`tel:${mechanic.phone.replace(/-/g, '')}`)}
                 style={({ pressed }) => [
                   tw`h-12 rounded-full flex-row items-center justify-center px-5`,
-                  { backgroundColor: colors.accent },
+                  { backgroundColor: colors.urmi },
                   pressed && tw`opacity-75`,
                 ]}>
                 <Text style={tw`text-base font-semibold text-white`}>☎  {t('call')}</Text>

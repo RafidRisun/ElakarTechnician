@@ -2,7 +2,7 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Text, View } from 'react-native';
 import tw from 'twrnc';
 
-import { Button, colors, LanguageToggle, Screen } from '@/components/app-ui';
+import { Button, colors, HeadingText, Screen } from '@/components/app-ui';
 import { useApp } from '@/context/app-context';
 import { useI18n } from '@/context/i18n-context';
 import { badgeDetails, BadgeType } from '@/data/app-data';
@@ -28,17 +28,14 @@ export default function BadgeCompleteScreen() {
 
   return (
     <Screen scroll contentStyle={tw`py-8`}>
-      <View style={tw`items-end mb-6`}>
-        <LanguageToggle />
-      </View>
       <View style={tw`items-center`}>
         <View style={[tw`w-24 h-24 rounded-full items-center justify-center`, { backgroundColor: colors.accentSoft }]}>
           <Text style={[tw`text-4xl font-bold`, { color: colors.accent }]}>✓</Text>
         </View>
-        <Text style={[tw`text-sm font-bold uppercase tracking-widest mt-8`, { color: colors.accent }]}>{t('badgeReady')}</Text>
-        <Text style={tw`text-3xl font-bold leading-10 text-center text-gray-950 mt-3`}>
+        <HeadingText style={[tw`text-sm font-bold uppercase tracking-widest mt-8`, { color: colors.accent }]}>{t('badgeReady')}</HeadingText>
+        <HeadingText style={tw`text-3xl font-bold leading-10 text-center text-gray-950 mt-3`}>
           {language === 'bn' ? detail.titleBn : detail.title}
-        </Text>
+        </HeadingText>
         <Text style={tw`text-base leading-7 text-center text-gray-600 mt-5`}>
           {t('completionMessage', { badge: badgeLabel })}
         </Text>

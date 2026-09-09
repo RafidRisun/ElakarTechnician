@@ -2,7 +2,7 @@ import { useRouter } from 'expo-router';
 import { Pressable, Text, View } from 'react-native';
 import tw from 'twrnc';
 
-import { colors, Header, Screen } from '@/components/app-ui';
+import { colors, Header, HeadingText, Screen } from '@/components/app-ui';
 import { useApp } from '@/context/app-context';
 import { useI18n } from '@/context/i18n-context';
 import { badgeDetails, BadgeType, categories } from '@/data/app-data';
@@ -46,9 +46,9 @@ export default function BadgesScreen() {
                   <Text style={tw`text-xl`}>{unlocked ? '✓' : '◇'}</Text>
                 </View>
                 <View style={tw`flex-1`}>
-                  <Text style={tw`text-lg font-bold text-gray-950`}>
+                  <HeadingText style={tw`text-lg font-bold text-gray-950`}>
                     {language === 'bn' ? detail.titleBn : detail.title}
-                  </Text>
+                  </HeadingText>
                   <Text style={tw`text-sm leading-5 text-gray-500 mt-2`}>
                     {language === 'bn' ? detail.descriptionBn : detail.description}
                   </Text>

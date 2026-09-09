@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import tw from 'twrnc';
 
-import { Button, colors, Header, ProgressBar, Screen } from '@/components/app-ui';
+import { Button, colors, Header, HeadingText, ProgressBar, Screen } from '@/components/app-ui';
 import { useI18n } from '@/context/i18n-context';
 import { BadgeType, quizQuestions } from '@/data/app-data';
 
@@ -50,9 +50,9 @@ export default function QuizScreen() {
         </View>
         <ProgressBar progress={(index + 1) / quizQuestions.length} />
 
-        <Text style={tw`text-2xl font-bold leading-9 text-gray-950 mt-10 mb-7`}>
+        <HeadingText style={tw`text-2xl font-bold leading-9 text-gray-950 mt-10 mb-7`}>
           {language === 'bn' ? question.questionBn : question.question}
-        </Text>
+        </HeadingText>
         <View style={tw`gap-3`}>
           {(language === 'bn' ? question.optionsBn : question.options).map((option, optionIndex) => {
             const isSelected = selected === optionIndex;

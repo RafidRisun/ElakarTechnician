@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { Text, View } from 'react-native';
 import tw from 'twrnc';
 
-import { Button, colors, Header, ProgressBar, Screen } from '@/components/app-ui';
+import { Button, colors, Header, HeadingText, ProgressBar, Screen } from '@/components/app-ui';
 import { useI18n } from '@/context/i18n-context';
 import { badgeDetails, BadgeType, lessons } from '@/data/app-data';
 
@@ -49,15 +49,15 @@ export default function LessonsScreen() {
               {formatNumber(index + 1).padStart(2, language === 'bn' ? '০' : '0')}
             </Text>
           </View>
-          <Text style={tw`text-3xl font-bold leading-10 text-gray-950 mt-6`}>
+          <HeadingText style={tw`text-3xl font-bold leading-10 text-gray-950 mt-6`}>
             {language === 'bn' ? lesson.titleBn : lesson.title}
-          </Text>
+          </HeadingText>
           <Text style={tw`text-lg leading-8 text-gray-600 mt-5`}>
             {language === 'bn' ? lesson.bodyBn : lesson.body}
           </Text>
 
           <View style={tw`border-l-4 border-teal-700 bg-gray-50 rounded-r-2xl p-5 mt-8`}>
-            <Text style={tw`text-xs font-bold uppercase tracking-wider text-gray-400`}>{t('remember')}</Text>
+            <HeadingText style={tw`text-xs font-bold uppercase tracking-wider text-gray-400`}>{t('remember')}</HeadingText>
             <Text style={tw`text-base font-medium leading-6 text-gray-800 mt-2`}>
               {language === 'bn' ? lesson.takeawayBn : lesson.takeaway}
             </Text>

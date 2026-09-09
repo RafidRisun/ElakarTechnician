@@ -1,5 +1,5 @@
-import { useRouter } from 'expo-router';
-import { PropsWithChildren, ReactNode } from 'react';
+import { useRouter } from "expo-router";
+import { PropsWithChildren, ReactNode } from "react";
 import {
   KeyboardAvoidingView,
   Platform,
@@ -8,34 +8,57 @@ import {
   Text,
   TextInput,
   TextInputProps,
+  TextProps,
   View,
   ViewProps,
-} from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import tw from 'twrnc';
+} from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
+import tw from "twrnc";
 
-import { useI18n } from '@/context/i18n-context';
+import { useI18n } from "@/context/i18n-context";
 
 export const colors = {
-  ink: '#18181B',
-  muted: '#71717A',
-  line: '#E4E4E7',
-  accent: '#0F766E',
-  accentSoft: '#F0FDFA',
+  ink: "#18181B",
+  muted: "#71717A",
+  line: "#E4E4E7",
+  accent: "#0F766E",
+  accentSoft: "#F0FDFA",
+  urmi: "#265F8A",
 };
+
+export function HeadingText({ style, ...props }: TextProps) {
+  const { language } = useI18n();
+
+  return (
+    <Text
+      {...props}
+      style={[
+        style,
+        { color: colors.urmi },
+        language === "bn" && { fontFamily: "LiSubhaLetterpress" },
+      ]}
+    />
+  );
+}
 
 type ScreenProps = PropsWithChildren<{
   scroll?: boolean;
   keyboard?: boolean;
-  contentStyle?: ViewProps['style'];
+  contentStyle?: ViewProps["style"];
 }>;
 
-export function Screen({ children, scroll = false, keyboard = false, contentStyle }: ScreenProps) {
+export function Screen({
+  children,
+  scroll = false,
+  keyboard = false,
+  contentStyle,
+}: ScreenProps) {
   const content = scroll ? (
     <ScrollView
       keyboardShouldPersistTaps="handled"
       showsVerticalScrollIndicator={false}
-      contentContainerStyle={[tw`flex-grow px-5 pb-10`, contentStyle]}>
+      contentContainerStyle={[tw`flex-grow px-5 pb-10`, contentStyle]}
+    >
       {children}
     </ScrollView>
   ) : (
@@ -43,11 +66,15 @@ export function Screen({ children, scroll = false, keyboard = false, contentStyl
   );
 
   return (
-    <SafeAreaView style={tw`flex-1 bg-white`} edges={['top', 'right', 'bottom', 'left']}>
+    <SafeAreaView
+      style={tw`flex-1 bg-white`}
+      edges={["right", "bottom", "left"]}
+    >
       {keyboard ? (
         <KeyboardAvoidingView
           style={tw`flex-1`}
-          behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+          behavior={Platform.OS === "ios" ? "padding" : undefined}
+        >
           {content}
         </KeyboardAvoidingView>
       ) : (
@@ -57,29 +84,53 @@ export function Screen({ children, scroll = false, keyboard = false, contentStyl
   );
 }
 
-export function Header({ title, subtitle, back = true }: { title: string; subtitle?: string; back?: boolean }) {
+export function Header({
+  title,
+  subtitle,
+}: {
+  title: string;
+  subtitle?: string;
+}) {
+  return (
+    <View style={tw`pt-5 pb-6`}>
+      <HeadingText style={tw`text-3xl font-bold tracking-tight text-gray-950`}>
+        {title}
+      </HeadingText>
+      {subtitle ? (
+        <Text style={tw`text-base leading-6 text-gray-500 mt-2`}>
+          {subtitle}
+        </Text>
+      ) : null}
+    </View>
+  );
+}
+
+export function TopNavigation({ showBack = true }: { showBack?: boolean }) {
   const router = useRouter();
   const { t } = useI18n();
+
   return (
-    <View style={tw`pt-3 pb-6 relative`}>
-      <View style={tw`absolute right-0 top-3`}>
+    <SafeAreaView style={tw`bg-white`} edges={["top", "right", "left"]}>
+      <View style={tw`h-14 px-5 flex-row items-center justify-between`}>
+        {showBack ? (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={t("back")}
+            onPress={() => router.back()}
+            hitSlop={12}
+            style={({ pressed }) => [
+              tw`w-10 h-10 items-center justify-center -ml-2 rounded-full`,
+              pressed && tw`bg-gray-100`,
+            ]}
+          >
+            <Text style={[tw`text-2xl`, { color: colors.urmi }]}>‹</Text>
+          </Pressable>
+        ) : (
+          <View style={tw`w-10`} />
+        )}
         <LanguageToggle />
       </View>
-      {back ? (
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={t('back')}
-          onPress={() => router.back()}
-          hitSlop={12}
-          style={({ pressed }) => [tw`w-10 h-10 items-center justify-center -ml-2 mb-4 rounded-full`, pressed && tw`bg-gray-100`]}>
-          <Text style={tw`text-2xl text-gray-900`}>‹</Text>
-        </Pressable>
-      ) : (
-        <View style={tw`h-5`} />
-      )}
-      <Text style={tw`text-3xl font-bold tracking-tight text-gray-950`}>{title}</Text>
-      {subtitle ? <Text style={tw`text-base leading-6 text-gray-500 mt-2`}>{subtitle}</Text> : null}
-    </View>
+    </SafeAreaView>
   );
 }
 
@@ -88,13 +139,18 @@ export function LanguageToggle() {
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={language === 'bn' ? t('switchEnglish') : t('switchBangla')}
+      accessibilityLabel={
+        language === "bn" ? t("switchEnglish") : t("switchBangla")
+      }
       onPress={toggleLanguage}
       style={({ pressed }) => [
         tw`h-10 min-w-14 rounded-full border border-gray-200 px-3 items-center justify-center bg-white`,
         pressed && tw`bg-gray-50`,
-      ]}>
-      <Text style={[tw`text-sm font-bold`, { color: colors.accent }]}>{language === 'bn' ? 'EN' : 'বাংলা'}</Text>
+      ]}
+    >
+      <Text style={[tw`text-sm font-bold`, { color: colors.urmi }]}>
+        {language === "bn" ? "EN" : "বাংলা"}
+      </Text>
     </Pressable>
   );
 }
@@ -102,29 +158,35 @@ export function LanguageToggle() {
 export function Button({
   label,
   onPress,
-  variant = 'primary',
+  variant = "primary",
   disabled = false,
 }: {
   label: string;
   onPress: () => void;
-  variant?: 'primary' | 'secondary' | 'text';
+  variant?: "primary" | "secondary" | "text";
   disabled?: boolean;
 }) {
   const base = tw`min-h-14 rounded-2xl items-center justify-center px-5`;
   const background =
-    variant === 'primary'
-      ? { backgroundColor: colors.accent }
-      : variant === 'secondary'
+    variant === "primary"
+      ? { backgroundColor: colors.urmi }
+      : variant === "secondary"
         ? tw`bg-white border border-gray-300`
         : tw`bg-transparent`;
-  const labelStyle = variant === 'primary' ? tw`text-white` : tw`text-gray-900`;
+  const labelStyle = variant === "primary" ? tw`text-white` : tw`text-gray-900`;
 
   return (
     <Pressable
       accessibilityRole="button"
       disabled={disabled}
       onPress={onPress}
-      style={({ pressed }) => [base, background, pressed && tw`opacity-75`, disabled && tw`opacity-40`]}>
+      style={({ pressed }) => [
+        base,
+        background,
+        pressed && tw`opacity-75`,
+        disabled && tw`opacity-40`,
+      ]}
+    >
       <Text style={[tw`text-base font-semibold`, labelStyle]}>{label}</Text>
     </Pressable>
   );
@@ -162,9 +224,19 @@ export function ChoiceChip({
       onPress={onPress}
       style={[
         tw`border rounded-full px-4 py-3 mr-2 mb-2`,
-        selected ? { borderColor: colors.accent, backgroundColor: colors.accentSoft } : tw`border-gray-200 bg-white`,
-      ]}>
-      <Text style={[tw`text-sm font-medium`, selected ? { color: colors.accent } : tw`text-gray-700`]}>{label}</Text>
+        selected
+          ? { borderColor: colors.accent, backgroundColor: colors.accentSoft }
+          : tw`border-gray-200 bg-white`,
+      ]}
+    >
+      <Text
+        style={[
+          tw`text-sm font-medium`,
+          selected ? { color: colors.accent } : tw`text-gray-700`,
+        ]}
+      >
+        {label}
+      </Text>
     </Pressable>
   );
 }
@@ -185,14 +257,33 @@ export function ProgressBar({ progress }: { progress: number }) {
   );
 }
 
-export function InfoRow({ icon, title, detail }: { icon: ReactNode; title: string; detail: string }) {
+export function InfoRow({
+  icon,
+  title,
+  detail,
+}: {
+  icon: ReactNode;
+  title: string;
+  detail: string;
+}) {
   return (
     <View style={tw`flex-row items-start py-4 border-b border-gray-100`}>
-      <View style={[tw`w-10 h-10 rounded-full items-center justify-center mr-3`, { backgroundColor: colors.accentSoft }]}>
-        {typeof icon === 'string' ? <Text style={tw`text-lg`}>{icon}</Text> : icon}
+      <View
+        style={[
+          tw`w-10 h-10 rounded-full items-center justify-center mr-3`,
+          { backgroundColor: colors.accentSoft },
+        ]}
+      >
+        {typeof icon === "string" ? (
+          <Text style={tw`text-lg`}>{icon}</Text>
+        ) : (
+          icon
+        )}
       </View>
       <View style={tw`flex-1`}>
-        <Text style={tw`text-base font-semibold text-gray-900`}>{title}</Text>
+        <HeadingText style={tw`text-base font-semibold text-gray-900`}>
+          {title}
+        </HeadingText>
         <Text style={tw`text-sm leading-5 text-gray-500 mt-1`}>{detail}</Text>
       </View>
     </View>
