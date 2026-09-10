@@ -3,10 +3,12 @@ import { Text, View } from 'react-native';
 import tw from 'twrnc';
 
 import { Button, Header, InfoRow, Screen } from '@/components/app-ui';
+import { useApp } from '@/context/app-context';
 import { useI18n } from '@/context/i18n-context';
 
 export default function WorkOnboardingScreen() {
   const router = useRouter();
+  const { profile } = useApp();
   const { t } = useI18n();
 
   return (
@@ -20,7 +22,7 @@ export default function WorkOnboardingScreen() {
         </View>
       </View>
       <View style={tw`pb-3 gap-3`}>
-        <Button label={t('getStarted')} onPress={() => router.push('/auth')} />
+        <Button label={profile ? t('returnProfile') : t('getStarted')} onPress={() => router.push(profile ? '/profile' : '/auth')} />
         <Text style={tw`text-xs text-center text-gray-400`}>{t('profileFewMinutes')}</Text>
       </View>
     </Screen>

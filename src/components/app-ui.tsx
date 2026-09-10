@@ -57,12 +57,12 @@ export function Screen({
     <ScrollView
       keyboardShouldPersistTaps="handled"
       showsVerticalScrollIndicator={false}
-      contentContainerStyle={[tw`flex-grow px-5 pb-10`, contentStyle]}
+      contentContainerStyle={[tw`flex-grow px-5 pb-10`, { width: "100%", maxWidth: 760, alignSelf: "center" }, contentStyle]}
     >
       {children}
     </ScrollView>
   ) : (
-    <View style={[tw`flex-1 px-5`, contentStyle]}>{children}</View>
+    <View style={[tw`flex-1 px-5`, { width: "100%", maxWidth: 760, alignSelf: "center" }, contentStyle]}>{children}</View>
   );
 
   return (
@@ -116,7 +116,7 @@ export function TopNavigation({ showBack = true }: { showBack?: boolean }) {
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={t("back")}
-            onPress={() => router.back()}
+            onPress={() => router.canGoBack() ? router.back() : router.replace("/choose")}
             hitSlop={12}
             style={({ pressed }) => [
               tw`w-10 h-10 items-center justify-center -ml-2 rounded-full`,
@@ -179,6 +179,7 @@ export function Button({
     <Pressable
       accessibilityRole="button"
       disabled={disabled}
+      accessibilityState={{ disabled }}
       onPress={onPress}
       style={({ pressed }) => [
         base,
@@ -197,6 +198,7 @@ export function Field({ label, ...props }: TextInputProps & { label: string }) {
     <View style={tw`mb-4`}>
       <Text style={tw`text-sm font-medium text-gray-700 mb-2`}>{label}</Text>
       <TextInput
+        accessibilityLabel={label}
         placeholderTextColor="#A1A1AA"
         style={[
           tw`h-14 rounded-2xl border border-gray-200 px-4 text-base text-gray-950 bg-white`,

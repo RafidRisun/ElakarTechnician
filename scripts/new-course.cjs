@@ -1,0 +1,21 @@
+const fs = require('node:fs');
+const path = require('node:path');
+const [badge, service] = process.argv.slice(2);
+const services = ['all', 'Electrician', 'Fridge Mechanic', 'AC Mechanic', 'TV Mechanic'];
+if (!['fundamental', 'safety'].includes(badge) || !services.includes(service)) {
+  console.error('Usage: npm run course:draft -- fundamental "Electrician" (or safety "all")');
+  process.exit(1);
+}
+const draft = {
+  badge, service, title: '', titleBn: '',
+  lessons: [{ title: '', titleBn: '', body: '', bodyBn: '' }],
+  questions: Array.from({ length: 10 }, () => ({
+    questionText: '', questionBn: '', options: ['', '', '', ''], optionsBn: ['', '', '', ''], answer: -1,
+  })),
+};
+const folder = path.resolve(__dirname, '../.local');
+fs.mkdirSync(folder, { recursive: true });
+const output = path.join(folder, 'course-' + badge + '-' + service.toLowerCase().replaceAll(' ', '-') + '.json');
+fs.writeFileSync(output, JSON.stringify(draft, null, 2) + '\n', { flag: 'wx' });
+console.log('Blank draft created at ' + output);
+console.log('Fill both languages and correct answers, then follow docs/course-content.md. The published catalog was not changed.');

@@ -4,7 +4,7 @@ Read the exact versioned docs at https://docs.expo.dev/versions/v57.0.0/ before 
 
 ## Project context
 
-Elakar Technician (repository: ElakarMechanic) is an existing Expo 57 / React Native / TypeScript prototype. Preserve the Bengali-first interface and English support unless the user requests a change.
+Elakar Technician (repository: ElakarMechanic) is an existing Expo 57 / React Native / TypeScript application with a .NET 10 API under backend. Preserve the Bengali-first interface and English support unless the user requests a change.
 
 - Read docs/product.md for product scope, observed behavior, and open decisions.
 - Read docs/architecture.md when a task affects data, navigation, integrations, or application structure.
@@ -15,7 +15,7 @@ Elakar Technician (repository: ElakarMechanic) is an existing Expo 57 / React Na
 
 - Reuse routes in src/app, shared UI in src/components, and existing twrnc styling patterns.
 - Reuse the language context and translation/data patterns for user-facing text.
-- Inspect existing code before planning changes. Current listings, authentication, badges, and payment contain demo behavior; see the architecture note.
+- Inspect existing code before planning changes. Listings, accounts and awards now use the API. Only phone verification/payment are intentionally simulated, and course data is intentionally empty; see the architecture note.
 - Keep feature changes focused. Explain any new dependency or service through the requirement it solves.
 - Use the elakar-plan skill when useful for substantial planning. Small edits do not require a new plan.
 
@@ -27,7 +27,7 @@ For application changes, select checks appropriate to the changed behavior:
     npx tsc --noEmit
     npx expo export --platform web
 
-There is currently no automated test script in package.json. Add meaningful behavior coverage when warranted. The checks above do not test authentication, payment, geolocation, or device behavior.
+Use npm run backend:build and npm run test:api for backend behavior. npm run test:web exercises the local browser journey. See README.md for prerequisites. The checks above do not replace real Android/iOS device checks.
 
 Check affected screens in both languages and on the target device when applicable. For documentation-only changes, check links, accuracy, and the diff; an app build is unnecessary.
 

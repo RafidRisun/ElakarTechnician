@@ -1,61 +1,61 @@
-import { createContext, PropsWithChildren, useContext, useMemo, useState } from 'react';
-
+import { createContext, PropsWithChildren, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { BadgeType, ServiceCategory } from '@/data/app-data';
+import { api, ApiError, loadToken, onSessionExpired, Point, ProviderProfile, saveToken } from '@/lib/api';
 
-export type ProviderProfile = {
-  name: string;
-  address: string;
-  phone: string;
-  workshopAddress: string;
-  gender: string;
-  dateOfBirth: string;
-  service: ServiceCategory;
-};
-
-const sampleProfile: ProviderProfile = {
-  name: 'Rafiq Hasan',
-  address: 'Block C, Mirpur 10, Dhaka',
-  phone: '01712-345678',
-  workshopAddress: 'Rafiq Electric Works, Mirpur 10',
-  gender: 'Male',
-  dateOfBirth: '15/04/1993',
-  service: 'Electrician',
-};
-
+type Registration = Point & { name: string; phone: string; password: string; service: ServiceCategory; area: string };
 type AppContextValue = {
-  profile: ProviderProfile;
+  profile: ProviderProfile | null; loading: boolean; authError: string | null;
   badges: Record<BadgeType, boolean>;
-  register: (profile: ProviderProfile) => void;
-  signInDemo: (phone: string) => void;
-  unlockBadge: (badge: BadgeType) => void;
+  register: (details: Registration) => Promise<void>;
+  signIn: (phone: string, password: string) => Promise<void>;
+  signOut: () => Promise<void>;
+  refresh: () => Promise<void>;
+  setProfile: (profile: ProviderProfile) => void;
 };
-
 const AppContext = createContext<AppContextValue | null>(null);
-
 export function AppProvider({ children }: PropsWithChildren) {
-  const [profile, setProfile] = useState(sampleProfile);
-  const [badges, setBadges] = useState<Record<BadgeType, boolean>>({
-    fundamental: false,
-    safety: false,
-  });
-
-  const value = useMemo<AppContextValue>(
-    () => ({
-      profile,
-      badges,
-      register: (nextProfile) => {
-        setProfile(nextProfile);
-        setBadges({ fundamental: false, safety: false });
-      },
-      signInDemo: (phone) => setProfile((current) => ({ ...current, phone: phone || current.phone })),
-      unlockBadge: (badge) => setBadges((current) => ({ ...current, [badge]: true })),
-    }),
-    [badges, profile],
-  );
-
+  const [profile, setProfile] = useState<ProviderProfile | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [authError, setAuthError] = useState<string | null>(null);
+  const generation = useRef(0);
+  const refresh = useCallback(() => {
+    const request = ++generation.current;
+    return loadToken().then(() => api<ProviderProfile>('/me'))
+      .then(value => { if (request === generation.current) { setProfile(value); setAuthError(null); } })
+      .catch(async error => {
+        if (request !== generation.current) return;
+        if (error instanceof ApiError && error.status === 401) { setProfile(null); setAuthError(null); await saveToken(null); }
+        else setAuthError(error instanceof ApiError ? error.code : 'network_error');
+      })
+      .finally(() => { if (request === generation.current) setLoading(false); });
+  }, []);
+  useEffect(() => {
+    void refresh();
+    const started = generation.current;
+    const unsubscribe = onSessionExpired(() => setProfile(null));
+    return () => { generation.current = started + 1; unsubscribe(); };
+  }, [refresh]);
+  const value = useMemo<AppContextValue>(() => ({
+    profile, loading, authError, refresh, setProfile,
+    badges: { fundamental: !!profile?.badges.includes('fundamental'), safety: !!profile?.badges.includes('safety') },
+    register: async details => {
+      generation.current++;
+      const result = await api<{ token: string | null; profile: ProviderProfile }>('/auth/register', { method: 'POST', body: details });
+      await saveToken(result.token); setProfile(result.profile); setAuthError(null); setLoading(false);
+    },
+    signIn: async (phone, password) => {
+      generation.current++;
+      const result = await api<{ token: string | null; profile: ProviderProfile }>('/auth/login', { method: 'POST', body: { phone, password } });
+      await saveToken(result.token); setProfile(result.profile); setAuthError(null); setLoading(false);
+    },
+    signOut: async () => {
+      generation.current++;
+      await api('/auth/logout', { method: 'POST' });
+      await saveToken(null); setProfile(null);
+    },
+  }), [profile, loading, authError, refresh]);
   return <AppContext.Provider value={value}>{children}</AppContext.Provider>;
 }
-
 export function useApp() {
   const value = useContext(AppContext);
   if (!value) throw new Error('useApp must be used inside AppProvider');

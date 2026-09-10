@@ -1,62 +1,51 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useState } from 'react';
 import { Text, View } from 'react-native';
 import tw from 'twrnc';
-
-import { Button, colors, HeadingText, Screen } from '@/components/app-ui';
+import { Button, Header, Screen } from '@/components/app-ui';
+import { ErrorNotice, errorCode, Loading, SessionGate } from '@/components/feedback';
 import { useApp } from '@/context/app-context';
 import { useI18n } from '@/context/i18n-context';
-import { badgeDetails, BadgeType } from '@/data/app-data';
-
-function getBadge(value?: string): BadgeType {
-  return value === 'fundamental' ? 'fundamental' : 'safety';
-}
+import { useApiResource } from '@/hooks/use-api-resource';
+import { api, Attempt, ProviderProfile } from '@/lib/api';
 
 export default function BadgeCompleteScreen() {
+  const { attempt: attemptId } = useLocalSearchParams<{ attempt?: string }>();
+  const { profile, setProfile } = useApp();
+  const { t, formatNumber } = useI18n();
   const router = useRouter();
-  const params = useLocalSearchParams<{ badge?: string; score?: string }>();
-  const badge = getBadge(params.badge);
-  const { unlockBadge } = useApp();
-  const { formatNumber, language, t } = useI18n();
-  const score = Number(params.score ?? 0);
-  const detail = badgeDetails[badge];
-  const badgeLabel = language === 'bn' ? detail.labelBn : detail.label.toUpperCase();
-
-  const unlock = () => {
-    unlockBadge(badge);
-    router.replace('/profile');
+  const { data: attempt, setData: setAttempt, loading, error: loadError, reload } = useApiResource<Attempt>(profile && attemptId ? '/attempts/' + encodeURIComponent(attemptId) : null, profile?.id);
+  const [busy, setBusy] = useState(false);
+  const [actionError, setError] = useState<string | null>(null);
+  const error = actionError || loadError || (!attemptId ? 'not_found' : null);
+  if (!profile) return <SessionGate />;
+  const pay = async () => {
+    if (!attempt) return;
+    setBusy(true); setError(null);
+    try {
+      setProfile(await api<ProviderProfile>('/attempts/' + attempt.id + '/pay-demo', { method: 'POST', body: { confirmSimulation: true } }));
+      setAttempt({ ...attempt, paid: true });
+    } catch (e) { setError(errorCode(e)); } finally { setBusy(false); }
   };
-
-  return (
-    <Screen scroll contentStyle={tw`py-8`}>
-      <View style={tw`items-center`}>
-        <View style={[tw`w-24 h-24 rounded-full items-center justify-center`, { backgroundColor: colors.accentSoft }]}>
-          <Text style={[tw`text-4xl font-bold`, { color: colors.accent }]}>✓</Text>
-        </View>
-        <HeadingText style={[tw`text-sm font-bold uppercase tracking-widest mt-8`, { color: colors.accent }]}>{t('badgeReady')}</HeadingText>
-        <HeadingText style={tw`text-3xl font-bold leading-10 text-center text-gray-950 mt-3`}>
-          {language === 'bn' ? detail.titleBn : detail.title}
-        </HeadingText>
-        <Text style={tw`text-base leading-7 text-center text-gray-600 mt-5`}>
-          {t('completionMessage', { badge: badgeLabel })}
-        </Text>
-
-        <View style={tw`w-full flex-row rounded-2xl bg-gray-50 mt-7 p-5`}>
-          <View style={tw`flex-1 border-r border-gray-200 items-center`}>
-            <Text style={tw`text-2xl font-bold text-gray-950`}>{formatNumber(score)}/{formatNumber(10)}</Text>
-            <Text style={tw`text-xs text-gray-500 mt-1`}>{t('quizScore')}</Text>
-          </View>
-          <View style={tw`flex-1 items-center`}>
-            <Text style={tw`text-2xl font-bold text-gray-950`}>{t('price')}</Text>
-            <Text style={tw`text-xs text-gray-500 mt-1`}>{t('oneTimePrice')}</Text>
-          </View>
-        </View>
-
-        <View style={tw`w-full mt-8 gap-3`}>
-          <Button label={t('unlockBkash')} onPress={unlock} />
-          <Button label={t('maybeLater')} variant="text" onPress={() => router.replace('/profile')} />
-        </View>
-        <Text style={tw`text-xs text-center text-gray-400 mt-4`}>{t('demoPayment')}</Text>
-      </View>
-    </Screen>
-  );
+  return <Screen scroll>
+    <Header title={attempt?.paid ? t('badgeAwarded') : attempt?.passed ? t('quizPass') : t('quizScore')} />
+    {loading ? <Loading /> : <>
+      <ErrorNotice code={error} />
+      {!attempt && error && <Button label={t('retry')} onPress={reload} />}
+      {attempt && <View style={tw`gap-5`}>
+        <Text style={tw`text-5xl font-bold text-center text-teal-800 my-5`}>{formatNumber(attempt.score)}/{formatNumber(10)}</Text>
+        {attempt.paid ? <>
+          <Text style={tw`text-gray-600 leading-6`}>{t('badgeAwardedDetail')}</Text>
+          <Button label={t('returnProfile')} onPress={() => router.replace('/profile')} />
+        </> : !attempt.passed ? <>
+          <Text style={tw`text-gray-600 leading-6`}>{t('quizFailedDetail')}</Text>
+          <Button label={t('reviewLessons')} onPress={() => router.replace({ pathname: '/lessons', params: { badge: attempt.badge } })} />
+        </> : <>
+          <View style={tw`bg-amber-50 rounded-3xl p-5`}><Text style={tw`text-amber-900 leading-6`}>{t('demoPaymentNotice')}</Text></View>
+          <Button label={busy ? t('loading') : t('demoUnlock')} onPress={() => void pay()} disabled={busy} />
+          <Button label={t('maybeLater')} variant="secondary" onPress={() => router.replace('/badges')} disabled={busy} />
+        </>}
+      </View>}
+    </>}
+  </Screen>;
 }

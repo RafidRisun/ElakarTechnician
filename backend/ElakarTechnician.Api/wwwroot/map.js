@@ -1,0 +1,33 @@
+/* Leaflet map shared by web iframe and the native WebView. */
+(async function () {
+  const params = new URLSearchParams(location.search);
+  const bn = params.get('language') === 'bn';
+  const lat = Number(params.get('latitude') || 23.8103);
+  const lon = Number(params.get('longitude') || 90.4125);
+  const parentOrigin = params.get('parentOrigin');
+  const hint = document.getElementById('hint');
+  hint.textContent = bn ? 'মানচিত্রে চাপ দিয়ে অবস্থান বেছে নিন' : 'Tap the map to choose a location';
+  const map = L.map('map').setView([lat, lon], params.has('latitude') ? 16 : 12);
+  const marker = L.marker([lat, lon], { draggable: true, icon: L.divIcon({ className: 'pin', iconSize: [28, 28], iconAnchor: [14, 14] }) }).addTo(map);
+  const circle = L.circle([lat, lon], { radius: 500, color: '#265f8a', weight: 1, fillOpacity: 0.06 }).addTo(map);
+  function select(point) {
+    marker.setLatLng(point);
+    circle.setLatLng(point);
+    const message = JSON.stringify({ type: 'elakar-location', latitude: point.lat, longitude: point.lng });
+    if (window.ReactNativeWebView) window.ReactNativeWebView.postMessage(message);
+    else if (parentOrigin) window.parent.postMessage(message, parentOrigin);
+  }
+  map.on('click', e => select(e.latlng));
+  marker.on('dragend', () => select(marker.getLatLng()));
+  try {
+    const response = await fetch('/api/config');
+    if (!response.ok) throw new Error('config');
+    const config = await response.json();
+    L.tileLayer(config.tileUrl, {
+      maxZoom: 19,
+      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors'
+    }).on('tileerror', () => { hint.textContent = bn ? 'মানচিত্র লোড হয়নি। আবার চেষ্টা করুন।' : 'Map tiles unavailable. Please try again.'; }).addTo(map);
+  } catch {
+    hint.textContent = bn ? 'মানচিত্র লোড হয়নি। আবার চেষ্টা করুন।' : 'Map unavailable. Please try again.';
+  }
+})();

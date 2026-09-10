@@ -1,0 +1,140 @@
+/* Run against the local demo API and Expo web server. Only the account created here is deleted. */
+const { chromium } = require('playwright');
+const fs = require('node:fs');
+const path = require('node:path');
+const { execFileSync } = require('node:child_process');
+const root = path.resolve(__dirname, '..');
+const web = process.env.ELAKAR_WEB_URL || 'http://localhost:8081';
+const output = path.join(root, '.local/ui-checks');
+fs.mkdirSync(output, { recursive: true });
+let accountId;
+let browser;
+let count = 0;
+function check(value, label) { if (!value) throw new Error(label); console.log('PASS ' + label); count++; }
+async function english(page) {
+  const button = page.getByRole('button', { name: 'ইংরেজিতে দেখুন', exact: true });
+  if (await button.count()) await button.click();
+}
+async function visible(page, text) { await page.getByText(text, { exact: true }).first().waitFor({state:'visible'}); }
+async function run() {
+  browser = await chromium.launch({ headless: true, channel: process.env.ELAKAR_BROWSER_CHANNEL || 'chrome' });
+  const context = await browser.newContext({ viewport: { width: 1280, height: 900 }, geolocation: { latitude: 23.8103, longitude: 90.4125 }, permissions: ['geolocation'] });
+  const page = await context.newPage();
+  page.setDefaultTimeout(20000);
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  await page.goto(web + '/auth');
+  await visible(page, 'আপনার প্রোফাইল তৈরি করুন');
+  await page.screenshot({ path: path.join(output, 'auth-bn.png') });
+  check(true, 'Bengali registration screen renders');
+  await english(page);
+  await page.getByLabel('Full name', { exact: true }).fill('UI Test Technician');
+  const phone = '019' + Date.now().toString().slice(-8);
+  const password = 'Local-ui-test-only!234';
+  await page.getByLabel('Phone number', { exact: true }).fill(phone);
+  await page.getByLabel('Password', { exact: true }).fill(password);
+  await page.getByRole('button', { name: 'Electrician', exact: true }).click();
+  await page.getByLabel('Approximate area', { exact: true }).fill('UI test area');
+  await page.getByRole('button', { name: 'Use my GPS location', exact: true }).click();
+  await page.getByRole('button', { name: 'Confirm this pin', exact: true }).waitFor();
+  await page.frameLocator('iframe[title="OpenStreetMap"]').locator('#map').click({ position: { x: 350, y: 160 } });
+  await page.getByRole('button', { name: 'Confirm this pin', exact: true }).click();
+  check(await page.getByRole('button', { name: '✓ Location confirmed', exact: true }).isDisabled(), 'GPS plus explicit adjusted-pin confirmation');
+  const registration = page.waitForResponse(response => response.url().endsWith('/api/auth/register') && response.request().method() === 'POST');
+  await page.getByRole('button', { name: 'Create profile', exact: true }).click();
+  const response = await registration;
+  if (response.status() !== 201) throw new Error('Registration failed: ' + await response.text());
+  const registrationProfile = (await response.json()).profile;
+  accountId = registrationProfile.id;
+  await visible(page, 'UI Test Technician');
+  await page.getByRole('button', { name: 'Complete demo verification', exact: true }).click();
+  await visible(page, 'Phone verification simulated');
+  check(true, 'registration and clearly simulated verification persist');
+  const chooser = page.waitForEvent('filechooser');
+  await page.getByRole('button', { name: 'Choose profile photo', exact: true }).click();
+  await (await chooser).setFiles(path.join(root, 'assets/images/logo.png'));
+  await page.locator('img[alt="UI Test Technician"]').waitFor();
+  check(true, 'profile photo uploads and renders');
+  await page.getByRole('button', { name: 'Edit profile and location', exact: true }).click();
+  await page.getByLabel('Approximate area', { exact: true }).fill('UI updated area');
+  await page.getByRole('button', { name: 'Save changes', exact: true }).click();
+  await visible(page, 'Profile saved');
+  check(true, 'profile changes are saved');
+  await page.getByRole('button', { name: 'Your badges', exact: true }).click();
+  await page.getByRole('button', { name: /Service Fundamental Badge/ }).click();
+  await visible(page, 'Course material is coming soon');
+  check(await page.getByRole('button', { name: 'Study module', exact: true }).count() === 0, 'empty catalog cannot launch invented lessons');
+  await page.getByRole('button', { name: 'বাংলায় দেখুন', exact: true }).click();
+  await visible(page, 'কোর্সের উপকরণ শিগগির আসছে');
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.screenshot({ path: path.join(output, 'empty-course-bn-mobile.png') });
+  check(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), 'Bengali empty state fits a phone-size viewport');
+  await page.goto(web + '/profile');
+  await english(page);
+  await visible(page, 'UI Test Technician');
+  check(true, 'HttpOnly session survives page reload');
+  await page.getByRole('button', { name: 'Sign out', exact: true }).click();
+  await page.goto(web + '/profile');
+  await english(page);
+  await page.getByRole('button', { name: 'Sign in', exact: true }).waitFor();
+  check(await page.getByText('UI Test Technician', { exact: true }).count() === 0, 'sign-out protects the private profile');
+  await page.getByRole('button', { name: 'Sign in', exact: true }).click();
+  await page.getByRole('tab', { name: 'Sign in', exact: true }).click();
+  await page.getByLabel('Phone number', { exact: true }).fill(phone);
+  await page.getByLabel('Password', { exact: true }).fill('incorrect-password');
+  await page.getByRole('button', { name: 'Sign in', exact: true }).click();
+  await visible(page, 'Phone number or password is incorrect.');
+  await page.getByLabel('Password', { exact: true }).fill(password);
+  await page.getByRole('button', { name: 'Sign in', exact: true }).click();
+  await visible(page, 'UI Test Technician');
+  await page.getByRole('button', { name: 'Sign out', exact: true }).click();
+  check(true, 'invalid login feedback and real password sign-in work');
+
+  const guest = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  const guestPage = await guest.newPage();
+  guestPage.setDefaultTimeout(20000);
+  guestPage.on('pageerror', error => errors.push(error.message));
+  await guestPage.goto(web + '/mechanics?category=Electrician');
+  await english(guestPage);
+  await guestPage.getByRole('button', { name: 'Use my GPS location', exact: true }).click();
+  await visible(guestPage, 'GPS is unavailable or permission was denied. Select a location on the map.');
+  await guestPage.locator('iframe').focus();
+  await guestPage.locator('iframe').scrollIntoViewIfNeeded();
+  const mapBox = await guestPage.locator('iframe').boundingBox();
+  await guestPage.mouse.click(mapBox.x + mapBox.width / 2, mapBox.y + mapBox.height / 2);
+  await guestPage.getByRole('button', { name: 'Confirm this pin', exact: true }).click();
+  await guestPage.getByRole('button', { name: 'Find technicians', exact: true }).click();
+  await guestPage.getByRole('button', { name: 'Change search location', exact: true }).waitFor();
+  await guestPage.screenshot({path:path.join(output, 'guest-before-results.png')});
+  await visible(guestPage, 'UI Test Technician');
+  await guestPage.getByRole('button', { name: 'Call UI Test Technician', exact: true }).waitFor();
+  await guestPage.screenshot({ path: path.join(output, 'guest-results-en-mobile.png') });
+  check(true, 'guest with denied GPS finds signed-out provider through manual map selection');
+  check(await guestPage.getByText('UI updated area', { exact: true }).count() > 0, 'only updated public area is displayed');
+  await guestPage.getByRole('button', { name: 'বাংলায় দেখুন', exact: true }).click();
+  await visible(guestPage, '৫০০ মিটারের মধ্যে টেকনিশিয়ান');
+  await guestPage.screenshot({ path: path.join(output, 'guest-results-bn-mobile.png') });
+  check(await guestPage.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), 'Bengali results fit the mobile viewport');
+  await guestPage.goto(web + '/mechanics?category=TV%20Mechanic');
+  await english(guestPage);
+  await guestPage.frameLocator('iframe[title="OpenStreetMap"]').locator('#map').click({ position: { x: 175, y: 160 } });
+  await guestPage.getByRole('button', { name: 'Confirm this pin', exact: true }).click();
+  await guestPage.getByRole('button', { name: 'Find technicians', exact: true }).click();
+  await visible(guestPage, 'No providers found within 500 m');
+  check(true, 'empty results retain the fixed radius');
+  check(errors.length === 0, 'no browser runtime errors: ' + errors.join('; '));
+  console.log('\n' + count + ' web checks passed. Screenshots: .local/ui-checks');
+}
+run().catch(error => { console.error(error); process.exitCode = 1; }).finally(async () => {
+  if (browser) await browser.close();
+  if (accountId) {
+    if (!/^[0-9a-f-]{36}$/i.test(accountId)) throw new Error('Invalid cleanup account ID');
+    const password = fs.readFileSync(path.join(root, '.local/db-password.txt'), 'utf8').trim();
+    const psql = path.join(root, '.local/pgsql/bin/psql.exe');
+    execFileSync(psql, ['-h','127.0.0.1','-p','55432','-U','elakar','-d','elakar','-v','ON_ERROR_STOP=1','-c',
+      "DELETE FROM providers WHERE id='" + accountId + "' AND name='UI Test Technician'"], {env:{...process.env,PGPASSWORD:password},stdio:'pipe'});
+    const uploads = path.join(root, 'backend/ElakarTechnician.Api/wwwroot/uploads');
+    if (fs.existsSync(uploads)) for (const file of fs.readdirSync(uploads))
+      if (file.startsWith(accountId + '-')) fs.unlinkSync(path.join(uploads, file));
+  }
+});

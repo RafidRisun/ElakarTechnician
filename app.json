@@ -30,6 +30,21 @@
           "image": "./assets/images/logo.png",
           "imageWidth": 160
         }
+      ],
+      "expo-secure-store",
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Allow Elakar Technician to find nearby technicians or save your service location."
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Allow Elakar Technician to choose your provider profile photo.",
+          "cameraPermission": false,
+          "microphonePermission": false
+        }
       ]
     ],
     "experiments": {

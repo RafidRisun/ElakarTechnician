@@ -1,6 +1,6 @@
 # Elakar Technician product brief
 
-Status: Initial product brief agreed. Course material and delivery/hosting details remain open.
+Status: Agreed demo implemented locally. Course and quiz data intentionally empty; device validation and hosting remain open.
 
 Last updated: 2026-09-10.
 
@@ -31,25 +31,19 @@ The public app name is **Elakar Technician**. Refine the current visual design. 
 
 **Customer — confirmed:** Choose a service, search near a location, view relevant providers, and use a phone contact action. Customers browse as guests and do not need an account.
 
-**Provider — confirmed in part:** Register with a service and a searchable location saved in the database. Location capture is GPS with a confirmed/adjusted map pin. Providers have real phone/password accounts. For the portfolio demo, completing a clearly labelled simulated phone-verification step makes a provider eligible for discovery. This does not prove real phone ownership. Password recovery is outside this milestone. Later profile/location editing behavior can be specified when that feature is planned.
+**Provider — confirmed in part:** Register with a service and a searchable location saved in the database. Location capture is GPS with a confirmed/adjusted map pin. Providers have real phone/password accounts. For the portfolio demo, completing a clearly labelled simulated phone-verification step makes a provider eligible for discovery. This does not prove real phone ownership. Password recovery is outside this milestone. The implemented profile screen lets providers update their name, photo, approximate area, and saved map location.
 
 **Portfolio viewer — proposed:** Be able to understand and try the key flow with clearly identified demo data. Hosting and demonstration setup remain open.
 
-## Current prototype
+## Current implementation
 
-| Area | Observed behavior | Difference from the intended milestone |
-| --- | --- | --- |
-| Categories | Four confirmed categories already exist | Preserve them |
-| Listings | Bundled sample mechanics and area labels | Replace the search data source with database-backed geolocation search |
-| Contact | Guest browsing and phone dialer links | Keep direct phone contact |
-| Provider profile | Form and profile held in React memory | Save searchable provider location during registration |
-| Authentication | Demo phone/PIN form | Real phone/password accounts, with clearly simulated phone verification before discovery |
-| Learning | Five sample lessons and a ten-question quiz | Owner will supply course material; working lessons/quiz, 8/10 pass, retries after review |
-| Badges | Fundamental and Safety; locally unlocked | Require a passing score and a simulated bKash payment before award |
-| Payment | Demo BDT 200 bKash unlock | Confirmed BDT 200 per badge, simulated and available only after passing |
-| Language/design | Bengali-first, English support, shared UI | Use Elakar Technician and refine the current design |
-
-Sample ratings, job counts, and badges are demo content. They are not verified reviews or credentials. The chosen target rules are a minimum 8/10 pass followed by a simulated BDT 200 payment; the current prototype does not enforce that complete workflow.
+- Existing categories, routes, illustrations and Bengali/English UI are retained.
+- Provider accounts, profiles, sessions and badge state are stored through the .NET API in PostgreSQL/PostGIS.
+- Guest discovery uses verified-demo providers inside exactly 500 m, with badge-count and distance ordering.
+- Map selection, profile editing, photo upload, real sign-out and direct phone contact are connected.
+- Lessons, server-scored quizzes and simulated badge payment are implemented. The published lesson/quiz catalog is empty at the owner's request.
+- Sample listings, ratings, job counts, lesson content and quiz answers have been removed.
+- Physical device validation and hosting remain outstanding; see [current-plan.md](current-plan.md) for actual checks.
 
 ## Decision queue
 
@@ -65,7 +59,7 @@ Answers are recorded here with their date. Unanswered choices remain open.
 | P06 | Location capture | GPS followed by pin confirmation/adjustment; OpenStreetMap and Nominatim; no Google Maps | Confirmed 2026-09-10 |
 | P07 | Search details | Exactly 500 m; manual map fallback; badge count descending, then nearest distance | Confirmed 2026-09-10 |
 | P08 | Accounts/onboarding | Guest customers; provider phone/password accounts; simulated verification before discovery. Public: name, service, phone, photo, approximate area, badges. Password recovery outside this milestone | Core rules confirmed 2026-09-10 |
-| P09 | Trust/learning | Owner supplies course material; working lessons/quiz, 8/10 pass, retries after review. Ratings/job counts excluded from the public field list | Confirmed; course material pending |
+| P09 | Trust/learning | Keep course/quiz data empty now; owner supplies material later. Working workflow, 8/10 pass, retries after review. Ratings/job counts excluded | Confirmed; catalog intentionally empty |
 | P10 | Payments/business | Simulated BDT 200 bKash payment per badge after passing, then award badge; no real charge | Confirmed 2026-09-10 |
 | P11 | Name/design/language | Elakar Technician; refine the current design. Existing Bengali/English support retained as the working convention | Name/design confirmed 2026-09-10 |
 | P12 | Backend | .NET 10 Web API with PostgreSQL/PostGIS | Confirmed 2026-09-10 |
@@ -73,10 +67,11 @@ Answers are recorded here with their date. Unanswered choices remain open.
 | P14 | Demo success | Desired portfolio evidence, demo data, and how a reviewer will try the app | Open |
 | P15 | Recovery | Password recovery outside this milestone | Confirmed 2026-09-10 |
 | P16 | Ranking tie | Nearest provider first when earned badge counts tie | Confirmed 2026-09-10 |
+| P17 | Content now | Leave course material and quiz data empty; provide authoring instructions for later | Confirmed 2026-09-10 |
 
 ## Milestone acceptance criteria
 
-**Proposed first slice:** Provider registration with a saved location, then customer category/location search, results, and phone contact. Complete learning and badges as a following slice. The sequence is in [current-plan.md](current-plan.md).
+The local implementation covers provider registration/discovery and the learning/payment workflow. The empty catalog is intentional. Completion evidence is in [current-plan.md](current-plan.md).
 
 Acceptance criteria grounded in confirmed choices:
 
@@ -107,7 +102,7 @@ Additional engineering recommendations:
 
 Confirmed for this milestone: portfolio/demo focus on Android/iOS/web, direct contact, four categories, saved provider location confirmed on an adjustable GPS-derived map pin, PostGIS geolocation search at a fixed 500 m with manual map fallback, guest customers, real provider accounts, and OpenStreetMap/Nominatim without Google Maps.
 
-Outside this milestone: password recovery, in-app job booking, customer-to-provider job payments, and live provider tracking. No Redis cache has been selected. The backend is .NET 10 Web API with PostgreSQL/PostGIS. Working lessons and quizzes are included. Badge award follows a pass of at least 8/10 and a simulated bKash payment; retries follow lesson review. Phone verification and payment remain clearly labelled simulations. The owner will provide course material. Existing lessons/questions remain sample content until the supplied material is incorporated; do not invent final curriculum or claim it has been supplied. Sample ratings/job counts are outside the selected public profile fields.
+Outside this milestone: password recovery, in-app job booking, customer-to-provider job payments, and live provider tracking. No Redis cache has been selected. The backend is .NET 10 Web API with PostgreSQL/PostGIS. Working lessons and quizzes are included. Badge award follows a pass of at least 8/10 and a simulated bKash payment; retries follow lesson review. Phone verification and payment remain clearly labelled simulations. The owner will provide course material. The owner subsequently instructed that lesson and quiz data stay empty. Removed previous samples; do not invent curriculum or claim material has been supplied. Sample ratings/job counts are outside the selected public profile fields.
 
 Success targets are open. A phone-link tap can demonstrate the contact action but does not prove a connected call or completed repair.
 
@@ -118,8 +113,8 @@ Update this brief when the owner answers. Record technical consequences in [arch
 ## Evidence
 
 - [Project overview](../README.md)
-- [Categories and sample content](../src/data/app-data.ts)
+- [Categories and badge metadata](../src/data/app-data.ts)
 - [Mechanic listings](../src/app/mechanics.tsx)
-- [Demo sign-in/registration](../src/app/auth.tsx)
+- [Provider sign-in/registration](../src/app/auth.tsx)
 - [Profile and badge state](../src/context/app-context.tsx)
 - [Badge completion/demo payment](../src/app/badge-complete.tsx)

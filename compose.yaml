@@ -1,0 +1,18 @@
+services:
+  db:
+    image: postgis/postgis:18-3.6
+    environment:
+      POSTGRES_DB: elakar
+      POSTGRES_USER: elakar
+      POSTGRES_PASSWORD: ${ELAKAR_DB_PASSWORD:?Set ELAKAR_DB_PASSWORD in .env}
+    ports:
+      - "127.0.0.1:55432:5432"
+    volumes:
+      - elakar_db:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U elakar -d elakar"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+volumes:
+  elakar_db:

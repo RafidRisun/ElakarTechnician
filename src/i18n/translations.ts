@@ -1,8 +1,10 @@
+import { featureEn, featureBn } from './features';
 export type Language = 'bn' | 'en';
 
 const en = {
+  ...featureEn,
   back: 'Go back',
-  brand: 'Elakar Mechanic',
+  brand: 'Elakar Technician',
   switchEnglish: 'Switch to English',
   switchBangla: 'বাংলায় দেখুন',
   whatDoYouNeed: 'What do you need?',
@@ -110,8 +112,9 @@ const en = {
 export type TranslationKey = keyof typeof en;
 
 const bn: Record<TranslationKey, string> = {
+  ...featureBn,
   back: 'পেছনে যান',
-  brand: 'এলাকার মেকানিক',
+  brand: 'এলাকার টেকনিশিয়ান',
   switchEnglish: 'ইংরেজিতে দেখুন',
   switchBangla: 'বাংলায় দেখুন',
   whatDoYouNeed: 'আপনার কী প্রয়োজন?',

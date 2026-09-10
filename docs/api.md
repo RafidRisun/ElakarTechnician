@@ -1,0 +1,56 @@
+# API contract
+
+Base URL for local development: http://localhost:5080/api. JSON uses camelCase. Errors return a code property; the client translates that code.
+
+## Authentication
+
+Native clients send X-Elakar-Client: native and use the returned opaque token in Authorization: Bearer. Tokens are stored with Expo SecureStore.
+
+Web clients send X-Elakar-Client: web, an allowed Origin, and credentials: include. Successful registration/login sets an HttpOnly, SameSite=Lax cookie scoped to /api; the JSON token is null. HTTPS requests receive Secure cookies. The API allowlist must match the frontend origin.
+
+Sessions expire after 30 days. Sign-out revokes the current server session. Passwords use ASP.NET Core Identity's password hasher; only SHA-256 hashes of random session tokens are stored. Recovery is outside this milestone.
+
+| Method | Path | Request / result |
+| --- | --- | --- |
+| POST | /auth/register | name, phone, password, service, area, latitude, longitude → profile and token |
+| POST | /auth/login | phone, password → profile and token |
+| POST | /auth/logout | Revoke current session |
+| GET | /me | Private provider profile, saved coordinates and earned badges |
+| PUT | /me | name, area, latitude, longitude → updated own profile |
+| POST | /me/verify-demo | confirmSimulation: true → demo-verified own profile |
+| POST | /me/photo | base64 JPEG/PNG, maximum decoded size 3 MB → updated profile |
+| GET | /me/pending-badges | Latest unpaid passing attempt per unearned badge |
+
+Phone numbers accept Bangladesh mobile format with optional +88/88 prefix; normalization stores 01XXXXXXXXX. Password length is 10–128 characters. Name is 2–100 characters and approximate area is 2–160. The UI asks for an approximate area, not a home address.
+
+## Guest discovery
+
+GET /providers?service=Electrician&latitude=23.81&longitude=90.41&page=0
+
+The API always applies 500 metres. There is no accepted radius option. It filters by service and simulated verification, orders by distinct earned badge count descending, distance ascending, then ID for deterministic ties. Each page contains at most 20 providers, with hasMore and page.
+
+Public fields: id, name, service, phone, area, photoUrl, badges. Exact coordinates, session data and password hashes are absent. A photoUrl is relative to the API origin. No online-presence check is performed.
+
+Offset pagination is suitable for this small demo; rankings can shift if providers earn badges while a customer pages through results. The client removes duplicate IDs when appending.
+
+## Learning
+
+| Method | Path | Behavior |
+| --- | --- | --- |
+| GET | /courses/{badge} | Course for the signed-in provider's service; lessons, questions without answers, completed count, passScore, priceBdt |
+| POST | /courses/{badge}/lessons/{index} | Mark the next zero-based lesson reviewed; repeated review is harmless |
+| POST | /courses/{badge}/quiz | answers: array of ten indexes → server-scored attempt |
+| GET | /attempts/{id} | Owner-only score, pass/payment state and price |
+| POST | /attempts/{id}/pay-demo | confirmSimulation: true; requires a passing owned attempt; awards one distinct badge |
+
+Lesson review is reset after submission. The server requires a full review before another attempt. Payment and badge writes are transactional. The payment endpoint performs no actual bKash operation and requests no financial credentials.
+
+An empty catalog returns content_not_ready. The app renders an empty state and disables the learning path. See [course-content.md](course-content.md).
+
+## Maps and operations
+
+GET /config returns the configured tile URL and demo flag. GET /geocode supports explicit q search or latitude/longitude reverse lookup, plus language bn/en. Nominatim requests are cached for 24 hours and globally serialized to at most one every 1.1 seconds per API instance.
+
+GET /health verifies database access and reports demo mode and course count. SQL migrations run on startup inside a transaction with an advisory lock.
+
+Auth actions have a 30-request/minute/IP limit; general API routes have 180/minute/IP. Uploaded photos and JSON bodies are size-bounded. Demo mode is configured by Demo:Enabled. Turning it off disables simulated verification and payment; it does not turn them into real services.

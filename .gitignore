@@ -41,3 +41,13 @@ example
 # generated native folders
 /ios
 /android
+
+# Local backend runtime, credentials and generated data
+.local/
+**/bin/
+**/obj/
+**/appsettings.Local.json
+backend/ElakarTechnician.Api/wwwroot/uploads/
+.env
+
+dist-native/

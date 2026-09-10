@@ -3,20 +3,24 @@
   "main": "expo-router/entry",
   "version": "1.0.0",
   "dependencies": {
-    "@expo/ui": "~57.0.16",
-    "expo": "~57.0.20",
+    "@expo/ui": "~57.0.17",
+    "expo": "~57.0.21",
     "expo-constants": "~57.0.17",
     "expo-device": "~57.0.1",
     "expo-font": "~57.0.3",
-    "expo-glass-effect": "~57.0.1",
+    "expo-glass-effect": "~57.0.2",
     "expo-image": "~57.0.4",
+    "expo-image-picker": "~57.0.16",
     "expo-linking": "~57.0.9",
-    "expo-router": "~57.0.19",
+    "expo-location": "~57.0.16",
+    "expo-router": "~57.0.20",
+    "expo-secure-store": "~57.0.3",
     "expo-splash-screen": "~57.0.8",
     "expo-status-bar": "~57.0.1",
     "expo-symbols": "~57.0.2",
     "expo-system-ui": "~57.0.3",
     "expo-web-browser": "~57.0.2",
+    "leaflet": "^1.9.4",
     "react": "19.2.3",
     "react-dom": "19.2.3",
     "react-native": "0.86.3",
@@ -25,6 +29,7 @@
     "react-native-safe-area-context": "~5.7.0",
     "react-native-screens": "~4.26.0",
     "react-native-web": "~0.21.0",
+    "react-native-webview": "13.16.1",
     "react-native-worklets": "0.10.1",
     "twrnc": "^4.16.0"
   },
@@ -32,6 +37,7 @@
     "@types/react": "~19.2.2",
     "eslint": "^9.0.0",
     "eslint-config-expo": "~57.0.2",
+    "playwright": "^1.62.1",
     "typescript": "~6.0.3"
   },
   "scripts": {
@@ -40,7 +46,19 @@
     "android": "expo start --android",
     "ios": "expo start --ios",
     "web": "expo start --web",
-    "lint": "expo lint"
+    "lint": "expo lint",
+    "typecheck": "tsc --noEmit",
+    "export:web": "expo export --platform web",
+    "export:native": "expo export --platform android --platform ios --output-dir dist-native",
+    "backend:build": "dotnet build backend/ElakarTechnician.Api",
+    "content:validate": "dotnet run --project backend/ElakarTechnician.Api -- --validate-content",
+    "course:draft": "node scripts/new-course.cjs",
+    "test:api": "node scripts/run-python.cjs scripts/test-api.py",
+    "test:web": "node scripts/test-web.cjs",
+    "test:learning": "node scripts/run-python.cjs scripts/test-api.py --browser"
   },
-  "private": true
+  "private": true,
+  "engines": {
+    "node": "^22.13.0 || >=24.3.0"
+  }
 }
