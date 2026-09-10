@@ -45,6 +45,85 @@ Stop the API/Expo with Ctrl+C. Stop the separate database with:
 
 Do not delete .local/pgdata or .local/db-password.txt to restart; they hold persistent data and its credentials.
 
+## Current simulation: iPhone with Expo Go
+
+The current testing setup is a **physical iPhone running Expo Go**, with the database, .NET API, and Expo development server running on this Windows computer. Follow this section for phone testing. The Windows startup section above launches the web app and binds the API to localhost by default.
+
+Provider accounts and saved locations persist in the local database. Phone verification and BDT 200 bKash badge payments are clearly labelled simulations: no SMS is sent and no money is charged. Courses and quizzes remain empty, so the learning/payment flow is unavailable until you [add course material](docs/course-content.md). Physical iPhone testing has not yet been confirmed.
+
+### 1. Prepare the phone and network
+
+- Install or update **Expo Go** from the iPhone App Store. It must support this project's **Expo SDK 57**; SDK 57 requires **iOS 16.4 or newer**.
+- Connect the iPhone to the same local network as the PC. The PC can use Ethernet through the same router.
+- Allow Expo Go's **Local Network** permission when prompted.
+- Stop any older Elakar API or Expo sessions with **Ctrl+C** in their terminals before starting replacements. Otherwise ports 5080 or 8081 may already be occupied.
+
+The PC's LAN IPv4 address was **192.168.68.105** when checked on 2026-09-10. Run `ipconfig` in PowerShell and check the active Ethernet or Wi-Fi adapter if it changes. Replace that address in every command and phone URL below when necessary.
+
+### 2. Terminal 1: start the database and API
+
+Open PowerShell and run:
+
+```powershell
+cd "D:\Codes\Elakar Mechanic\ElakarMechanic"
+
+powershell -ExecutionPolicy Bypass -File scripts/start-local.ps1 -DatabaseOnly
+
+dotnet run --project backend/ElakarTechnician.Api -- --urls http://0.0.0.0:5080
+```
+
+Leave this terminal open. `-DatabaseOnly` prepares or reuses the project's separate database on `127.0.0.1:55432`. The second command starts the API on port **5080**, listening for connections from the local network. `0.0.0.0` is the API's listening address; use the PC's LAN address when opening it on the phone.
+
+### 3. Verify the backend from iPhone Safari
+
+On the **iPhone**, open [the API health check](http://192.168.68.105:5080/api/health). With the current empty course catalog, expect:
+
+```json
+{"status":"ok","demo":true,"courseCount":0}
+```
+
+Get this check working before opening the app. If Safari cannot reach it, confirm the API is still running, check the PC's current IP address and shared network, and allow the Elakar API through Windows Firewall on **Private networks**, port **5080**. The database stays local to the PC; the phone connects only to the API.
+
+### 4. Terminal 2: start Expo for the iPhone
+
+Open a second PowerShell terminal and run all of these commands in that same terminal:
+
+```powershell
+cd "D:\Codes\Elakar Mechanic\ElakarMechanic"
+
+$env:EXPO_PUBLIC_API_URL = "http://192.168.68.105:5080"
+
+& "$env:USERPROFILE\.cache\codex-runtimes\codex-primary-runtime\dependencies\node\bin\node.exe" node_modules/expo/bin/cli start --go --lan --port 8081 --clear
+```
+
+This uses the compatible Codex-bundled Node executable already available on this computer. The system Node version observed during setup was 22.12, below Expo 57's minimum of 22.13. If you have since installed a supported Node version, you can replace the last command with `npx expo start --go --lan --port 8081 --clear`.
+
+Leave this terminal open too. `EXPO_PUBLIC_API_URL` tells the app where the backend is. On an iPhone, `localhost` means the phone itself, so the app must use the PC's LAN address. The environment setting above lasts only for that PowerShell session; repeat it when starting Expo in a new terminal. Restart Expo after changing it.
+
+### 5. Scan the QR code and try the app
+
+1. Open the iPhone **Camera**, scan the QR code shown in the Expo terminal, and tap **Open in Expo Go**.
+2. Allow Local Network access. Allow location access to try GPS, or select a location manually on the map.
+3. Follow [Try it](#try-it) below: register a provider, confirm the saved map pin, complete simulated verification, then sign out and search as a guest within exactly 500 m of that pin.
+4. Check the map, photo upload, sign-in persistence after reopening the app, phone contact action, and both Bengali and English. The badges screen should show the empty/coming-soon state until course material is added.
+
+Keep both PC terminals running while testing. To finish, stop Expo and the API with **Ctrl+C**. To also stop the database, run `powershell -ExecutionPolicy Bypass -File scripts/stop-local-db.ps1` from the project directory. Saved provider records remain available on the next start.
+
+### Connection troubleshooting
+
+| Symptom | What to check |
+| --- | --- |
+| Address already in use | Stop the older Elakar process in its terminal before reusing port 5080 or 8081. |
+| Health check fails in iPhone Safari | API listening on `0.0.0.0:5080`, current PC IP, same local network, and Windows Firewall access on Private networks for port 5080. |
+| Health check works, but Expo cannot load the app | Allow Node through Windows Firewall on Private networks for port 8081 and enable Expo Go's Local Network permission. |
+| App opens, but requests fail | Set `EXPO_PUBLIC_API_URL` in the same terminal used to start Expo, use the PC's current LAN address, and restart Expo. |
+| Expo reports an SDK mismatch | Confirm the installed Expo Go supports SDK 57; keep the exact error message if updating does not resolve it. |
+| No technicians appear | Create a provider for that service, complete simulated verification, and search within 500 m of the saved pin. No sample listings are inserted. |
+
+An Expo tunnel exposes the Expo development server; it does not automatically expose this separate .NET API. The procedure above uses LAN access for both.
+
+Official references: [Expo SDK 57 requirements](https://docs.expo.dev/versions/v57.0.0/), [opening the app on a device](https://docs.expo.dev/get-started/start-developing/), and [Expo CLI options](https://docs.expo.dev/more/expo-cli/).
+
 ## Try it
 
 1. Open Work and create an account with a Bangladesh mobile number and a 10–128 character password.
@@ -66,7 +145,7 @@ The Android emulator defaults to http://10.0.2.2:5080. Bind the API to a reachab
 
     dotnet run --project backend/ElakarTechnician.Api -- --urls http://0.0.0.0:5080
 
-For a physical phone, set EXPO_PUBLIC_API_URL to your computer's LAN address, such as http://192.168.1.20:5080. Restart Expo. Both devices need the same network and the selected API port must be reachable.
+For the current physical iPhone setup, follow [Current simulation: iPhone with Expo Go](#current-simulation-iphone-with-expo-go) above. Other physical devices also need EXPO_PUBLIC_API_URL set to the PC's current LAN address, a restarted Expo server, and network access to the API port.
 
 Use HTTPS for distributed native builds; release transport rules may reject local cleartext HTTP. iOS simulator/native builds require macOS/Xcode. Expo Go or a development build must support the installed Expo 57 modules.
 
