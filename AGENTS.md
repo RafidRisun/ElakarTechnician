@@ -1,3 +1,34 @@
 # Expo HAS CHANGED
 
 Read the exact versioned docs at https://docs.expo.dev/versions/v57.0.0/ before writing any code.
+
+## Project context
+
+Elakar Technician (repository: ElakarMechanic) is an existing Expo 57 / React Native / TypeScript prototype. Preserve the Bengali-first interface and English support unless the user requests a change.
+
+- Read docs/product.md for product scope, observed behavior, and open decisions.
+- Read docs/architecture.md when a task affects data, navigation, integrations, or application structure.
+- Read/update docs/current-plan.md for substantial active work; preserve unrelated plans.
+- Treat proposals and unanswered questions as undecided. Explicit user answers take precedence over earlier recommendations and document examples.
+
+## Implementation conventions
+
+- Reuse routes in src/app, shared UI in src/components, and existing twrnc styling patterns.
+- Reuse the language context and translation/data patterns for user-facing text.
+- Inspect existing code before planning changes. Current listings, authentication, badges, and payment contain demo behavior; see the architecture note.
+- Keep feature changes focused. Explain any new dependency or service through the requirement it solves.
+- Use the elakar-plan skill when useful for substantial planning. Small edits do not require a new plan.
+
+## Verification and documentation
+
+For application changes, select checks appropriate to the changed behavior:
+
+    npm run lint
+    npx tsc --noEmit
+    npx expo export --platform web
+
+There is currently no automated test script in package.json. Add meaningful behavior coverage when warranted. The checks above do not test authentication, payment, geolocation, or device behavior.
+
+Check affected screens in both languages and on the target device when applicable. For documentation-only changes, check links, accuracy, and the diff; an app build is unnecessary.
+
+Update the relevant document when behavior or an accepted decision changes. Report checks actually run and material unverified behavior.
