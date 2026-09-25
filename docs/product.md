@@ -2,7 +2,7 @@
 
 Status: Agreed demo implemented locally. Course and quiz data intentionally empty; device validation and hosting remain open.
 
-Last updated: 2026-09-10.
+Last updated: 2026-09-26.
 
 ## Document conventions
 
@@ -30,6 +30,8 @@ The public app name is **Elakar Technician**. Refine the current visual design. 
 ## Users and journeys
 
 **Customer — confirmed:** Choose a service, search near a location, view relevant providers, and use a phone contact action. Customers browse as guests and do not need an account.
+
+**Location UI — confirmed 2026-09-26:** The customer map fills the screen beneath the fixed navigation. A floating white panel holds the location heading, search input with an inline Search button, and Use my current location button. Searches run only on button/keyboard submission, never while typing. One bottom Search Technician action opens the results page. Customer pin selection requires no separate confirmation. Provider registration/editing still confirms its saved pin. App-owned UI uses sharp corners except for the subtly rounded language button (6 px radius) and circular map marker, with Bengali-first and English support preserved.
 
 **Provider — confirmed in part:** Register with a service and a searchable location saved in the database. Location capture is GPS with a confirmed/adjusted map pin. Providers have real phone/password accounts. For the portfolio demo, completing a clearly labelled simulated phone-verification step makes a provider eligible for discovery. This does not prove real phone ownership. Password recovery is outside this milestone. The implemented profile screen lets providers update their name, photo, approximate area, and saved map location.
 
@@ -68,6 +70,8 @@ Answers are recorded here with their date. Unanswered choices remain open.
 | P15 | Recovery | Password recovery outside this milestone | Confirmed 2026-09-10 |
 | P16 | Ranking tie | Nearest provider first when earned badge counts tie | Confirmed 2026-09-10 |
 | P17 | Content now | Leave course material and quiz data empty; provide authoring instructions for later | Confirmed 2026-09-10 |
+| P18 | Customer location UI | Full-screen map, floating search/GPS panel, explicit inline-button/keyboard place search, one bottom action to a separate results page, no customer pin-confirm step | Confirmed 2026-09-26 |
+| P19 | Corner treatment | Sharp corners throughout app-owned UI, except the language button (6 px radius) and circular map marker | Confirmed 2026-09-26 |
 
 ## Milestone acceptance criteria
 

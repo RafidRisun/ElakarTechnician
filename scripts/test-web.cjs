@@ -35,7 +35,7 @@ async function run() {
   await page.getByLabel('Password', { exact: true }).fill(password);
   await page.getByRole('button', { name: 'Electrician', exact: true }).click();
   await page.getByLabel('Approximate area', { exact: true }).fill('UI test area');
-  await page.getByRole('button', { name: 'Use my GPS location', exact: true }).click();
+  await page.getByRole('button', { name: 'Use my current location', exact: true }).click();
   await page.getByRole('button', { name: 'Confirm this pin', exact: true }).waitFor();
   await page.frameLocator('iframe[title="OpenStreetMap"]').locator('#map').click({ position: { x: 350, y: 160 } });
   await page.getByRole('button', { name: 'Confirm this pin', exact: true }).click();
@@ -96,14 +96,29 @@ async function run() {
   guestPage.on('pageerror', error => errors.push(error.message));
   await guestPage.goto(web + '/mechanics?category=Electrician');
   await english(guestPage);
-  await guestPage.getByRole('button', { name: 'Use my GPS location', exact: true }).click();
+  await guestPage.getByRole('button', { name: 'Use my current location', exact: true }).click();
   await visible(guestPage, 'GPS is unavailable or permission was denied. Select a location on the map.');
   await guestPage.locator('iframe').focus();
   await guestPage.locator('iframe').scrollIntoViewIfNeeded();
   const mapBox = await guestPage.locator('iframe').boundingBox();
-  await guestPage.mouse.click(mapBox.x + mapBox.width / 2, mapBox.y + mapBox.height / 2);
-  await guestPage.getByRole('button', { name: 'Confirm this pin', exact: true }).click();
-  await guestPage.getByRole('button', { name: 'Find technicians', exact: true }).click();
+  // The floating panel covers the map center on short screens; choose a visible point,
+  // then use the provider's saved point to keep this discovery fixture independent of map zoom.
+  await guestPage.mouse.click(mapBox.x + mapBox.width / 2, mapBox.y + mapBox.height * 0.7);
+  // Wait for the iframe's real postMessage to be applied before setting the fixture point.
+  await guestPage.getByRole('button', { name: 'Search Technician', exact: true }).click({ trial: true });
+  await guestPage.evaluate(point => {
+    const frame = document.querySelector('iframe');
+    window.dispatchEvent(new MessageEvent('message', { source: frame.contentWindow, origin: new URL(frame.src).origin,
+      data: JSON.stringify({ type: 'elakar-location', latitude: point.latitude, longitude: point.longitude }) }));
+  }, registrationProfile);
+  const discovery = guestPage.waitForResponse(response => response.url().includes('/api/providers?'), { timeout: 30000 });
+  await guestPage.getByRole('button', { name: 'Search Technician', exact: true }).click();
+  const discoveryResponse = await discovery;
+  if (discoveryResponse.status() !== 200) throw new Error('Discovery failed: ' + await discoveryResponse.text());
+  const discoveryData = await discoveryResponse.json();
+  if (!discoveryData.items.some(item => item.id === accountId)) {
+    throw new Error('Saved provider not found: ' + JSON.stringify({ request: discoveryResponse.url(), savedPoint: { latitude: registrationProfile.latitude, longitude: registrationProfile.longitude }, results: discoveryData }));
+  }
   await guestPage.getByRole('button', { name: 'Change search location', exact: true }).waitFor();
   await guestPage.screenshot({path:path.join(output, 'guest-before-results.png')});
   await visible(guestPage, 'UI Test Technician');
@@ -117,9 +132,8 @@ async function run() {
   check(await guestPage.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), 'Bengali results fit the mobile viewport');
   await guestPage.goto(web + '/mechanics?category=TV%20Mechanic');
   await english(guestPage);
-  await guestPage.frameLocator('iframe[title="OpenStreetMap"]').locator('#map').click({ position: { x: 175, y: 160 } });
-  await guestPage.getByRole('button', { name: 'Confirm this pin', exact: true }).click();
-  await guestPage.getByRole('button', { name: 'Find technicians', exact: true }).click();
+  await guestPage.frameLocator('iframe[title="OpenStreetMap"]').locator('#map').click({ position: { x: 175, y: 480 } });
+  await guestPage.getByRole('button', { name: 'Search Technician', exact: true }).click();
   await visible(guestPage, 'No providers found within 500 m');
   check(true, 'empty results retain the fixed radius');
   check(errors.length === 0, 'no browser runtime errors: ' + errors.join('; '));

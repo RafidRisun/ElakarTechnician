@@ -11,7 +11,7 @@ export function parsePoint(raw: string): Point | null {
   return null;
 }
 export default function MapFrame({ url, onLocation }: MapFrameProps) {
-  return <WebView source={{ uri: url }} style={{ height: 320, flex: 0 }} originWhitelist={[API_URL]}
+  return <WebView source={{ uri: url }} style={{ flex: 1, width: '100%' }} originWhitelist={[API_URL]}
     onMessage={event => { const point = parsePoint(event.nativeEvent.data); if (point) onLocation(point); }}
     onShouldStartLoadWithRequest={request => {
       if (request.url.startsWith(API_URL + '/map.html')) return true;

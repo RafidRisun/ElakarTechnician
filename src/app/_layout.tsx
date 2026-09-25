@@ -1,18 +1,18 @@
-import { useFonts } from 'expo-font';
-import { Stack } from 'expo-router';
-import * as SplashScreen from 'expo-splash-screen';
-import { StatusBar } from 'expo-status-bar';
-import { useEffect } from 'react';
+import { useFonts } from "expo-font";
+import { Stack } from "expo-router";
+import * as SplashScreen from "expo-splash-screen";
+import { StatusBar } from "expo-status-bar";
+import { useEffect } from "react";
 
-import { AppProvider } from '@/context/app-context';
-import { TopNavigation } from '@/components/app-ui';
-import { I18nProvider } from '@/context/i18n-context';
+import { TopNavigation } from "@/components/app-ui";
+import { AppProvider } from "@/context/app-context";
+import { I18nProvider } from "@/context/i18n-context";
 
 SplashScreen.preventAutoHideAsync();
 
 export default function RootLayout() {
   const [fontsLoaded, fontError] = useFonts({
-    LiSubhaLetterpress: require('../../assets/fonts/Unicode/Li Subha Letterpress Unicode.ttf'),
+    LiSubhaLetterpress: require("../../assets/fonts/Unicode/Li Subha Letterpress Unicode.ttf"),
   });
 
   useEffect(() => {
@@ -31,10 +31,10 @@ export default function RootLayout() {
         <StatusBar style="dark" />
         <Stack
           screenOptions={({ route }) => ({
-            animation: 'slide_from_right',
-            contentStyle: { backgroundColor: '#ffffff' },
-            headerShown: route.name !== 'index',
-            header: () => <TopNavigation showBack={route.name !== 'choose'} />,
+            animation: "slide_from_right",
+            contentStyle: { backgroundColor: "#ffffff" },
+            headerShown: route.name !== "index",
+            header: () => <TopNavigation showBack={route.name !== "choose"} />,
           })}
         />
       </AppProvider>

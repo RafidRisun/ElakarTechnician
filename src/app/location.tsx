@@ -1,0 +1,50 @@
+import { Redirect, useLocalSearchParams, useRouter } from "expo-router";
+import { useState } from "react";
+
+import { Screen } from "@/components/app-ui";
+import { Loading } from "@/components/feedback";
+import LocationPicker from "@/components/location-picker";
+import { categories } from "@/data/app-data";
+import { useClientReady } from "@/hooks/use-client-ready";
+import { Point } from "@/lib/api";
+import { pointFromParams } from "@/lib/location";
+
+export default function LocationScreen() {
+  const params = useLocalSearchParams<{
+    category?: string;
+    latitude?: string;
+    longitude?: string;
+  }>();
+  const router = useRouter();
+  const service = categories.find((item) => item.name === params.category);
+  const [point, setPoint] = useState<Point | null>(() =>
+    pointFromParams(params.latitude, params.longitude),
+  );
+
+  const ready = useClientReady();
+  if (!ready)
+    return (
+      <Screen>
+        <Loading />
+      </Screen>
+    );
+  if (!service) return <Redirect href="/hire" />;
+
+  return (
+    <LocationPicker
+      fullScreen
+      value={point}
+      onChange={setPoint}
+      onContinue={(selected) =>
+        router.push({
+          pathname: "/mechanics",
+          params: {
+            category: service.name,
+            latitude: selected.latitude,
+            longitude: selected.longitude,
+          },
+        })
+      }
+    />
+  );
+}

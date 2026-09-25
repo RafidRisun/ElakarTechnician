@@ -1,6 +1,6 @@
 # Current plan: Elakar Technician portfolio demo
 
-Updated 2026-09-10. Status: local implementation and automated verification complete. Native device validation and distribution remain separate follow-up work.
+Updated 2026-09-26. Status: location-screen/sharp-edge update implemented and locally verified. Native device validation and distribution remain separate follow-up work.
 
 ## Outcome and scope
 
@@ -10,7 +10,31 @@ Confirmed behavior: four services, saved provider location, OSM/Nominatim, exact
 
 The owner explicitly requested that course and quiz data stay empty now. Implement the workflow and authoring instructions without inventing content. Hosting, deadline and public access remain undecided.
 
-## Completed setup record
+## Follow-up: explicit location search (2026-09-26)
+
+The owner replaced debounced typing search with an urmi-colored Search button at the right end of the input. Only that button or keyboard Search sends a request; typing clears/cancels old results without starting another request. Same-query retries are supported. The existing Photon endpoint, GPS/pin selection, bottom Search Technician action, sharp corners and provider forms are unchanged. This supersedes the debounce behavior in the historical update below.
+
+Verification: the no-request-while-typing regression failed against the previous build, then passed after the change. Lint, TypeScript and the 15-route web export passed. The updated 38-check location suite and existing 15-check browser journey passed against an isolated local preview, including Bengali/English layouts, inline button placement, keyboard submission, retries and stale-response cancellation. Physical-device keyboard checks remain outstanding. No backend behavior or dependency changed.
+
+## Previous update: location screen and sharp edges (2026-09-26)
+
+Requested outcome: an edge-to-edge customer map with a floating white location/search/GPS panel, debounced place suggestions, and one bottom Search Technician action opening results. Remove rounded corners throughout the application. Preserve Bengali-first/English support and the existing fixed navigation.
+
+- [x] Reuse the location picker and map bridge in a dedicated customer location route; retain provider form confirmation.
+- [x] Add cancelable, debounced suggestions and protect against stale results; select a point before enabling technician search.
+- [x] Proxy autocomplete through configurable Photon with cache/request coordination (public Nominatim forbids autocomplete). Keep explicit Nominatim lookup for provider forms.
+- [x] Make iframe/WebView fill their containers and keep OSM attribution/controls visible around overlays.
+- [x] Remove app-owned corner radii, including embedded map controls.
+- [x] Verify frontend/backend builds, API behavior, and browser journeys in both languages, including GPS denial, debounce, selection, next-page/back navigation and small viewport layout.
+- [x] Update product, architecture and operation notes with actual verification and remaining device checks.
+
+No new package or paid service is needed. Photon is used to satisfy typing-based suggestions; its host remains server-configurable. Native keyboard, safe-area and GPS behavior still need physical-device verification.
+
+Verification for this update: lint and TypeScript passed; web export produced 15 routes; Android/iOS JavaScript exports passed. The backend built to an isolated `.local` output with zero warnings/errors, and all 38 API checks passed, including the new Photon adapter fixtures. The 15-check account/discovery browser journey and 33 location checks passed in Bengali and English at 390×844 and 320×568. Screenshots are under `.local/ui-checks`. Static-web testing caught and fixed a query-parameter hydration mismatch; screenshot review caught and fixed a pin hidden by the panel on short screens. Read-only code review found no additional issues. A live public Photon Dhaka lookup succeeded outside the network sandbox.
+
+Environment notes: the normal backend build was blocked by the existing running API's locked executable, so no user process was stopped. The existing Expo development server stalled on page responses; final browser journeys used an isolated exported preview on localhost:8082 with a temporary API on localhost:5101. Restart the normal API/Expo sessions to use the new endpoint/routes. No hosting or deployment was performed. Browser viewport checks and JavaScript exports do not establish real iPhone/Android behavior.
+
+## Previous setup record
 
 The previous planning phase inspected the prototype, created the product/architecture documents and elakar-plan skill, preserved the versioned Expo instruction, and recorded the product interview. This implementation read that skill and continued under the owner's explicit request to complete the project.
 

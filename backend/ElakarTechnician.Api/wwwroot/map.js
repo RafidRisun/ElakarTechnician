@@ -2,14 +2,31 @@
 (async function () {
   const params = new URLSearchParams(location.search);
   const bn = params.get('language') === 'bn';
+  const fullScreen = params.get('layout') === 'fullscreen';
+  if (fullScreen) {
+    document.documentElement.classList.add('fullscreen');
+    const inset = Math.min(100, Math.max(0, Number(params.get('bottomInset')) || 0));
+    document.documentElement.style.setProperty('--map-bottom', Math.max(88, inset + 72) + 'px');
+  }
   const lat = Number(params.get('latitude') || 23.8103);
   const lon = Number(params.get('longitude') || 90.4125);
   const parentOrigin = params.get('parentOrigin');
   const hint = document.getElementById('hint');
   hint.textContent = bn ? 'মানচিত্রে চাপ দিয়ে অবস্থান বেছে নিন' : 'Tap the map to choose a location';
   const map = L.map('map').setView([lat, lon], params.has('latitude') ? 16 : 12);
+  if (fullScreen) map.zoomControl.setPosition('bottomright');
   const marker = L.marker([lat, lon], { draggable: true, icon: L.divIcon({ className: 'pin', iconSize: [28, 28], iconAnchor: [14, 14] }) }).addTo(map);
   const circle = L.circle([lat, lon], { radius: 500, color: '#265f8a', weight: 1, fillOpacity: 0.06 }).addTo(map);
+  if (fullScreen) {
+    const revealPin = () => {
+      // The search panel takes more space than the footer. Keep the selected pin
+      // below the viewport midpoint, including after a phone/window resize.
+      map.panTo(marker.getLatLng(), { animate: false });
+      map.panBy([0, -90], { animate: false });
+    };
+    revealPin();
+    map.on('resize', revealPin);
+  }
   function select(point) {
     marker.setLatLng(point);
     circle.setLatLng(point);
@@ -26,8 +43,9 @@
     L.tileLayer(config.tileUrl, {
       maxZoom: 19,
       attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors'
-    }).on('tileerror', () => { hint.textContent = bn ? 'মানচিত্র লোড হয়নি। আবার চেষ্টা করুন।' : 'Map tiles unavailable. Please try again.'; }).addTo(map);
+    }).on('tileerror', () => { hint.dataset.error = 'true'; hint.textContent = bn ? 'মানচিত্র লোড হয়নি। আবার চেষ্টা করুন।' : 'Map tiles unavailable. Please try again.'; }).addTo(map);
   } catch {
+    hint.dataset.error = 'true';
     hint.textContent = bn ? 'মানচিত্র লোড হয়নি। আবার চেষ্টা করুন।' : 'Map unavailable. Please try again.';
   }
 })();

@@ -4,7 +4,7 @@ Expo 57 / React Native for Android, iOS, and web, with a .NET 10 API and Postgre
 
 Guests choose a service and a location, find technicians within **exactly 500 metres**, and call directly. Providers register with phone/password, confirm a saved map pin, and complete clearly labelled simulated phone verification. Signing out does not remove their listing. Results rank by earned badge count, then distance.
 
-Services: Electrician, Fridge Mechanic, AC Mechanic, and TV Mechanic. Maps use OpenStreetMap and Leaflet; explicit place searches use Nominatim through the API.
+Services: Electrician, Fridge Mechanic, AC Mechanic, and TV Mechanic. Maps use OpenStreetMap and Leaflet; explicit provider-form place searches use Nominatim through the API. Customer place searches use Photon and run only when submitted.
 
 **Courses and quizzes are intentionally empty.** The lesson, server-scored quiz, progress, and simulated BDT 200 bKash award workflow becomes available when you add your material. See [how to add courses](docs/course-content.md).
 
@@ -130,7 +130,7 @@ Official references: [Expo SDK 57 requirements](https://docs.expo.dev/versions/v
 2. Select a service, enter an approximate area, select/adjust a map pin, and confirm.
 3. Complete the simulated verification. It sends no SMS and does not prove phone ownership.
 4. Optionally upload a JPEG/PNG photo or edit your profile/location.
-5. Sign out. In the guest flow, choose the same service and a search point within 500 m.
+5. Sign out. Choose the same service, then use the full-screen map: enter at least three characters and press the inline **Search** button (or keyboard Search), use current location, or tap a point within 500 m. Tap **Search Technician** to open results; no separate pin confirmation is needed for customers.
 6. Use the call button. A desktop browser needs a calling application; the number is also displayed.
 7. Your badges shows a coming-soon state until you add course material.
 
@@ -173,11 +173,16 @@ An existing PostgreSQL/PostGIS service can be used by setting its connection str
     npm run content:validate
     npm run test:api
     npm run test:web
+    npm run test:location
     npm run test:learning
 
 API tests require the isolated local database setup. They create a disposable database and temporary course fixtures; the published catalog stays empty.
 
+If the running API locks its default build output on Windows, build separately with `dotnet build backend/ElakarTechnician.Api -o .local/location-api-build` and set `ELAKAR_TEST_API_DLL` to that folder's absolute `ElakarTechnician.Api.dll` path before `npm run test:api`. Restart your normal API to use new endpoints.
+
 Web tests require the API on 5080, Expo on 8081, and Chrome. They use a fresh Playwright browser profile and remove only the account/photo they create. Set ELAKAR_BROWSER_CHANNEL=msedge for Edge. Screenshots go to .local/ui-checks. Run these tests against the local demo setup.
+
+`test:location` checks bilingual phone-size layouts, explicit button/keyboard search, no requests while typing, retries, stale responses, search feedback, GPS/manual selection, next-page navigation and pin preservation. It uses deterministic place/listing responses and creates no accounts. API tests verify the Photon adapter against a local upstream fixture, without sending automated typing traffic to a public service.
 
 The learning-browser suite uses a temporary API/course catalog and exercises failure, review, passing and simulated payment. Your published course file stays empty.
 
@@ -192,11 +197,15 @@ Server defaults are in backend/ElakarTechnician.Api/appsettings.json. appsetting
 | ConnectionStrings:Database | Private PostGIS connection |
 | Cors:Origins | Exact allowed web origins |
 | Geocoding:BaseUrl | Nominatim host; change without rebuilding the app |
+| PlaceSuggestions:BaseUrl | Photon-compatible autocomplete host (default public demo: https://photon.komoot.io/) |
+| PlaceSuggestions:Enabled | Enable/disable customer place search without affecting GPS/manual selection |
 | Maps:TileUrl | OSM-compatible tile service |
 | Demo:Enabled | Enable/disable simulated verification/payment |
 | ContentPath | Backend-only course catalog |
 
 Back up the database and wwwroot/uploads. The local demo uses public OSM tiles and Nominatim with attribution, explicit searches, caching, and request coordination. Before scaling, select appropriate hosts and coordinate Nominatim traffic across every API instance.
+
+Customer place searches start only on button/keyboard submission, are cached server-side for 24 hours, and use a separate coordinated Photon proxy. The [public Photon demo](https://github.com/komoot/photon) permits moderate usage, may throttle, and offers no availability guarantee. Select an appropriate host before public rollout. English requests use English labels; Bengali requests use local/default names when available. Both providers receive the place query, not provider account details.
 
 Deploy frontend/API under the same site over HTTPS with matching CORS and secure cookies. Turning demo mode off does not create real verification or payment integrations. Hosting, budget, deadline, and public distribution remain undecided; nothing is deployed.
 

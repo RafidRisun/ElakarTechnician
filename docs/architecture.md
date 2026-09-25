@@ -1,6 +1,6 @@
 # Elakar Technician architecture
 
-Updated 2026-09-10. The Expo prototype is connected to a .NET 10 API and PostgreSQL/PostGIS. Hosting remains undecided.
+Updated 2026-09-26. The Expo prototype is connected to a .NET 10 API and PostgreSQL/PostGIS. Hosting remains undecided.
 
 ## Structure
 
@@ -13,6 +13,7 @@ Updated 2026-09-10. The Expo prototype is connected to a .NET 10 API and Postgre
         +-- .NET 10 API
               +-- Npgsql --> PostgreSQL 18 + PostGIS 3.6
               +-- cached, coordinated Nominatim proxy
+              +-- cached Photon place suggestions
               +-- backend-only course catalog
               +-- uploaded profile photos
 
@@ -32,6 +33,7 @@ Frontend source stays in src. The API is alongside it under backend/ElakarTechni
 | Storage/search | Database.cs and Sql/001_initial.sql |
 | Lessons/quiz/awards | CourseCatalog.cs and LearningEndpoints.cs |
 | Nominatim | Geocoder.cs |
+| Submitted place search | use-place-suggestions.ts and PlaceSuggestions.cs |
 | Shared map | wwwroot/map.html, map.js, vendored Leaflet 1.9.4 |
 | Course input | Content/courses.json, intentionally empty |
 
@@ -49,13 +51,15 @@ Public search returns ID, name, service, phone, photo URL, approximate area, and
 
 ## Location and discovery
 
-Locations use geography(Point,4326) with a GiST index. GPS or explicit place search chooses a candidate; map adjustment plus Confirm produces the saved point. Merely opening a default map viewport does not confirm a location.
+Locations use geography(Point,4326) with a GiST index. Provider forms retain GPS/explicit place search and a confirmed, adjustable saved pin. Customers go from `/hire` to `/location`, with a map filling the viewport beneath fixed navigation, a floating white search/GPS panel, and one bottom Search Technician action. Choosing a suggestion, GPS point, or map pin immediately selects the customer point; no separate confirmation is needed. The action opens `/mechanics` with validated coordinates. Back/change-location retains the pin. Merely opening the default map viewport does not select a location.
 
 ST_DWithin enforces exactly 500 metres. Service and simulated verification filter the query. Ordering is distinct earned badges descending, geographic distance ascending, then ID. Pages contain 20 records. Longitude is the first ST_MakePoint argument. No online-presence condition is used.
 
 Nominatim searches addresses, not the provider database. Only explicit searches issue requests. Results are cached for 24 hours; one singleton serializes request starts at least 1.1 seconds apart. Coordination is per API instance; hosting multiple instances requires shared coordination or a different service.
 
-OSM tiles have attribution and ordinary browser caching. Tile and geocoding URLs are configurable on the server. No offline tile download, prefetch, autocomplete, or Google Maps is implemented.
+Customer place search uses the existing Photon proxy. The inline Search button or keyboard Search submits at least three characters; typing alone never starts a request. Editing, GPS and pin selection cancel pending requests and clear stale results. Each submission can retry the same query. The submitted language is retained for that request; toggling the UI language does not start another search. Photon requests are cached for 24 hours and coordinated at least 1.1 seconds apart per API instance. English requests use `lang=en`; Bengali uses Photon's default/local place names because the public instance does not support `lang=bn`. Place names may still appear in English where no local name is available. Network failures leave GPS/manual pin selection available; customer place search never falls back to Nominatim.
+
+OSM tiles have attribution and ordinary browser caching. Tile, geocoding and suggestion hosts are configurable on the server. The public Photon demo permits moderate use but has no uptime guarantee; select an appropriate/self-hosted service before scaling. No offline tile download, prefetch, or Google Maps is implemented. Full-screen overlays leave zoom controls and attribution above the bottom action. App-owned controls, cards, photos, badges, progress bars and Leaflet UI use sharp corners, except for the language button (6 px radius) and circular map marker. The marker's scoped CSS overrides the map's blanket sharp-corner rule; the geographic 500 m circle also remains a circle.
 
 ## Learning and simulated payment
 
@@ -92,5 +96,6 @@ All owner answers remain in [product.md](product.md): saved locations, PostGIS, 
 - [PostGIS ST_DWithin](https://postgis.net/docs/ST_DWithin.html)
 - [Leaflet 1.9.4](https://leafletjs.com/reference-1.9.4.html)
 - [Nominatim policy](https://operations.osmfoundation.org/policies/nominatim/)
+- [Photon search-as-you-type service and public demo policy](https://github.com/komoot/photon)
 - [OSM tile policy](https://operations.osmfoundation.org/policies/tiles/)
 - [Official PostGIS Windows releases](https://postgis.net/documentation/getting_started/install_windows/released_versions/)

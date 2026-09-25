@@ -24,14 +24,14 @@ export default function HireScreen() {
                   : category.description,
               image: category.image,
               route: {
-                pathname: "/mechanics",
+                pathname: "/location",
                 params: { category: category.name },
               },
             }}
           />
         ))}
       </View>
-      <View style={tw`mt-8 rounded-2xl bg-gray-50 p-4`}>
+      <View style={tw`mt-8 bg-gray-50 p-4`}>
         <Text style={tw`text-sm leading-5 text-gray-600`}>
           {t("guestNoAccount")}
         </Text>

@@ -57,12 +57,24 @@ export function Screen({
     <ScrollView
       keyboardShouldPersistTaps="handled"
       showsVerticalScrollIndicator={false}
-      contentContainerStyle={[tw`flex-grow px-5 pb-10`, { width: "100%", maxWidth: 760, alignSelf: "center" }, contentStyle]}
+      contentContainerStyle={[
+        tw`flex-grow px-5 pb-10`,
+        { width: "100%", maxWidth: 760, alignSelf: "center" },
+        contentStyle,
+      ]}
     >
       {children}
     </ScrollView>
   ) : (
-    <View style={[tw`flex-1 px-5`, { width: "100%", maxWidth: 760, alignSelf: "center" }, contentStyle]}>{children}</View>
+    <View
+      style={[
+        tw`flex-1 px-5`,
+        { width: "100%", maxWidth: 760, alignSelf: "center" },
+        contentStyle,
+      ]}
+    >
+      {children}
+    </View>
   );
 
   return (
@@ -116,10 +128,12 @@ export function TopNavigation({ showBack = true }: { showBack?: boolean }) {
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={t("back")}
-            onPress={() => router.canGoBack() ? router.back() : router.replace("/choose")}
+            onPress={() =>
+              router.canGoBack() ? router.back() : router.replace("/choose")
+            }
             hitSlop={12}
             style={({ pressed }) => [
-              tw`w-10 h-10 items-center justify-center -ml-2 rounded-full`,
+              tw`w-10 h-10 items-center justify-center -ml-2 `,
               pressed && tw`bg-gray-100`,
             ]}
           >
@@ -144,7 +158,7 @@ export function LanguageToggle() {
       }
       onPress={toggleLanguage}
       style={({ pressed }) => [
-        tw`h-10 min-w-14 rounded-full border border-gray-200 px-3 items-center justify-center bg-white`,
+        tw`h-10 min-w-14 rounded-3xl border border-gray-200 px-3 items-center justify-center bg-white`,
         pressed && tw`bg-gray-50`,
       ]}
     >
@@ -166,7 +180,7 @@ export function Button({
   variant?: "primary" | "secondary" | "text";
   disabled?: boolean;
 }) {
-  const base = tw`min-h-14 rounded-2xl items-center justify-center px-5`;
+  const base = tw`min-h-14 items-center justify-center px-5`;
   const background =
     variant === "primary"
       ? { backgroundColor: colors.urmi }
@@ -201,7 +215,7 @@ export function Field({ label, ...props }: TextInputProps & { label: string }) {
         accessibilityLabel={label}
         placeholderTextColor="#A1A1AA"
         style={[
-          tw`h-14 rounded-2xl border border-gray-200 px-4 text-base text-gray-950 bg-white`,
+          tw`h-14 border border-gray-200 px-4 text-base text-gray-950 bg-white`,
           props.multiline && tw`h-24 py-4`,
         ]}
         {...props}
@@ -225,7 +239,7 @@ export function ChoiceChip({
       accessibilityState={{ selected }}
       onPress={onPress}
       style={[
-        tw`border rounded-full px-4 py-3 mr-2 mb-2`,
+        tw`border px-4 py-3 mr-2 mb-2`,
         selected
           ? { borderColor: colors.accent, backgroundColor: colors.accentSoft }
           : tw`border-gray-200 bg-white`,
@@ -245,10 +259,10 @@ export function ChoiceChip({
 
 export function ProgressBar({ progress }: { progress: number }) {
   return (
-    <View style={tw`h-2 rounded-full bg-gray-100 overflow-hidden`}>
+    <View style={tw`h-2 bg-gray-100 overflow-hidden`}>
       <View
         style={[
-          tw`h-full rounded-full`,
+          tw`h-full `,
           {
             width: `${Math.min(100, Math.max(0, progress * 100))}%`,
             backgroundColor: colors.accent,
@@ -272,7 +286,7 @@ export function InfoRow({
     <View style={tw`flex-row items-start py-4 border-b border-gray-100`}>
       <View
         style={[
-          tw`w-10 h-10 rounded-full items-center justify-center mr-3`,
+          tw`w-10 h-10 items-center justify-center mr-3`,
           { backgroundColor: colors.accentSoft },
         ]}
       >

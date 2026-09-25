@@ -8,6 +8,9 @@ import time
 import urllib.request
 import urllib.error
 import uuid
+import threading
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from urllib.parse import parse_qs, urlparse
 
 root = Path(__file__).resolve().parents[1]
 api_dir = root / "backend/ElakarTechnician.Api"
@@ -21,6 +24,27 @@ env = {**os.environ, "PGPASSWORD": password}
 server = None
 log = None
 checks = 0
+suggestion_calls = []
+
+class SuggestionFixture(BaseHTTPRequestHandler):
+    def log_message(self, *args): pass
+    def do_GET(self):
+        query = parse_qs(urlparse(self.path).query)
+        suggestion_calls.append(query)
+        if query.get("q") == ["failure"]:
+            self.send_response(503); self.end_headers(); return
+        if query.get("q") == ["malformed"]:
+            body = b'{bad json'
+        else:
+            body = json.dumps({"type": "FeatureCollection", "features": [
+                {"type": "Feature", "geometry": {"type": "Point", "coordinates": [90.4125, 23.8103]},
+                 "properties": {"name": "Dhaka", "city": "Dhaka", "country": "Bangladesh"}},
+                {"type": "Feature", "geometry": {"type": "Point", "coordinates": [200, 100]}, "properties": {"name": "Invalid"}}
+            ]}).encode()
+        self.send_response(200); self.send_header("Content-Type", "application/json"); self.end_headers(); self.wfile.write(body)
+
+suggestion_server = ThreadingHTTPServer(("127.0.0.1", 0), SuggestionFixture)
+threading.Thread(target=suggestion_server.serve_forever, daemon=True).start()
 
 def sql(query, db=database):
     result = subprocess.run([str(pgbin / "psql.exe"), "-h", "127.0.0.1", "-p", "55432", "-U", "elakar",
@@ -58,8 +82,9 @@ def start():
     global server, log
     log = log_path.open("a")
     server_env = {**env, "ConnectionStrings__Database": f"Host=127.0.0.1;Port=55432;Database={database};Username=elakar;Password={password}",
-        "ContentPath": str(content), "Urls": "http://127.0.0.1:5099", "Geocoding__Enabled": "false"}
-    server = subprocess.Popen(["dotnet", str(api_dir / "bin/Debug/net10.0/ElakarTechnician.Api.dll")],
+        "ContentPath": str(content), "Urls": "http://127.0.0.1:5099", "Geocoding__Enabled": "false",
+        "PlaceSuggestions__Enabled": "true", "PlaceSuggestions__BaseUrl": f"http://127.0.0.1:{suggestion_server.server_port}/"}
+    server = subprocess.Popen(["dotnet", os.environ.get("ELAKAR_TEST_API_DLL", str(api_dir / "bin/Debug/net10.0/ElakarTechnician.Api.dll"))],
         cwd=api_dir, env=server_env, stdout=log, stderr=log, creationflags=subprocess.CREATE_NO_WINDOW)
     for _ in range(100):
         if server.poll() is not None: raise RuntimeError("Test API stopped. Read .local/api-test.log")
@@ -105,6 +130,16 @@ try:
     content.write_text("[]")
     start()
     check(get("/health")["courseCount"] == 0, "empty production-style course catalog")
+    check(get("/places/suggest?q=ab") == [] and not suggestion_calls, "short queries do not contact the suggestions provider")
+    places = get("/places/suggest?q=Dhaka&language=en")
+    check(places == [{"name": "Dhaka, Bangladesh", "latitude": 23.8103, "longitude": 90.4125}], "Photon coordinates and labels mapped; invalid coordinates excluded")
+    check(suggestion_calls[-1].get("lang") == ["en"] and suggestion_calls[-1].get("limit") == ["5"], "English suggestions request supported language and bounded results")
+    check(get("/places/suggest?q=%20Dhaka%20&language=en") == places and len(suggestion_calls) == 1, "trimmed repeat queries use the suggestion cache")
+    get("/places/suggest?q=Dhaka&language=bn")
+    check(len(suggestion_calls) == 2 and "lang" not in suggestion_calls[-1], "Bengali uses local names without requesting an unsupported Photon language")
+    get("/places/suggest?q=" + "x" * 161, status=400)
+    check(get("/places/suggest?q=failure", status=503)["code"] == "geocoding_unavailable", "upstream failure returns usable search error")
+    check(get("/places/suggest?q=malformed", status=503)["code"] == "geocoding_unavailable", "malformed upstream JSON returns usable search error")
     request("/me", status=401)
     check(True, "private profile requires authentication")
     sql("CREATE EXTENSION IF NOT EXISTS postgis")
@@ -189,6 +224,8 @@ try:
     print(f"\n{checks} integration checks passed against PostgreSQL/PostGIS.", flush=True)
 finally:
     stop()
+    suggestion_server.shutdown()
+    suggestion_server.server_close()
     sql("SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE datname='" + database + "'", "postgres")
     sql('DROP DATABASE IF EXISTS "' + database + '"', "postgres")
     content.unlink(missing_ok=True)

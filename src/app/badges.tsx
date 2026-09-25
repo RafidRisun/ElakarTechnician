@@ -31,7 +31,7 @@ export default function BadgesScreen() {
     <Screen scroll>
       <Header title={t('yourBadges')} subtitle={t('badgesSubtitle')} />
       <ErrorNotice code={pendingError ? 'network_error' : null} />
-      {pending.map(attempt => <Pressable key={attempt.id} accessibilityRole="button" onPress={() => router.push({ pathname: '/badge-complete', params: { attempt: attempt.id } })} style={tw`p-5 mb-4 rounded-2xl bg-amber-50`}><Text style={tw`font-bold text-amber-900`}>{t('resumePayment')} · {t(attempt.badge)}</Text></Pressable>)}
+      {pending.map(attempt => <Pressable key={attempt.id} accessibilityRole="button" onPress={() => router.push({ pathname: '/badge-complete', params: { attempt: attempt.id } })} style={tw`p-5 mb-4 bg-amber-50`}><Text style={tw`font-bold text-amber-900`}>{t('resumePayment')} · {t(attempt.badge)}</Text></Pressable>)}
       <View style={tw`gap-4`}>
         {badgeOrder.map((badge) => {
           const detail = badgeDetails[badge];
@@ -43,7 +43,7 @@ export default function BadgesScreen() {
               disabled={unlocked}
               onPress={() => router.push({ pathname: '/badge-intro', params: { badge } })}
               style={({ pressed }) => [
-                tw`rounded-3xl border p-5`,
+                tw`border p-5`,
                 unlocked
                   ? { backgroundColor: colors.accentSoft, borderColor: '#99F6E4' }
                   : tw`bg-white border-gray-200`,
@@ -52,7 +52,7 @@ export default function BadgesScreen() {
               <View style={tw`flex-row items-start`}>
                 <View
                   style={[
-                    tw`w-14 h-14 rounded-full border-2 items-center justify-center mr-4`,
+                    tw`w-14 h-14 border-2 items-center justify-center mr-4`,
                     unlocked
                       ? { backgroundColor: '#CCFBF1', borderColor: colors.accent }
                       : tw`bg-gray-50 border-gray-300`,

@@ -16,6 +16,7 @@ builder.Services.AddSingleton<Database>();
 builder.Services.AddSingleton(catalog);
 builder.Services.AddSingleton<SessionService>();
 builder.Services.AddSingleton<Geocoder>();
+builder.Services.AddSingleton<PlaceSuggestions>();
 builder.Services.AddHttpClient();
 builder.Services.AddMemoryCache();
 builder.Services.AddCors(options=>options.AddDefaultPolicy(policy=>policy
@@ -35,6 +36,7 @@ var app=builder.Build();
 await app.Services.GetRequiredService<Database>().Migrate(Path.Combine(app.Environment.ContentRootPath,"Sql"));
 app.Use(async(ctx,next)=>{
     try { await next(); }
+    catch(OperationCanceledException) when(ctx.RequestAborted.IsCancellationRequested) { /* Superseded searches need no response. */ }
     catch(ApiError error) { ctx.Response.StatusCode=error.Status; await ctx.Response.WriteAsJsonAsync(new {code=error.Code}); }
     catch(PostgresException error) when(error.SqlState=="23505") {
         ctx.Response.StatusCode=409; await ctx.Response.WriteAsJsonAsync(new {code="already_exists"});
@@ -77,5 +79,7 @@ api.MapGet("/providers",async(string service,double latitude,double longitude,in
 });
 api.MapGet("/geocode",async(string? q,double? latitude,double? longitude,string? language,Geocoder geocoder,CancellationToken ct)=>
     await geocoder.Lookup(q,latitude,longitude,language,ct));
+api.MapGet("/places/suggest",async(string? q,string? language,PlaceSuggestions suggestions,CancellationToken ct)=>
+    await suggestions.Lookup(q,language,ct));
 app.Run();
 public partial class Program {}

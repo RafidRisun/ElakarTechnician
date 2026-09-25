@@ -20,5 +20,5 @@ export default function MapFrame({ url, onLocation }: { url: string; onLocation:
   }, [onLocation]);
   if (!origin) return null;
   return <iframe ref={frame} title="OpenStreetMap" src={url + '&parentOrigin=' + encodeURIComponent(origin)}
-    style={{ width: '100%', height: 320, border: 0, borderRadius: 16 }} />;
+    style={{ display: 'block', width: '100%', height: '100%', border: 0 }} />;
 }

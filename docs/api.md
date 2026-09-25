@@ -51,6 +51,8 @@ An empty catalog returns content_not_ready. The app renders an empty state and d
 
 GET /config returns the configured tile URL and demo flag. GET /geocode supports explicit q search or latitude/longitude reverse lookup, plus language bn/en. Nominatim requests are cached for 24 hours and globally serialized to at most one every 1.1 seconds per API instance.
 
+GET /places/suggest?q=Dhaka&language=en returns up to five `{name, latitude, longitude}` places from Photon for explicitly submitted customer place searches. Trimmed queries shorter than three characters return an empty array without contacting upstream; over 160 characters is `invalid_request`. Results are cached for 24 hours and upstream requests start at least 1.1 seconds apart per instance. Requests honor cancellation. Invalid upstream coordinates are excluded; upstream/JSON failures return 503 `geocoding_unavailable`. English uses Photon's `lang=en`; Bengali uses local/default names, not the unsupported `lang=bn`. Configure `PlaceSuggestions:BaseUrl` and `PlaceSuggestions:Enabled`. This endpoint does not use Nominatim.
+
 GET /health verifies database access and reports demo mode and course count. SQL migrations run on startup inside a transaction with an advisory lock.
 
 Auth actions have a 30-request/minute/IP limit; general API routes have 180/minute/IP. Uploaded photos and JSON bodies are size-bounded. Demo mode is configured by Demo:Enabled. Turning it off disables simulated verification and payment; it does not turn them into real services.
