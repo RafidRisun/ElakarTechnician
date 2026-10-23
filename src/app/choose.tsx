@@ -1,7 +1,7 @@
-import { Text, View } from "react-native";
+import { View } from "react-native";
 import tw from "twrnc";
 
-import { Screen } from "@/components/app-ui";
+import { AppText as Text, Screen } from "@/components/app-ui";
 import Card from "@/components/ui/Card";
 import { useI18n } from "@/context/i18n-context";
 import { Image } from "expo-image";

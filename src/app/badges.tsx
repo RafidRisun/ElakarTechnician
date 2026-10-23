@@ -2,10 +2,10 @@ import { useCallback, useState } from 'react';
 import { SessionGate, ErrorNotice } from '@/components/feedback';
 import { api, Attempt } from '@/lib/api';
 import { useFocusEffect, useRouter } from 'expo-router';
-import { Pressable, Text, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import tw from 'twrnc';
 
-import { colors, Header, HeadingText, Screen } from '@/components/app-ui';
+import { AppText as Text, colors, Header, HeadingText, Screen } from '@/components/app-ui';
 import { useApp } from '@/context/app-context';
 import { useI18n } from '@/context/i18n-context';
 import { badgeDetails, BadgeType, categories } from '@/data/app-data';

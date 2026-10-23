@@ -127,10 +127,10 @@ Official references: [Expo SDK 57 requirements](https://docs.expo.dev/versions/v
 ## Try it
 
 1. Open Work and create an account with a Bangladesh mobile number and a 10–128 character password.
-2. Select a service, enter an approximate area, select/adjust a map pin, and confirm.
+2. Select a service, use GPS or select/adjust a map pin, review the automatically detected area, and confirm. If the lookup fails, retry or choose another pin; no area input is needed during signup.
 3. Complete the simulated verification. It sends no SMS and does not prove phone ownership.
 4. Optionally upload a JPEG/PNG photo or edit your profile/location.
-5. Sign out. Choose the same service, then use the full-screen map: enter at least three characters and press the inline **Search** button (or keyboard Search), use current location, or tap a point within 500 m. Tap **Search Technician** to open results; no separate pin confirmation is needed for customers.
+5. Sign out. Choose the same service, then use the full-screen map: enter at least three characters and press the inline **Search** button (or keyboard Search), use current location, or tap a point within 500 m. Tap **Search [Category]** (for example, **Search Electrician**) to open results; no separate pin confirmation is needed for customers.
 6. Use the call button. A desktop browser needs a calling application; the number is also displayed.
 7. Your badges shows a coming-soon state until you add course material.
 
@@ -175,6 +175,9 @@ An existing PostgreSQL/PostGIS service can be used by setting its connection str
     npm run test:web
     npm run test:location
     npm run test:profile
+    npm run test:fonts
+    npm run test:onboarding
+    npm run test:auth
     npm run test:learning
 
 API tests require the isolated local database setup. They create a disposable database and temporary course fixtures; the published catalog stays empty.
@@ -189,7 +192,23 @@ Web tests require the API on 5080, Expo on 8081, and Chrome. They use a fresh Pl
 
 The learning-browser suite uses a temporary API/course catalog and exercises failure, review, passing and simulated payment. Your published course file stays empty.
 
+`test:fonts` checks actual rendered font faces in Chrome, repeated Bengali/English switching, English titles/body/buttons/inputs, and profile typography. It uses isolated API fixtures without account writes. Like the other browser checks, `ELAKAR_WEB_URL` can point at a local static Expo web export preview.
+
+`test:onboarding` checks the three Work screens, supplied assets, previous-step/direct-link navigation, both languages, short/desktop/enlarged-text layouts, and guest/restored-provider destinations. Account responses are isolated fixtures; it makes no account changes. Screenshots are saved under `.local/ui-checks/onboarding-*`.
+
+`test:auth` checks the four provider signup screens, active blue tabs, credential confirmation, required service/location, automatically detected area (GPS/search/pin, language changes, failure/empty/retry, stale responses and length bounds), back/draft/language behavior, optional photo/Skip, photo validation and upload/session-error recovery. It uses HTTP fixtures without account writes; `test:web` covers real registration, profile uploads and password sign-in, with a deterministic reverse-geocoding fixture to avoid repeatedly calling the public service. Screenshots are saved under `.local/ui-checks/auth-*`. Signup drafts are in memory only: refreshing or leaving registration discards unfinished input, and passwords never enter route parameters or browser storage.
+
+Onboarding copy is in `src/i18n/translations.ts` (`registerTitle/Detail`, `nearbyCallsTitle/Detail`, `trustTitle/Detail`, `onboardingNext`). The layout is in `src/components/work-onboarding.tsx`. Replace the PNGs under `assets/images/onboarding` to update the photos/badge illustration. Onboarding uses a plain white background and the standard shared top bar, with no Work/কাজ title or special header styling. Fresh direct links use the standard `/choose` back fallback.
+
+### Changing fonts
+
+Font assets and registered names are in `src/constants/fonts.ts`; `_layout.tsx` loads them with `useFonts` so they work in Expo Go. Averia Serif Libre regular/bold files come from [Google Fonts](https://github.com/google/fonts/tree/main/ofl/averiaseriflibre) and include their license in `assets/fonts/AveriaSerifLibre/OFL.txt`.
+
+Typography rules live in `src/components/app-ui.tsx`. Use `HeadingText` for blue headings, `AppText` for other text, and `AppTextInput` (or `Field`) for inputs. In English, urmi-colored text uses Averia; all other text uses Arial. Bengali headings keep Li Subha Letterpress. Arial uses a system sans-serif fallback on Android (and web devices without Arial); supplying an app-licensed Arial asset is required for identical Arial rendering on every device.
+
 Actual results are in [current-plan.md](docs/current-plan.md).
+
+Onboarding's blue English descriptions use a local Arial/system text style inside `work-onboarding.tsx`; this does not override or extend the shared `AppText` typography rules.
 
 ## Configuration and hosting
 

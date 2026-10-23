@@ -5,7 +5,7 @@ import {
 } from "@/hooks/use-place-suggestions";
 import { api, API_URL, Point } from "@/lib/api";
 import * as Location from "expo-location";
-import { useEffect, useRef, useState } from "react";
+import { ReactNode, useEffect, useRef, useState } from "react";
 import {
   ActivityIndicator,
   Keyboard,
@@ -14,13 +14,18 @@ import {
   Platform,
   Pressable,
   ScrollView,
-  Text,
-  TextInput,
   View,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import tw from "twrnc";
-import { Button, colors, Field, HeadingText } from "./app-ui";
+import {
+  Button,
+  colors,
+  Field,
+  HeadingText,
+  AppText as Text,
+  AppTextInput as TextInput,
+} from "./app-ui";
 import { errorCode, ErrorNotice } from "./feedback";
 import MapFrame from "./map-frame";
 
@@ -29,12 +34,20 @@ export default function LocationPicker({
   value,
   onChange,
   fullScreen = false,
+  continueLabel,
   onContinue,
+  panelContent,
+  continueDisabled = false,
+  selectionHint,
 }: {
   value: Point | null;
   onChange: (point: Point | null) => void;
   fullScreen?: boolean;
+  continueLabel?: string;
   onContinue?: (point: Point) => void;
+  panelContent?: ReactNode;
+  continueDisabled?: boolean;
+  selectionHint?: string;
 }) {
   const { t, language } = useI18n();
   const insets = useSafeAreaInsets();
@@ -284,9 +297,10 @@ export default function LocationPicker({
                   accessibilityLiveRegion="polite"
                   style={tw`text-xs text-gray-500 leading-5`}
                 >
-                  {selected ? t("pinSelected") : t("selectLocationHelp")}
+                  {selected ? (selectionHint ?? t("pinSelected")) : ""}
                 </Text>
               )}
+            {panelContent}
           </ScrollView>
           <View
             pointerEvents="box-none"
@@ -300,10 +314,10 @@ export default function LocationPicker({
             ]}
           >
             <Button
-              label={t("findNearby")}
-              disabled={!selected || busy}
+              label={continueLabel ?? t("findNearby")}
+              disabled={!selected || busy || continueDisabled}
               onPress={() => {
-                if (selected) {
+                if (selected && !continueDisabled) {
                   Keyboard.dismiss();
                   onContinue?.(selected);
                 }

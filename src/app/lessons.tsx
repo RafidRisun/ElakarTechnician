@@ -1,4 +1,5 @@
 import {
+  AppText as Text,
   Button,
   Header,
   HeadingText,
@@ -18,7 +19,7 @@ import { useCourse } from "@/hooks/use-course";
 import { api } from "@/lib/api";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useState } from "react";
-import { Text, View } from "react-native";
+import { View } from "react-native";
 import tw from "twrnc";
 
 export default function LessonsScreen() {

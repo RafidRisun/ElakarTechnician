@@ -3,9 +3,9 @@ import { useI18n } from "@/context/i18n-context";
 import { errorMessages } from "@/i18n/features";
 import { ApiError } from "@/lib/api";
 import { useRouter } from "expo-router";
-import { ActivityIndicator, Text, View } from "react-native";
+import { ActivityIndicator, View } from "react-native";
 import tw from "twrnc";
-import { Button, Header, Screen } from "./app-ui";
+import { AppText as Text, Button, Header, Screen } from "./app-ui";
 
 export function errorCode(error: unknown) {
   return error instanceof ApiError ? error.code : "network_error";

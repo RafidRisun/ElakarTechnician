@@ -5,15 +5,14 @@ import { StatusBar } from "expo-status-bar";
 import { useEffect } from "react";
 
 import { TopNavigation } from "@/components/app-ui";
+import { fontAssets } from "@/constants/fonts";
 import { AppProvider } from "@/context/app-context";
 import { I18nProvider } from "@/context/i18n-context";
 
 SplashScreen.preventAutoHideAsync();
 
 export default function RootLayout() {
-  const [fontsLoaded, fontError] = useFonts({
-    LiSubhaLetterpress: require("../../assets/fonts/Unicode/Li Subha Letterpress Unicode.ttf"),
-  });
+  const [fontsLoaded, fontError] = useFonts(fontAssets);
 
   useEffect(() => {
     if (fontsLoaded || fontError) {

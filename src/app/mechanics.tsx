@@ -1,29 +1,64 @@
-import { Button, Header, HeadingText, Screen } from "@/components/app-ui";
+import {
+  Button,
+  Header,
+  HeadingText,
+  Screen,
+  AppText as Text,
+} from "@/components/app-ui";
 import { errorCode, ErrorNotice, Loading } from "@/components/feedback";
 import { useI18n } from "@/context/i18n-context";
 import { badgeDetails, categories } from "@/data/app-data";
+import { useClientReady } from "@/hooks/use-client-ready";
 import { api, photoUri, Point, PublicProvider } from "@/lib/api";
 import { pointFromParams } from "@/lib/location";
-import { useClientReady } from "@/hooks/use-client-ready";
 import { Image } from "expo-image";
 import { Redirect, useLocalSearchParams, useRouter } from "expo-router";
 import { useEffect, useMemo, useState } from "react";
-import { Linking, Text, View } from "react-native";
+import { Linking, View } from "react-native";
 import tw from "twrnc";
 
 type Results = { items: PublicProvider[]; hasMore: boolean; page: number };
 export default function MechanicsScreen() {
-  const { category, latitude, longitude } = useLocalSearchParams<{ category?: string; latitude?: string; longitude?: string }>();
+  const { category, latitude, longitude } = useLocalSearchParams<{
+    category?: string;
+    latitude?: string;
+    longitude?: string;
+  }>();
   const service = categories.find((c) => c.name === category);
-  const searchAt = useMemo(() => pointFromParams(latitude, longitude), [latitude, longitude]);
+  const searchAt = useMemo(
+    () => pointFromParams(latitude, longitude),
+    [latitude, longitude],
+  );
   const ready = useClientReady();
-  if (!ready) return <Screen><Loading /></Screen>;
+  if (!ready)
+    return (
+      <Screen>
+        <Loading />
+      </Screen>
+    );
   if (!service) return <Redirect href="/hire" />;
-  if (!searchAt) return <Redirect href={{ pathname: '/location', params: { category: service.name } }} />;
-  return <MechanicsResults key={`${service.name}:${latitude}:${longitude}`} service={service} searchAt={searchAt} />;
+  if (!searchAt)
+    return (
+      <Redirect
+        href={{ pathname: "/location", params: { category: service.name } }}
+      />
+    );
+  return (
+    <MechanicsResults
+      key={`${service.name}:${latitude}:${longitude}`}
+      service={service}
+      searchAt={searchAt}
+    />
+  );
 }
 
-function MechanicsResults({ service, searchAt }: { service: (typeof categories)[number]; searchAt: Point }) {
+function MechanicsResults({
+  service,
+  searchAt,
+}: {
+  service: (typeof categories)[number];
+  searchAt: Point;
+}) {
   const { t, language } = useI18n();
   const router = useRouter();
   const [results, setResults] = useState<Results | null>(null);
@@ -90,15 +125,19 @@ function MechanicsResults({ service, searchAt }: { service: (typeof categories)[
         title={language === "bn" ? service.labelBn : service.name}
         subtitle={t("nearbyTitle")}
       />
-      <Text style={tw`text-sm text-gray-500 leading-6 mb-4`}>
-        {t("nearbyOrder")}
-      </Text>
       <Button
         label={t("changeLocation")}
         variant="secondary"
         disabled={busy}
         onPress={() => {
-          router.dismissTo({ pathname: '/location', params: { category: service.name, latitude: searchAt.latitude, longitude: searchAt.longitude } });
+          router.dismissTo({
+            pathname: "/location",
+            params: {
+              category: service.name,
+              latitude: searchAt.latitude,
+              longitude: searchAt.longitude,
+            },
+          });
         }}
       />
       <ErrorNotice code={error} />
@@ -133,10 +172,7 @@ function MechanicsResults({ service, searchAt }: { service: (typeof categories)[
       )}
       <View style={tw`gap-4 mt-5`}>
         {results?.items.map((provider) => (
-          <View
-            key={provider.id}
-            style={tw`border border-gray-200 p-5`}
-          >
+          <View key={provider.id} style={tw`border border-gray-200 p-5`}>
             <View style={tw`flex-row gap-4`}>
               {provider.photoUrl ? (
                 <Image
@@ -178,9 +214,7 @@ function MechanicsResults({ service, searchAt }: { service: (typeof categories)[
                   </Text>
                 ))
               ) : (
-                <Text style={tw`text-xs text-gray-400`}>
-                  {t("noBadges")}
-                </Text>
+                <Text style={tw`text-xs text-gray-400`}>{t("noBadges")}</Text>
               )}
             </View>
             <Text selectable style={tw`text-gray-700 mb-3`}>

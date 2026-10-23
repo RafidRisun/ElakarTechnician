@@ -1,31 +1,33 @@
-import { colors, HeadingText } from "@/components/app-ui";
+import { AppText as Text, colors, HeadingText } from "@/components/app-ui";
 import { Image } from "expo-image";
 import { Href, useRouter } from "expo-router";
 import { ComponentProps } from "react";
-import { Pressable, Text, View } from "react-native";
+import { Pressable, View } from "react-native";
 import tw from "twrnc";
 
 type CardOption = {
   title: string;
   detail: string;
   image: ComponentProps<typeof Image>["source"];
-  route: Href;
+  route?: Href;
 };
 
-export default function Card({ option }: { option: CardOption }) {
+export default function Card({ option, onPress, selected }: { option: CardOption; onPress?: () => void; selected?: boolean }) {
   const router = useRouter();
 
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={option.title}
-      onPress={() => router.push(option.route)}
+      accessibilityState={selected === undefined ? undefined : { selected }}
+      onPress={onPress ?? (() => { if (option.route) router.push(option.route); })}
       style={({ pressed }) => [
         tw`w-full overflow-hidden bg-white`,
         {
           borderBottomWidth: 4,
           borderBottomColor: colors.urmi,
         },
+        selected && tw`bg-blue-50`,
         pressed && tw`bg-gray-50 opacity-80`,
       ]}
     >

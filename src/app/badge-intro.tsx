@@ -1,4 +1,4 @@
-import { Button, Header, InfoRow, Screen } from "@/components/app-ui";
+import { AppText as Text, Button, Header, InfoRow, Screen } from "@/components/app-ui";
 import {
   EmptyCourse,
   ErrorNotice,
@@ -10,7 +10,7 @@ import { useI18n } from "@/context/i18n-context";
 import { badgeDetails } from "@/data/app-data";
 import { useCourse } from "@/hooks/use-course";
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { Text, View } from "react-native";
+import { View } from "react-native";
 import tw from "twrnc";
 
 export default function BadgeIntroScreen() {

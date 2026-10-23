@@ -2,6 +2,7 @@
 (async function () {
   const params = new URLSearchParams(location.search);
   const bn = params.get('language') === 'bn';
+  document.documentElement.lang = bn ? 'bn' : 'en';
   const fullScreen = params.get('layout') === 'fullscreen';
   if (fullScreen) {
     document.documentElement.classList.add('fullscreen');

@@ -1,4 +1,5 @@
 import {
+  AppText as Text,
   Button,
   Field,
   HeadingText,
@@ -10,10 +11,10 @@ import { ProfileHighlights, ProfileSummary } from "@/components/profile-overview
 import { useApp } from "@/context/app-context";
 import { useI18n } from "@/context/i18n-context";
 import { api, ApiError, Point, ProviderProfile } from "@/lib/api";
-import * as ImagePicker from "expo-image-picker";
+import { pickProfilePhoto, uploadProfilePhoto } from "@/lib/profile-photo";
 import { useRouter } from "expo-router";
 import { useState } from "react";
-import { Pressable, Text, View } from "react-native";
+import { Pressable, View } from "react-native";
 import tw from "twrnc";
 
 export default function ProfileScreen() {
@@ -46,28 +47,8 @@ function ProfileContent({ profile }: { profile: ProviderProfile }) {
     }
   };
   const choosePhoto = async () => {
-    const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
-    if (!permission.granted) {
-      setError("photo_permission");
-      return;
-    }
-    const result = await ImagePicker.launchImageLibraryAsync({
-      mediaTypes: ["images"],
-      base64: true,
-      quality: 0.75,
-      allowsEditing: true,
-      aspect: [1, 1],
-    });
-    if (result.canceled) return;
-    const asset = result.assets[0];
-    if (!asset.base64 || (asset.fileSize && asset.fileSize > 3 * 1024 * 1024))
-      throw new ApiError("invalid_photo");
-    setProfile(
-      await api<ProviderProfile>("/me/photo", {
-        method: "POST",
-        body: { base64: asset.base64 },
-      }),
-    );
+    const photo = await pickProfilePhoto();
+    if (photo) setProfile(await uploadProfilePhoto(photo));
   };
   return (
     <Screen scroll keyboard contentStyle={tw`pt-4`}>

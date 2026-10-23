@@ -23,6 +23,12 @@ async function run() {
   page.setDefaultTimeout(20000);
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
+  // Keep the persisted-account journey deterministic without hitting public
+  // geocoding on every run. test:auth covers lookup failures/races/languages.
+  await page.route('**/api/geocode?*', route => {
+    if (new URL(route.request().url()).searchParams.has('q')) return route.continue();
+    return route.fulfill({ json: [{ name: 'UI test area', latitude: 23.81, longitude: 90.41 }] });
+  });
   await page.goto(web + '/auth');
   await visible(page, 'আপনার প্রোফাইল তৈরি করুন');
   await page.screenshot({ path: path.join(output, 'auth-bn.png') });
@@ -33,15 +39,20 @@ async function run() {
   const password = 'Local-ui-test-only!234';
   await page.getByLabel('Phone number', { exact: true }).fill(phone);
   await page.getByLabel('Password', { exact: true }).fill(password);
+  await page.getByLabel('Confirm password', { exact: true }).fill(password);
+  await page.getByRole('button', { name: 'Continue', exact: true }).click();
+  await page.waitForURL('**/auth/service');
   await page.getByRole('button', { name: 'Electrician', exact: true }).click();
-  await page.getByLabel('Approximate area', { exact: true }).fill('UI test area');
+  await page.waitForURL('**/auth/location');
   await page.getByRole('button', { name: 'Use my current location', exact: true }).click();
-  await page.getByRole('button', { name: 'Confirm this pin', exact: true }).waitFor();
-  await page.frameLocator('iframe[title="OpenStreetMap"]').locator('#map').click({ position: { x: 350, y: 160 } });
-  await page.getByRole('button', { name: 'Confirm this pin', exact: true }).click();
-  check(await page.getByRole('button', { name: '✓ Location confirmed', exact: true }).isDisabled(), 'GPS plus explicit adjusted-pin confirmation');
+  await page.frameLocator('iframe[title="OpenStreetMap"]').locator('.pin').waitFor();
+  await page.frameLocator('iframe[title="OpenStreetMap"]').locator('#map').click({ position: { x: 800, y: 440 } });
+  await page.getByTestId('signup-detected-area').filter({ hasText: 'UI test area' }).waitFor();
+  await page.getByRole('button', { name: 'Confirm location and continue', exact: true }).click();
+  await page.waitForURL('**/auth/photo');
+  check(true, 'separate service/location screens and adjusted-pin confirmation');
   const registration = page.waitForResponse(response => response.url().endsWith('/api/auth/register') && response.request().method() === 'POST');
-  await page.getByRole('button', { name: 'Create profile', exact: true }).click();
+  await page.getByRole('button', { name: 'Skip', exact: true }).click();
   const response = await registration;
   if (response.status() !== 201) throw new Error('Registration failed: ' + await response.text());
   const registrationProfile = (await response.json()).profile;
@@ -108,14 +119,14 @@ async function run() {
   // then use the provider's saved point to keep this discovery fixture independent of map zoom.
   await guestPage.mouse.click(mapBox.x + mapBox.width / 2, mapBox.y + mapBox.height * 0.7);
   // Wait for the iframe's real postMessage to be applied before setting the fixture point.
-  await guestPage.getByRole('button', { name: 'Search Technician', exact: true }).click({ trial: true });
+  await guestPage.getByRole('button', { name: 'Search Electrician', exact: true }).click({ trial: true });
   await guestPage.evaluate(point => {
     const frame = document.querySelector('iframe');
     window.dispatchEvent(new MessageEvent('message', { source: frame.contentWindow, origin: new URL(frame.src).origin,
       data: JSON.stringify({ type: 'elakar-location', latitude: point.latitude, longitude: point.longitude }) }));
   }, registrationProfile);
   const discovery = guestPage.waitForResponse(response => response.url().includes('/api/providers?'), { timeout: 30000 });
-  await guestPage.getByRole('button', { name: 'Search Technician', exact: true }).click();
+  await guestPage.getByRole('button', { name: 'Search Electrician', exact: true }).click();
   const discoveryResponse = await discovery;
   if (discoveryResponse.status() !== 200) throw new Error('Discovery failed: ' + await discoveryResponse.text());
   const discoveryData = await discoveryResponse.json();
@@ -136,7 +147,7 @@ async function run() {
   await guestPage.goto(web + '/mechanics?category=TV%20Mechanic');
   await english(guestPage);
   await guestPage.frameLocator('iframe[title="OpenStreetMap"]').locator('#map').click({ position: { x: 175, y: 480 } });
-  await guestPage.getByRole('button', { name: 'Search Technician', exact: true }).click();
+  await guestPage.getByRole('button', { name: 'Search TV Mechanic', exact: true }).click();
   await visible(guestPage, 'No providers found within 500 m');
   check(true, 'empty results retain the fixed radius');
   check(errors.length === 0, 'no browser runtime errors: ' + errors.join('; '));

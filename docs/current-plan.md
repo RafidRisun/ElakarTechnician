@@ -1,6 +1,6 @@
 # Current plan: Elakar Technician portfolio demo
 
-Updated 2026-09-26. Status: profile redesign implemented and locally verified alongside the previous location-screen update. Native device validation and distribution remain separate follow-up work.
+Updated 2026-10-24. Status: multi-step provider sign-up implemented, verified and reviewed; one minor inherited narrow-card layout issue is recorded below. Three-screen Work onboarding is complete. Previous profile/location/typography updates remain in place. Native device validation and distribution remain separate follow-up work.
 
 ## Outcome and scope
 
@@ -9,6 +9,50 @@ Extend the existing Expo app into a working provider-registration and guest-disc
 Confirmed behavior: four services, saved provider location, OSM/Nominatim, exactly 500 m, badge-count then nearest ordering, guest browsing/direct calling, provider phone/password accounts, simulated verification, 8/10 quiz pass after lesson review, and simulated BDT 200 bKash per badge.
 
 The owner explicitly requested that course and quiz data stay empty now. Implement the workflow and authoring instructions without inventing content. Hosting, deadline and public access remain undecided.
+
+## Active follow-up: multi-step provider sign-up (2026-10-24)
+
+### Automatic signup area follow-up (2026-10-24)
+
+The owner requested removing the approximate-area input and deriving the name from the selected location. The location screen now shows read-only detected text after GPS, a selected search result, or pin adjustment, through the existing Nominatim reverse endpoint. This supersedes the original manual-area decision recorded below. Original selected coordinates are preserved; old results cannot enable Continue for a newer pin. Empty/failed lookups require Retry or another pin. No backend contract, dependency, shared `app-ui.tsx`, customer map, or profile-editor change is needed.
+
+Verification: the new regression first failed against the old input. After implementation, all 200 affected browser checks passed: 109 auth, 54 customer-location, 22 typography, and 15 real account/discovery checks. These cover both languages, automatic lookup, failure/empty/retry, changed pins, late responses, language changes, long names, and original-coordinate preservation. Lint, TypeScript, the 20-route web export, Android/iOS JavaScript exports and whitespace checks passed. A live Bengali reverse lookup through the existing API returned an area name successfully. Narrow/desktop screenshots were checked, and focused read-only review found no actionable issue. Browser suites fixture reverse lookup to avoid repeatedly calling the public service. Temporary preview/API processes were stopped; the owner's running Expo/API sessions were preserved. Physical-device GPS remains unverified.
+
+### Original four-screen implementation record
+
+Confirmed outcome: blue active Sign up/Sign in toggle; four sign-up steps for (1) name, phone, password and confirmation, (2) vertical service cards like `/hire`, (3) location like `/location`, and (4) an optional profile photo with Skip. Retain Bengali-first/English support, existing typography, sharp corners, fixed navigation, and ordinary phone/password sign-in.
+
+Inspected constraints: registration currently submits all required fields together through the existing API. That API requires an approximate area and coordinates; the proposed location step retains the area field. Photos use a separate authenticated `/me/photo` request, so a photo failure after account creation must be retryable without registering again. Passwords and pending photo data should remain in memory, never in route parameters or persistent browser storage. No dependency, backend contract, discovery rule, simulated-verification change, or auth-specific modification to shared `app-ui.tsx` is proposed.
+
+The owner selected separate screens and explicitly requested direct implementation in the current workspace. `/auth`, `/auth/service`, `/auth/location`, and `/auth/photo` now share a flow-scoped in-memory draft and normal back navigation. The internally stepped-page alternative was not chosen. See the [implementation plan](superpowers/plans/2026-10-24-auth-steps.md).
+
+Likely affected modules: auth routes and draft state, service-card reuse, full-screen location-picker extension for the area field, existing photo-picking logic, translations, account journey/font regressions, and product/architecture notes. Preserve the current hire/customer location/profile behavior.
+
+- [x] Inspect current registration, service cards, map picker, photo endpoint, and existing tests.
+- [x] Confirm that the final photo step is optional and allows Skip.
+- [x] Select navigation approach, document the design and implementation plan.
+- [x] Implement localized steps, validation, back/draft behavior, and safe final submission/photo retry.
+- [x] Verify both languages, active-tab colors, password mismatch, service/location validation, back navigation, optional photo/Skip, sign-in, and duplicate-submission/error recovery.
+- [x] Run lint, TypeScript, web export and affected browser regressions; inspect narrow/desktop layouts. Report physical-device picker/GPS/back behavior as unverified unless actually tested.
+- [x] Update architecture/operation notes and record actual results.
+
+Verification: the initial regression failed on the old active-tab color. An added expired-photo-session regression then reproduced a recovery loop; clearing the completed draft before opening sign-in fixed it. Independent review found browser Back could bypass a screen-local submission lock and allow a second registration request. A delayed-request regression reproduced the editable-draft bug before the fix. Moving submission ownership, immutable input, saving/error/completion state and the lock into the shared signup provider fixed registration-pending and upload-pending navigation. All 295 final browser checks passed: 75 auth, 22 typography, 90 onboarding, 39 profile, 54 location and 15 real account/discovery checks. Lint, regenerated Expo route types/TypeScript, the 20-route web export and Android/iOS JavaScript exports passed. Screenshots were inspected in Bengali/English at narrow and desktop sizes. No physical-device check, deployment, commit or backend change has been performed. Shared `app-ui.tsx` remains unchanged by this feature.
+
+Deferred minor review finding: at 320 px, the inherited service-card illustrations overlap parts of the Bengali descriptions. Category titles and actions remain usable. The existing owner-edited `/hire` card layout was preserved; a signup-only layout option can be a focused follow-up. Review otherwise found no remaining significant issue after the submission-race regression/fix. Working files and verification logs remain in this workspace; temporary preview/API processes were stopped without interrupting the owner's sessions.
+
+Observed browser-history limitation: Expo 57 browser Forward rebuilds the route tree and clears its in-memory contexts. Guards restart signup safely instead of persisting passwords to restore that discarded draft; normal app/browser Back preserves entered details. Refresh also restarts unfinished signup. This tradeoff is documented rather than hidden by storing credentials.
+
+## Completed follow-up: three-screen Work onboarding (2026-10-24)
+
+Latest owner refinement: reverted every onboarding-specific change in `app-ui.tsx` (pattern import/rendering, custom header sizing/back fallback, body-font export and explicit-font override), preserving the earlier shared typography and language-button changes. The root layout again uses the standard header for all routes. Removed the unused patterned section from the onboarding component while preserving the owner's centered layout; the blue English description font is now local to that component. Standard back behavior uses existing history or `/choose` for fresh direct links. Plain-background regression failed before the revert, then all 90 onboarding checks and 22 typography checks passed, along with lint, TypeScript, and the 17-route web export. Screenshots were inspected in both languages. Native/device checks were not repeated for this refinement. Earlier records below describe the superseded header design.
+
+Subsequent owner refinement: removed the Work/কাজ top-bar title on all three onboarding screens, retaining back navigation, language switching, background and spacing. Removed the unused title translations and updated the browser regression. The new absence check failed before removal; all 78 onboarding checks then passed in Bengali/English, along with lint, TypeScript and the 17-route web export. Screenshots were inspected in both languages. Native exports/device checks were not repeated for this text-only removal. Earlier verification below records the original three-screen implementation.
+
+The owner approved direct implementation in the current workspace. `/work`, `/work/nearby`, and `/work/badges` now replace the single overview using the supplied `register.png`, `nearby calls.png`, and `badge.png` under `assets/images/onboarding`. The shared presentation preserves Bengali/English support, fixed navigation, current heading fonts, and existing guest/account destinations. It uses meaningful existing descriptions rather than lorem ipsum. The final action waits for account loading. Only the reference's next arrows are circular; the final action remains rectangular. No new dependency, API/database change, or persistent onboarding flag was added.
+
+See the [implementation plan](superpowers/plans/2026-10-24-work-onboarding.md). The onboarding test failed against the former overview, then passed against the implementation. Independent review found a Work-header/language-button overlap at 200% text on narrow screens; a new regression reproduced it, and a flexible, growing header fixed it in both languages. The final 72 onboarding checks cover images, fonts, translations, app/browser/direct-link back navigation, guest/provider destinations, account loading, and 320/390/1280 px layouts with enlarged-text checks. Screenshots for every step/language are under `.local/ui-checks/onboarding-*`. All 202 browser checks passed (72 onboarding, 22 typography, 39 profile, 54 location, 15 real account/discovery journey), along with lint, TypeScript, the 17-route web export, and Android/iOS JavaScript exports. The native exports include all three owner-supplied PNGs and the decorative SVG. No review findings remain deferred. Physical-device rendering, native gestures and screen readers remain unverified. Earlier work below is preserved.
+
+Work remains uncommitted in the requested current workspace. Review covered the scoped working files rather than a commit-range package to preserve existing unrelated changes. Temporary preview/API processes were used without stopping the owner's Expo Go/API sessions. No deployment or backend behavior change was performed.
 
 ## Follow-up: reference-inspired profile (2026-09-26)
 

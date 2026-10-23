@@ -1,4 +1,4 @@
-import { Button, Header, Screen } from "@/components/app-ui";
+import { AppText as Text, Button, Header, Screen } from "@/components/app-ui";
 import {
   errorCode,
   ErrorNotice,
@@ -11,7 +11,7 @@ import { useApiResource } from "@/hooks/use-api-resource";
 import { api, Attempt, ProviderProfile } from "@/lib/api";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useState } from "react";
-import { Text, View } from "react-native";
+import { View } from "react-native";
 import tw from "twrnc";
 
 export default function BadgeCompleteScreen() {

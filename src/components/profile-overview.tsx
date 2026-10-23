@@ -1,8 +1,8 @@
 import { Image } from "expo-image";
-import { Pressable, Text, View } from "react-native";
+import { Pressable, View } from "react-native";
 import tw from "twrnc";
 
-import { colors, HeadingText } from "@/components/app-ui";
+import { AppText as Text, colors, HeadingText } from "@/components/app-ui";
 import BadgeArtwork from "@/components/badge-artwork";
 import { useI18n } from "@/context/i18n-context";
 import { badgeDetails, BadgeType, categories, ServiceCategory } from "@/data/app-data";

@@ -2,7 +2,7 @@
 
 Status: Agreed demo implemented locally. Course and quiz data intentionally empty; device validation and hosting remain open.
 
-Last updated: 2026-09-26.
+Last updated: 2026-10-24.
 
 ## Document conventions
 
@@ -33,6 +33,8 @@ The public app name is **Elakar Technician**. Refine the current visual design. 
 
 **Location UI — confirmed 2026-09-26:** The customer map fills the screen beneath the fixed navigation. A floating white panel holds the location heading, search input with an inline Search button, and Use my current location button. Searches run only on button/keyboard submission, never while typing. One bottom Search Technician action opens the results page. Customer pin selection requires no separate confirmation. Provider registration/editing still confirms its saved pin. App-owned UI uses sharp corners except for the subtly rounded language button (6 px radius) and circular map marker, with Bengali-first and English support preserved.
 
+**Location action label — confirmed 2026-10-24:** The bottom action now names the selected category: `Search [Category]` in English and `[Category] খুঁজুন` in Bengali, using the existing localized category names. Location selection requirements and results navigation are unchanged.
+
 **Provider — confirmed in part:** Register with a service and a searchable location saved in the database. Location capture is GPS with a confirmed/adjusted map pin. Providers have real phone/password accounts. For the portfolio demo, completing a clearly labelled simulated phone-verification step makes a provider eligible for discovery. This does not prove real phone ownership. Password recovery is outside this milestone. The implemented profile screen lets providers update their name, photo, approximate area, and saved map location.
 
 **Profile UI — confirmed 2026-09-26:** Use the owner's reference layout: square photo beside the name and earned badge images, an expandable View Full Profile action for existing account information/controls, a read-only Selected Service card, and bordered safety/fundamental badge cards. Use the supplied artwork in `assets/images/badges`, coloured when earned and grey when locked. Unlock opens the existing badge course flow (currently coming soon). Retain white backgrounds, urmi headings/buttons, Li Subha Letterpress Bengali headings, and bilingual text. Do not add sample ratings, completed-job counts, or service-changing functionality.
@@ -40,6 +42,10 @@ The public app name is **Elakar Technician**. Refine the current visual design. 
 **Portfolio viewer — proposed:** Be able to understand and try the key flow with clearly identified demo data. Hosting and demonstration setup remain open.
 
 ## Current implementation
+
+**Onboarding header refinements — confirmed 2026-10-24:** Remove the Work/কাজ top-bar title and the patterned background. Undo all onboarding-specific changes in shared `app-ui.tsx`, restoring its standard top bar and earlier typography behavior. Keep the three-screen content and owner's centered layout, with any onboarding-only description styling scoped to its component. Fresh direct links use the shared `/choose` fallback; normal step-by-step back navigation remains.
+
+**Work onboarding — confirmed 2026-10-24:** Replace the previous single overview with three screens: register as a service provider, receive nearby calls, and build trust through badges. Use the owner's three images under `assets/images/onboarding`, plain white backgrounds, centered bilingual copy, circular next-arrow buttons and a sharp rectangular final action. Navigation/language switching remains fixed. The final action opens registration for guests or the profile for signed-in providers, after account loading completes. Keep meaningful translated descriptions rather than the mockup's lorem ipsum. These circular next buttons are an intentional exception to the sharp-corner rule. English blue descriptions use Arial/system sans-serif as shown in the reference; blue headings retain Averia, and Bengali headings retain Li Subha Letterpress. Onboarding appears whenever Work is opened; no first-run flag is stored.
 
 - Existing categories, routes, illustrations and Bengali/English UI are retained.
 - Provider accounts, profiles, sessions and badge state are stored through the .NET API in PostgreSQL/PostGIS.
@@ -50,6 +56,10 @@ The public app name is **Elakar Technician**. Refine the current visual design. 
 - Physical device validation and hosting remain outstanding; see [current-plan.md](current-plan.md) for actual checks.
 
 ## Decision queue
+
+**Provider sign-up steps — confirmed 2026-10-24:** Use a blue active Sign up/Sign in toggle. Sign-up progresses through four separate screens: name/phone/password/confirm password, a vertical service list styled like `/hire`, a location screen styled like `/location`, and optional profile-photo upload with Skip. The location step automatically resolves an approximate area from GPS, a selected search result, or an adjusted map pin; it displays the area as read-only text instead of asking the provider to type it. Lookup failure or an unmapped point offers Retry or another pin; Continue requires a resolved area for the current selection. The owner approved direct implementation in the current workspace. Sign-in remains a single phone/password form. Back navigation retains the in-memory draft; refreshing starts again without persisting passwords. The location step's bottom Continue action confirms the chosen pin. The final step creates the account; a subsequent photo-upload failure allows retry or Skip without creating another account. This does not change simulated verification or eligibility for discovery.
+
+**English typography — confirmed 2026-10-24:** Use Averia Serif Libre for blue (urmi) English text and Arial for other English text, including button labels and form inputs. Keep Li Subha Letterpress for Bengali headings. The implementation uses the Android system sans-serif fallback because Arial is not bundled on Android; an app-licensed Arial font asset is needed for an exact match there.
 
 Answers are recorded here with their date. Unanswered choices remain open.
 
@@ -122,6 +132,6 @@ Update this brief when the owner answers. Record technical consequences in [arch
 - [Project overview](../README.md)
 - [Categories and badge metadata](../src/data/app-data.ts)
 - [Mechanic listings](../src/app/mechanics.tsx)
-- [Provider sign-in/registration](../src/app/auth.tsx)
+- [Provider sign-in/registration](../src/app/auth/index.tsx)
 - [Profile and badge state](../src/context/app-context.tsx)
 - [Badge completion/demo payment](../src/app/badge-complete.tsx)

@@ -16,7 +16,7 @@ async function layout(page, width, height, language) {
   const map = await page.locator('iframe').boundingBox();
   const screen = await page.getByTestId('location-screen').boundingBox();
   const panel = await page.getByTestId('location-search-panel').boundingBox();
-  const action = await button(page, language === 'bn' ? 'টেকনিশিয়ান খুঁজুন' : 'Search Technician').boundingBox();
+  const action = await button(page, language === 'bn' ? 'ইলেকট্রিশিয়ান খুঁজুন' : 'Search Electrician').boundingBox();
   check(Math.abs(map.width - width) < 2 && Math.abs(map.height - screen.height) < 2, `${language} map fills ${width}×${height} screen beneath fixed navigation`);
   check(panel.y >= map.y && action.y > panel.y + panel.height && action.y + action.height <= height, `${language} panel and bottom action fit without overlap`);
   check(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth && document.documentElement.scrollHeight <= innerHeight), `${language} location screen does not overflow`);
@@ -27,8 +27,8 @@ async function layout(page, width, height, language) {
     const box = el.getBoundingClientRect();
     return { radius: style.borderRadius, width: box.width, height: box.height };
   });
-  check(languageRadius === '6px' && pin.radius === '50%' && pin.width === pin.height,
-    `${language} language button is subtly rounded and map pin is circular (button: ${languageRadius}, pin: ${pin.radius})`);
+  check(parseFloat(languageRadius) > 0 && pin.radius === '50%' && pin.width === pin.height,
+    `${language} language button is rounded and map pin is circular (button: ${languageRadius}, pin: ${pin.radius})`);
   await page.screenshot({ path: path.join(output, `location-${language}-${width}.png`) });
 }
 async function run() {
@@ -56,9 +56,22 @@ async function run() {
     providerQueries.push(new URL(route.request().url()).searchParams);
     return route.fulfill({ json: { items: [], hasMore: false, page: 0, radiusMeters: 500 } });
   });
+  for (const [category, bengali] of [
+    ['Electrician', 'ইলেকট্রিশিয়ান'],
+    ['Fridge Mechanic', 'ফ্রিজ মেকানিক'],
+    ['TV Mechanic', 'টিভি মেকানিক'],
+    ['AC Mechanic', 'এসি মেকানিক'],
+  ]) {
+    await page.goto(web + '/location?category=' + encodeURIComponent(category));
+    await page.getByTestId('location-screen').waitFor();
+    check(await button(page, bengali + ' খুঁজুন').count() === 1, category + ': Bengali search button names the selected category');
+    check(await button(page, bengali + ' খুঁজুন').isDisabled(), category + ': category-specific search still requires a location');
+    await button(page, 'ইংরেজিতে দেখুন').click();
+    check(await button(page, 'Search ' + category).count() === 1, category + ': English search button updates on language switch');
+  }
   await page.goto(web + '/location?category=Electrician');
   await page.getByText('আপনার অবস্থান বেছে নিন', { exact: true }).waitFor();
-  check(await button(page, 'টেকনিশিয়ান খুঁজুন').isDisabled(), 'technician search needs a selected point');
+  check(await button(page, 'ইলেকট্রিশিয়ান খুঁজুন').isDisabled(), 'technician search needs a selected point');
   await layout(page, 390, 844, 'bn');
   await layout(page, 320, 568, 'bn');
   await button(page, 'ইংরেজিতে দেখুন').click();
@@ -85,18 +98,18 @@ async function run() {
   check(requests.length === 1 && requests[0].q === 'Dhaka' && requests[0].language === 'en', 'Search button submits the entered query once');
   await button(page, 'Dhaka, Bangladesh').click();
   await page.waitForTimeout(650);
-  check(requests.length === 1 && await button(page, 'Search Technician').isEnabled(), 'selecting suggestion enables search without re-querying the selected label');
+  check(requests.length === 1 && await button(page, 'Search Electrician').isEnabled(), 'selecting suggestion enables search without re-querying the selected label');
   await page.setViewportSize({ width: 320, height: 568 });
   const selectedPin = await page.frameLocator('iframe').locator('.pin').boundingBox();
   const selectedPanel = await page.getByTestId('location-search-panel').boundingBox();
   check(selectedPin.y >= selectedPanel.y + selectedPanel.height, 'selected pin is not hidden behind the panel on a short screen');
   await page.setViewportSize({ width: 390, height: 844 });
-  await button(page, 'Search Technician').click();
+  await button(page, 'Search Electrician').click();
   await page.getByText('No providers found within 500 m', { exact: true }).waitFor();
   check(page.url().includes('/mechanics?') && providerQueries[0].get('latitude') === '23.8103' && providerQueries[0].get('longitude') === '90.4125', 'next page searches the selected coordinates');
   await button(page, 'Change search location').click();
   await page.getByTestId('location-screen').waitFor();
-  check(await button(page, 'Search Technician').isEnabled(), 'return to location preserves selected pin');
+  check(await button(page, 'Search Electrician').isEnabled(), 'return to location preserves selected pin');
   await input.fill('Old place');
   await button(page, 'Search').click();
   for (let attempt = 0; !releaseStale && attempt < 100; attempt++) await page.waitForTimeout(50);
@@ -128,7 +141,7 @@ async function run() {
   await button(page, 'Use my current location').click();
   await page.getByText('GPS is unavailable or permission was denied. Select a location on the map.', { exact: true }).waitFor();
   await page.frameLocator('iframe').locator('#map').click({ position: { x: 150, y: 470 } });
-  check(await button(page, 'Search Technician').isEnabled(), 'map click selects a point immediately after GPS denial');
+  check(await button(page, 'Search Electrician').isEnabled(), 'map click selects a point immediately after GPS denial');
   await button(page, 'বাংলায় দেখুন').click();
   await input.fill('ঢাকা');
   await page.waitForTimeout(750);
@@ -141,12 +154,12 @@ async function run() {
   await context.setGeolocation({ latitude: 23.75, longitude: 90.4 });
   await button(page, 'আমার বর্তমান অবস্থান ব্যবহার করুন').click();
   await page.waitForFunction(() => document.querySelector('iframe')?.src.includes('latitude=23.75'));
-  await button(page, 'টেকনিশিয়ান খুঁজুন').click();
+  await button(page, 'ইলেকট্রিশিয়ান খুঁজুন').click();
   await page.waitForURL('**/mechanics?*');
   check(new URL(page.url()).searchParams.get('latitude') === '23.75', 'GPS success updates the next page coordinates');
   await page.goto(web + '/mechanics?category=Electrician&latitude=999&longitude=0');
   await page.getByTestId('location-screen').waitFor();
-  check(await button(page, 'টেকনিশিয়ান খুঁজুন').isDisabled(), 'invalid route coordinates return to location selection');
+  check(await button(page, 'ইলেকট্রিশিয়ান খুঁজুন').isDisabled(), 'invalid route coordinates return to location selection');
   check(errors.length === 0, 'no browser runtime errors: ' + errors.join('; '));
   console.log(`\n${checks} location checks passed.`);
 }

@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Screen } from "@/components/app-ui";
 import { Loading } from "@/components/feedback";
 import LocationPicker from "@/components/location-picker";
+import { useI18n } from "@/context/i18n-context";
 import { categories } from "@/data/app-data";
 import { useClientReady } from "@/hooks/use-client-ready";
 import { Point } from "@/lib/api";
@@ -16,6 +17,7 @@ export default function LocationScreen() {
     longitude?: string;
   }>();
   const router = useRouter();
+  const { language, t } = useI18n();
   const service = categories.find((item) => item.name === params.category);
   const [point, setPoint] = useState<Point | null>(() =>
     pointFromParams(params.latitude, params.longitude),
@@ -33,6 +35,9 @@ export default function LocationScreen() {
   return (
     <LocationPicker
       fullScreen
+      continueLabel={t("findCategory", {
+        category: language === "bn" ? service.labelBn : service.name,
+      })}
       value={point}
       onChange={setPoint}
       onContinue={(selected) =>

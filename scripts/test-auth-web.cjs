@@ -1,0 +1,264 @@
+/* Real rendered signup flow; HTTP fixtures isolate errors without creating user accounts.
+   test:web separately exercises real registration/storage/photo upload. */
+const { chromium } = require('playwright');
+const assert = require('node:assert/strict');
+const path = require('node:path');
+const fs = require('node:fs');
+const web = process.env.ELAKAR_WEB_URL || 'http://localhost:8081';
+const root = path.resolve(__dirname, '..');
+const output = path.join(root, '.local/ui-checks');
+fs.mkdirSync(output, { recursive: true });
+let browser, checks = 0;
+const check = (value, label) => { assert.ok(value, label); checks++; console.log('PASS ' + label); };
+const copy = {
+  en: { signup: 'Sign up', signin: 'Sign in', name: 'Full name', phone: 'Phone number', password: 'Password', confirm: 'Confirm password', next: 'Continue', area: 'Approximate area', gps: 'Use my current location', locationNext: 'Confirm location and continue', photo: 'Choose profile photo', skip: 'Skip', finish: 'Create profile', mismatch: 'Passwords do not match.', back: 'Go back', service: 'Electrician', step: 'Step 1 of 4' },
+  bn: { signup: 'সাইন আপ', signin: 'সাইন ইন', name: 'পুরো নাম', phone: 'ফোন নম্বর', password: 'পাসওয়ার্ড', confirm: 'পাসওয়ার্ড নিশ্চিত করুন', next: 'পরবর্তী', area: 'আনুমানিক এলাকা', gps: 'আমার বর্তমান অবস্থান ব্যবহার করুন', locationNext: 'অবস্থান নিশ্চিত করে এগিয়ে যান', photo: 'প্রোফাইলের ছবি বেছে নিন', skip: 'এড়িয়ে যান', finish: 'প্রোফাইল তৈরি করুন', mismatch: 'পাসওয়ার্ড দুটি মিলছে না।', back: 'পেছনে যান', service: 'ইলেকট্রিশিয়ান', step: 'ধাপ ১ / ৪' },
+};
+async function setup(language, width = 390) {
+  const context = await browser.newContext({ viewport: { width, height: width === 320 ? 568 : 844 }, geolocation: { latitude: 23.8103, longitude: 90.4125 }, permissions: ['geolocation'] });
+  const page = await context.newPage();
+  page.setDefaultTimeout(12000);
+  const state = { registered: 0, uploaded: 0, profile: null, failPhoto: false, expirePhoto: false, rejectRegistration: false, bodies: [], errors: [] };
+  state.areaRequests = [];
+  await page.route('**/api/geocode?*', async route => {
+    const query = new URL(route.request().url()).searchParams;
+    state.areaRequests.push(Object.fromEntries(query));
+    if (state.failArea) return route.fulfill({ status: 503, json: { code: 'geocoding_unavailable' } });
+    if (state.emptyArea) return route.fulfill({ json: [] });
+    const name = state.areaName || (query.get('language') === 'bn' ? 'ঢাকা' : 'Dhaka');
+    if (state.holdArea) await new Promise(resolve => { state.releaseArea = resolve; state.onAreaPending?.(); });
+    // Reverse geocoders return the nearest feature, not necessarily the selected pin.
+    await route.fulfill({ json: [{ name, latitude: 23.81, longitude: 90.41 }] });
+    state.onAreaDelivered?.();
+  });
+  page.on('pageerror', error => state.errors.push(error.message));
+  await page.route('**/api/me', route => route.fulfill(state.profile ? { json: state.profile } : { status: 401, json: { code: 'session_expired' } }));
+  await page.route('**/api/auth/register', async route => {
+    state.registered++;
+    const data = route.request().postDataJSON(); state.bodies.push(data);
+    if (state.holdRegistration) await new Promise(resolve => { state.releaseRegistration = resolve; state.onPending?.(); });
+    if (state.rejectRegistration) return route.fulfill({ status: 409, json: { code: 'already_exists' } });
+    state.profile = { id: 'auth-test', name: data.name, phone: data.phone, service: data.service, area: data.area, latitude: data.latitude, longitude: data.longitude, photoUrl: null, demoVerified: false, badges: [] };
+    await new Promise(resolve => setTimeout(resolve, 150));
+    return route.fulfill({ status: 201, json: { token: null, profile: state.profile } });
+  });
+  await page.route('**/api/me/photo', async route => {
+    state.uploaded++;
+    if (state.holdPhoto) await new Promise(resolve => { state.releasePhoto = resolve; state.onPending?.(); });
+    if (state.expirePhoto) { state.profile = null; return route.fulfill({ status: 401, json: { code: 'session_expired' } }); }
+    if (state.failPhoto) return route.fulfill({ status: 503, json: { code: 'service_unavailable' } });
+    state.profile.photoUrl = '/uploads/test.png';
+    return route.fulfill({ json: state.profile });
+  });
+  const mapRoot = path.join(root, 'backend/ElakarTechnician.Api/wwwroot');
+  for (const asset of ['/map.html', '/map.js', '/vendor/leaflet/leaflet.js', '/vendor/leaflet/leaflet.css'])
+    await page.route(url => url.pathname === asset, route => route.fulfill({ path: path.join(mapRoot, asset) }));
+  await page.route('**/api/config', route => route.fulfill({ status: 503, json: { code: 'unavailable' } }));
+  await page.goto(web + '/auth');
+  if (language === 'en') await page.getByRole('button', { name: 'ইংরেজিতে দেখুন', exact: true }).click();
+  const c = copy[language];
+  const button = name => page.getByRole('button', { name, exact: true });
+  const field = name => page.getByLabel(name, { exact: true });
+  const snapshot = async step => {
+    await page.screenshot({ path: path.join(output, `auth-${language}-${step}-${width}.png`) });
+    check(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${language} ${step} fits ${width}px`);
+  };
+  return { context, page, state, c, button, field, snapshot };
+}
+async function credentials(f) {
+  await f.field(f.c.name).fill('Signup Test'); await f.field(f.c.phone).fill('01712345678');
+  await f.field(f.c.password).fill('Signup-test-password!'); await f.field(f.c.confirm).fill('Signup-test-password!');
+  await f.button(f.c.next).click(); await f.page.waitForURL('**/auth/service');
+}
+async function location(f) {
+  await f.button(f.c.service).click(); await f.page.waitForURL('**/auth/location');
+  check(await f.button(f.c.locationNext).isDisabled(), 'location needs a pin and area');
+  check(await f.field(f.c.area).count() === 0, 'signup no longer asks users to type an approximate area');
+  await f.button(f.c.gps).click();
+  await f.page.waitForFunction(label => [...document.querySelectorAll('[role=button]')].some(el => el.textContent === label && el.getAttribute('aria-disabled') !== 'true'), f.c.locationNext);
+  await f.page.getByTestId('signup-detected-area').filter({ hasText: f.c === copy.bn ? 'ঢাকা' : 'Dhaka' }).waitFor();
+  check(f.state.areaRequests.some(q => q.latitude === '23.8103' && q.longitude === '90.4125' && !q.q), 'GPS coordinates automatically resolve an area');
+  await f.snapshot('location'); await f.button(f.c.locationNext).click(); await f.page.waitForURL('**/auth/photo');
+}
+async function selectPin(page, latitude, longitude) {
+  // Exercise the same validated iframe message as a Leaflet tap/drag.
+  await page.evaluate(point => {
+    const frame = document.querySelector('iframe');
+    window.dispatchEvent(new MessageEvent('message', {
+      source: frame.contentWindow, origin: new URL(frame.src).origin,
+      data: JSON.stringify({ type: 'elakar-location', ...point }),
+    }));
+  }, { latitude, longitude });
+}
+async function areaCases(language) {
+  const f = await setup(language); const { page, state, c, button } = f;
+  const unavailable = language === 'bn'
+    ? 'এই অবস্থানের এলাকা পাওয়া যায়নি। আবার চেষ্টা করুন অথবা অন্য জায়গায় পিন বসান।'
+    : 'Could not find an area for this location. Try again or choose another pin.';
+  const retry = language === 'bn' ? 'আবার চেষ্টা করুন' : 'Try again';
+  await credentials(f); await button(c.service).click(); await page.waitForURL('**/auth/location');
+  state.failArea = true; await button(c.gps).click();
+  await page.getByText(unavailable, { exact: true }).waitFor();
+  check(await button(c.locationNext).isDisabled(), `${language}: failed area lookup cannot advance`);
+  state.failArea = false; state.emptyArea = true; await button(retry).click();
+  await page.getByText(unavailable, { exact: true }).waitFor();
+  check(await button(c.locationNext).isDisabled(), `${language}: unmapped pin shows retry and cannot advance`);
+  state.emptyArea = false; await button(retry).click(); await button(c.locationNext).click({ trial: true });
+  check(state.areaRequests.length === 3, `${language}: retry resolves the same pin without reselecting GPS`);
+
+  state.holdArea = true; state.areaName = 'Old pending area';
+  const pending = new Promise(resolve => { state.onAreaPending = resolve; });
+  await selectPin(page, 23.82, 90.42); await pending;
+  check(await button(c.locationNext).isDisabled() && !(await page.getByTestId('signup-detected-area').textContent()).includes('Dhaka'), `${language}: changing pin immediately invalidates the previous area`);
+  state.holdArea = false; state.areaName = 'New selected area';
+  await selectPin(page, 23.83, 90.43); await button(c.locationNext).click({ trial: true });
+  const delivered = new Promise(resolve => { state.onAreaDelivered = resolve; });
+  state.releaseArea(); await delivered;
+  await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+  check(await page.getByTestId('signup-detected-area').textContent() === 'New selected area', `${language}: late old lookup never overwrites the current pin area`);
+
+  state.areaName = null;
+  await button(language === 'bn' ? 'ইংরেজিতে দেখুন' : 'বাংলায় দেখুন').click();
+  const switched = language === 'bn' ? copy.en : copy.bn;
+  await button(switched.locationNext).click({ trial: true });
+  check(await page.getByTestId('signup-detected-area').textContent() === (language === 'bn' ? 'Dhaka' : 'ঢাকা'), `${language}: switching language refreshes the detected name`);
+  check(state.areaRequests.at(-1).latitude === '23.83' && state.areaRequests.at(-1).longitude === '90.43', 'language switch preserves the adjusted coordinates');
+
+  await page.route('**/api/places/suggest?*', route => route.fulfill({ json: [{ name: 'Gazipur search result', latitude: 24.01, longitude: 90.41 }] }));
+  state.areaName = 'Gazipur, '.repeat(30);
+  await page.getByLabel(language === 'bn' ? 'Search a place' : 'জায়গা খুঁজুন', { exact: true }).fill('Gazipur');
+  await button(language === 'bn' ? 'Search' : 'খুঁজুন').click();
+  await button('Gazipur search result').click(); await button(switched.locationNext).click({ trial: true });
+  check(state.areaRequests.at(-1).latitude === '24.01' && (await page.getByTestId('signup-detected-area').textContent()).length <= 160, 'search-result selection resolves an area within API length limits');
+  await button(switched.locationNext).click(); await page.waitForURL('**/auth/photo');
+  await button(switched.skip).click(); await page.waitForURL('**/profile');
+  check(state.bodies[0].area === state.areaName.slice(0, 160).trimEnd() && state.bodies[0].latitude === 24.01 && state.bodies[0].longitude === 90.41, 'latest selected area and original search coordinates are submitted together');
+  check(state.errors.length === 0, 'area flows have no browser runtime errors');
+  await f.context.close();
+}
+async function run() {
+  browser = await chromium.launch({ headless: true, channel: process.env.ELAKAR_BROWSER_CHANNEL || 'chrome' });
+  for (const language of ['en', 'bn']) await areaCases(language);
+  for (const language of ['en', 'bn']) {
+    const f = await setup(language, language === 'bn' ? 320 : 390); const { page, c, field, button, state } = f;
+    const active = page.getByRole('tab', { name: c.signup, exact: true });
+    check(await active.evaluate(el => getComputedStyle(el).backgroundColor === 'rgb(38, 95, 138)'), `${language}: active signup tab is blue`);
+    check(await active.getByText(c.signup, { exact: true }).evaluate(el => getComputedStyle(el).color === 'rgb(255, 255, 255)'), 'active text is white');
+    await page.getByRole('tab', { name: c.signin, exact: true }).click();
+    check(await field(c.confirm).count() === 0 && await field(c.name).count() === 0, 'sign-in remains phone/password only');
+    check(await page.getByRole('tab', { name: c.signin, exact: true }).evaluate(el => getComputedStyle(el).backgroundColor === 'rgb(38, 95, 138)'), 'signin active tab is blue');
+    await page.getByRole('tab', { name: c.signup, exact: true }).click();
+    await button(c.next).click();
+    await page.getByRole('alert').waitFor();
+    check(new URL(page.url()).pathname === '/auth' && state.registered === 0, 'empty credentials stay on first step');
+    await field(c.name).fill('Signup Test'); await field(c.phone).fill('123');
+    await button(c.next).click();
+    check(new URL(page.url()).pathname === '/auth', 'invalid phone cannot advance');
+    await field(c.name).fill('Signup Test'); await field(c.phone).fill('01712345678'); await field(c.password).fill('Signup-test-password!'); await field(c.confirm).fill('different-password!');
+    await button(c.next).click(); await page.getByText(c.mismatch, { exact: true }).waitFor();
+    check(new URL(page.url()).pathname === '/auth' && state.registered === 0, 'mismatched passwords cannot advance or register');
+    await f.snapshot('credentials'); await credentials(f);
+    const cards = await Promise.all(['Electrician', 'Fridge Mechanic', 'TV Mechanic', 'AC Mechanic'].map((name, i) => page.getByRole('button', { name: language === 'en' ? name : ['ইলেকট্রিশিয়ান', 'ফ্রিজ মেকানিক', 'টিভি মেকানিক', 'এসি মেকানিক'][i], exact: true }).boundingBox()));
+    check(cards.every((box, i) => box && (!i || box.y > cards[i - 1].y)), 'four services form a vertical list');
+    await f.snapshot('service'); await button(c.back).click(); await page.waitForURL('**/auth');
+    check(await field(c.confirm).inputValue() === 'Signup-test-password!', 'back preserves credential draft');
+    await button(c.next).click(); await location(f); await f.snapshot('photo');
+    await button(c.back).click(); await page.waitForURL('**/auth/location');
+    await button(c.locationNext).click({ trial: true });
+    check(await page.getByTestId('signup-detected-area').textContent() === (language === 'bn' ? 'ঢাকা' : 'Dhaka'), 'back restores detected area and pin');
+    await button(c.locationNext).click(); await page.waitForURL('**/auth/photo');
+    check(state.registered === 0, 'no account created before final step');
+    await button(c.skip).click(); await page.waitForURL('**/profile');
+    check(state.registered === 1 && state.uploaded === 0, 'Skip creates exactly one account without uploading a photo');
+    check(state.bodies[0].service === 'Electrician' && state.bodies[0].area === (language === 'bn' ? 'ঢাকা' : 'Dhaka') && state.bodies[0].latitude === 23.8103 && state.bodies[0].longitude === 90.4125 && !('confirmPassword' in state.bodies[0]), 'registration sends detected area and original GPS coordinates, not geocoder coordinates');
+    check(!page.url().includes('Signup-test') && await page.evaluate(() => !JSON.stringify(localStorage).includes('Signup-test')), 'credentials do not leak to URL or localStorage');
+    check(state.errors.length === 0, 'no browser runtime errors: ' + state.errors.join(';'));
+    await f.context.close();
+  }
+  const f = await setup('en', 1280); await credentials(f); await location(f);
+  const chooser = f.page.waitForEvent('filechooser'); await f.button(f.c.photo).click();
+  await (await chooser).setFiles(path.join(root, 'assets/images/logo.png'));
+  await f.page.getByTestId('signup-photo-preview').waitFor(); check(true, 'selected photo previews before account creation');
+  await f.snapshot('photo'); f.state.failPhoto = true;
+  await f.button(f.c.finish).dblclick();
+  await f.page.getByText('The service is temporarily unavailable.', { exact: true }).waitFor();
+  check(f.state.registered === 1 && f.state.uploaded === 1 && new URL(f.page.url()).pathname === '/auth/photo', 'photo failure retains final step after single registration');
+  f.state.failPhoto = false; await f.button('Try again').click(); await f.page.waitForURL('**/profile');
+  check(f.state.registered === 1 && f.state.uploaded === 2, 'photo retry never registers a second account');
+  await f.context.close();
+  const expired = await setup('en'); await credentials(expired); await location(expired);
+  const expiredChooser = expired.page.waitForEvent('filechooser'); await expired.button(expired.c.photo).click();
+  await (await expiredChooser).setFiles(path.join(root, 'assets/images/logo.png'));
+  await expired.page.getByTestId('signup-photo-preview').waitFor(); expired.state.expirePhoto = true;
+  await expired.button(expired.c.finish).click();
+  await expired.button('Sign in').click();
+  await expired.page.getByRole('tab', { name: 'Sign in', exact: true }).waitFor();
+  check(expired.state.registered === 1, 'expired photo session offers working sign-in recovery without registering again');
+  await expired.context.close();
+  const invalid = await setup('en'); await credentials(invalid); await location(invalid);
+  let pick = invalid.page.waitForEvent('filechooser'); await invalid.button(invalid.c.photo).click();
+  await (await pick).setFiles([]);
+  check(await invalid.button(invalid.c.skip).isEnabled(), 'picker cancellation leaves Skip usable');
+  pick = invalid.page.waitForEvent('filechooser'); await invalid.button(invalid.c.photo).click();
+  await (await pick).setFiles({ name: 'unsupported.gif', mimeType: 'image/gif', buffer: Buffer.from('R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7', 'base64') });
+  await invalid.page.getByText('Choose a JPEG or PNG image up to 3 MB.', { exact: true }).waitFor();
+  check(invalid.state.registered === 0 && await invalid.button(invalid.c.finish).isDisabled(), 'unsupported photo cannot be uploaded');
+  pick = invalid.page.waitForEvent('filechooser'); await invalid.button(invalid.c.photo).click();
+  const large = Buffer.concat([fs.readFileSync(path.join(root, 'assets/images/logo.png')), Buffer.alloc(3 * 1024 * 1024)]);
+  await (await pick).setFiles({ name: 'large.png', mimeType: 'image/png', buffer: large });
+  await invalid.page.getByText('Choose a JPEG or PNG image up to 3 MB.', { exact: true }).waitFor();
+  check(invalid.state.registered === 0 && await invalid.button(invalid.c.skip).isEnabled(), 'oversized photo rejected without trapping signup');
+  invalid.state.rejectRegistration = true; await invalid.button(invalid.c.skip).click();
+  await invalid.page.getByText('An account with this phone number already exists. Sign in instead.', { exact: true }).waitFor();
+  check(new URL(invalid.page.url()).pathname === '/auth/photo', 'registration failure keeps draft available');
+  await invalid.button(invalid.c.back).click(); await invalid.page.waitForURL('**/auth/location');
+  await invalid.button(invalid.c.back).click(); await invalid.page.waitForURL('**/auth/service');
+  await invalid.button(invalid.c.back).click(); await invalid.page.waitForURL('**/auth');
+  check(await invalid.field(invalid.c.name).inputValue() === 'Signup Test', 'registration error can return to edit credentials');
+  await invalid.button('বাংলায় দেখুন').click();
+  check(await invalid.field(copy.bn.name).inputValue() === 'Signup Test', 'language switch preserves draft');
+  await invalid.button('ইংরেজিতে দেখুন').click(); await invalid.button(invalid.c.next).click();
+  await invalid.page.waitForURL('**/auth/service');
+  await invalid.button(invalid.c.service).waitFor();
+  await invalid.page.goBack(); await invalid.page.waitForURL('**/auth');
+  check(await invalid.field(invalid.c.phone).inputValue() === '01712345678', 'browser back preserves draft');
+  await invalid.page.goForward(); await invalid.page.waitForURL('**/auth/service');
+  // Expo 57 restores browser Forward by rebuilding this route tree. The memory-only
+  // draft is gone, so the guard must restart safely, never render a partial signup.
+  await invalid.page.waitForURL('**/auth');
+  check(await invalid.field(copy.bn.password).inputValue() === '', 'browser forward with a rebuilt stack safely restarts without credentials');
+  await invalid.button('ইংরেজিতে দেখুন').click(); await credentials(invalid);
+  await invalid.page.reload(); await invalid.page.waitForURL('**/auth');
+  check(await invalid.field(copy.bn.password).inputValue() === '', 'reload discards credentials and redirects later steps');
+  await invalid.context.close();
+  for (const pendingKind of ['registration', 'photo']) {
+    const pending = await setup('en'); await credentials(pending); await location(pending);
+    if (pendingKind === 'photo') {
+      const picker = pending.page.waitForEvent('filechooser'); await pending.button(pending.c.photo).click();
+      await (await picker).setFiles(path.join(root, 'assets/images/logo.png'));
+      await pending.page.getByTestId('signup-photo-preview').waitFor();
+      pending.state.holdPhoto = true;
+    } else pending.state.holdRegistration = true;
+    const requestPending = new Promise(resolve => { pending.state.onPending = resolve; });
+    await pending.button(pendingKind === 'photo' ? pending.c.finish : pending.c.skip).click();
+    await requestPending;
+    await pending.button('Loading…').waitFor();
+    await pending.button(pending.c.back).click();
+    check(new URL(pending.page.url()).pathname === '/auth/photo', `${pendingKind}: app Back cannot exit while saving`);
+    await pending.page.goBack();
+    await pending.page.waitForFunction(() => document.querySelector('[data-testid="location-screen"]') || [...document.querySelectorAll('[role=button]')].some(el => el.textContent === 'Loading…'));
+    check(await pending.page.getByTestId('location-screen').count() === 0, `${pendingKind}: browser Back cannot expose an editable submitted draft`);
+    await pending.button('Loading…').waitFor();
+    check(await pending.button(pending.c.skip).isDisabled(), `${pendingKind}: returning to photo keeps submission locked`);
+    if (pendingKind === 'photo') pending.state.releasePhoto(); else pending.state.releaseRegistration();
+    await pending.page.waitForURL('**/profile');
+    check(pending.state.registered === 1 && pending.state.uploaded === (pendingKind === 'photo' ? 1 : 0), `${pendingKind}: navigation during saving does not duplicate requests`);
+    await pending.context.close();
+  }
+  for (const route of ['service', 'location', 'photo']) {
+    const g = await setup('en'); await g.page.goto(web + '/auth/' + route); await g.page.waitForURL('**/auth');
+    check(true, `fresh ${route} deep link returns to credentials`); await g.context.close();
+  }
+  console.log(`\n${checks} auth checks passed.`);
+}
+run().catch(error => { console.error(error); process.exitCode = 1; }).finally(async () => { if (browser) await browser.close(); });

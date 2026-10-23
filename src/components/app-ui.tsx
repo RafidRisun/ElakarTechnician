@@ -1,12 +1,13 @@
 import { useRouter } from "expo-router";
-import { PropsWithChildren, ReactNode } from "react";
+import { ComponentProps, PropsWithChildren, ReactNode } from "react";
 import {
   KeyboardAvoidingView,
   Platform,
   Pressable,
   ScrollView,
-  Text,
-  TextInput,
+  StyleSheet,
+  Text as NativeText,
+  TextInput as NativeTextInput,
   TextInputProps,
   TextProps,
   View,
@@ -16,6 +17,8 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import tw from "twrnc";
 
 import { useI18n } from "@/context/i18n-context";
+import { fontFamilies } from "@/constants/fonts";
+import { Language } from "@/i18n/translations";
 
 export const colors = {
   ink: "#18181B",
@@ -26,16 +29,58 @@ export const colors = {
   urmi: "#265F8A",
 };
 
+// Arial is a system font on iOS/Windows, but is not bundled with Android.
+const englishBodyFont = {
+  fontFamily: Platform.select({
+    android: "sans-serif",
+    web: "Arial, Helvetica, sans-serif",
+    default: "Arial",
+  }),
+};
+
+export function AppText({
+  style,
+  language: textLanguage,
+  ...props
+}: ComponentProps<typeof NativeText> & { language?: Language }) {
+  const { language } = useI18n();
+  const english = (textLanguage ?? language) === "en";
+  const flattened = StyleSheet.flatten(style);
+  const blue = flattened?.color === colors.urmi;
+  const weight = flattened?.fontWeight;
+  const bold = weight === "bold" || Number(weight) >= 600;
+
+  return (
+    <NativeText
+      {...props}
+      style={[
+        english && englishBodyFont,
+        style,
+        english && blue && {
+          fontFamily: bold ? fontFamilies.englishHeadingBold : fontFamilies.englishHeading,
+          // The bundled face carries its weight; avoid native font substitution.
+          fontWeight: "normal",
+        },
+      ]}
+    />
+  );
+}
+
+export function AppTextInput({ style, ...props }: ComponentProps<typeof NativeTextInput>) {
+  const { language } = useI18n();
+  return <NativeTextInput {...props} style={[language === "en" && englishBodyFont, style]} />;
+}
+
 export function HeadingText({ style, ...props }: TextProps) {
   const { language } = useI18n();
 
   return (
-    <Text
+    <AppText
       {...props}
       style={[
         style,
         { color: colors.urmi },
-        language === "bn" && { fontFamily: "LiSubhaLetterpress" },
+        language === "bn" && { fontFamily: fontFamilies.bengaliHeading },
       ]}
     />
   );
@@ -109,9 +154,9 @@ export function Header({
         {title}
       </HeadingText>
       {subtitle ? (
-        <Text style={tw`text-base leading-6 text-gray-500 mt-2`}>
+        <AppText style={tw`text-base leading-6 text-gray-500 mt-2`}>
           {subtitle}
-        </Text>
+        </AppText>
       ) : null}
     </View>
   );
@@ -137,7 +182,7 @@ export function TopNavigation({ showBack = true }: { showBack?: boolean }) {
               pressed && tw`bg-gray-100`,
             ]}
           >
-            <Text style={[tw`text-2xl`, { color: colors.urmi }]}>‹</Text>
+            <AppText style={[tw`text-2xl`, { color: colors.urmi }]}>‹</AppText>
           </Pressable>
         ) : (
           <View style={tw`w-10`} />
@@ -162,9 +207,12 @@ export function LanguageToggle() {
         pressed && tw`bg-gray-50`,
       ]}
     >
-      <Text style={[tw`text-sm font-bold`, { color: colors.urmi }]}>
+      <AppText
+        language={language === "bn" ? "en" : "bn"}
+        style={[tw`text-sm font-bold`, { color: colors.urmi }]}
+      >
         {language === "bn" ? "EN" : "বাংলা"}
-      </Text>
+      </AppText>
     </Pressable>
   );
 }
@@ -202,7 +250,7 @@ export function Button({
         disabled && tw`opacity-40`,
       ]}
     >
-      <Text style={[tw`text-base font-semibold`, labelStyle]}>{label}</Text>
+      <AppText style={[tw`text-base font-semibold`, labelStyle]}>{label}</AppText>
     </Pressable>
   );
 }
@@ -210,8 +258,8 @@ export function Button({
 export function Field({ label, ...props }: TextInputProps & { label: string }) {
   return (
     <View style={tw`mb-4`}>
-      <Text style={tw`text-sm font-medium text-gray-700 mb-2`}>{label}</Text>
-      <TextInput
+      <AppText style={tw`text-sm font-medium text-gray-700 mb-2`}>{label}</AppText>
+      <AppTextInput
         accessibilityLabel={label}
         placeholderTextColor="#A1A1AA"
         style={[
@@ -245,14 +293,14 @@ export function ChoiceChip({
           : tw`border-gray-200 bg-white`,
       ]}
     >
-      <Text
+      <AppText
         style={[
           tw`text-sm font-medium`,
           selected ? { color: colors.accent } : tw`text-gray-700`,
         ]}
       >
         {label}
-      </Text>
+      </AppText>
     </Pressable>
   );
 }
@@ -291,7 +339,7 @@ export function InfoRow({
         ]}
       >
         {typeof icon === "string" ? (
-          <Text style={tw`text-lg`}>{icon}</Text>
+          <AppText style={tw`text-lg`}>{icon}</AppText>
         ) : (
           icon
         )}
@@ -300,7 +348,7 @@ export function InfoRow({
         <HeadingText style={tw`text-base font-semibold text-gray-900`}>
           {title}
         </HeadingText>
-        <Text style={tw`text-sm leading-5 text-gray-500 mt-1`}>{detail}</Text>
+        <AppText style={tw`text-sm leading-5 text-gray-500 mt-1`}>{detail}</AppText>
       </View>
     </View>
   );
