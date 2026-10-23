@@ -49,6 +49,8 @@ Simulated verification is a separate persisted flag. It does not send SMS or pro
 
 Public search returns ID, name, service, phone, photo URL, approximate area, and earned badges. Exact coordinates are private to the account owner. Home address, birth date, gender, sample ratings, and job counts are not collected/displayed in this flow.
 
+The private `/profile` overview uses `profile-overview.tsx` for the photo/name/earned-badge summary, read-only service card and badge cards. View Full Profile expands the existing phone, simulated verification, editing, photo upload, badge management, guest discovery and sign-out controls on the same screen. Award state still comes from the authenticated API profile; Unlock routes to `/badge-intro` without awarding anything locally. `badge-artwork.tsx` uses the supplied PNGs when earned and colour-only `*-locked.svg` variants when locked, preserving the interior details that a flat image tint would hide. Keep these variants in sync if the source badge artwork changes. No API or database contract changed.
+
 ## Location and discovery
 
 Locations use geography(Point,4326) with a GiST index. Provider forms retain GPS/explicit place search and a confirmed, adjustable saved pin. Customers go from `/hire` to `/location`, with a map filling the viewport beneath fixed navigation, a floating white search/GPS panel, and one bottom Search Technician action. Choosing a suggestion, GPS point, or map pin immediately selects the customer point; no separate confirmation is needed. The action opens `/mechanics` with validated coordinates. Back/change-location retains the pin. Merely opening the default map viewport does not select a location.

@@ -1,6 +1,6 @@
 # Current plan: Elakar Technician portfolio demo
 
-Updated 2026-09-26. Status: location-screen/sharp-edge update implemented and locally verified. Native device validation and distribution remain separate follow-up work.
+Updated 2026-09-26. Status: profile redesign implemented and locally verified alongside the previous location-screen update. Native device validation and distribution remain separate follow-up work.
 
 ## Outcome and scope
 
@@ -9,6 +9,12 @@ Extend the existing Expo app into a working provider-registration and guest-disc
 Confirmed behavior: four services, saved provider location, OSM/Nominatim, exactly 500 m, badge-count then nearest ordering, guest browsing/direct calling, provider phone/password accounts, simulated verification, 8/10 quiz pass after lesson review, and simulated BDT 200 bKash per badge.
 
 The owner explicitly requested that course and quiz data stay empty now. Implement the workflow and authoring instructions without inventing content. Hosting, deadline and public access remain undecided.
+
+## Follow-up: reference-inspired profile (2026-09-26)
+
+The approved profile redesign uses a square photo/name/earned-badge summary, an expandable View Full Profile section for existing account details/actions, a read-only Selected Service card, and bordered safety/fundamental badge cards. Original badge PNGs appear in colour when earned; grey SVG variants preserve the supplied shapes and interior details when locked. Unlock enters the existing course flow. Bengali-first/English support, urmi colours, Li Subha headings, real API state and the empty published course catalog remain intact. Ratings, completed-job counts and service changes were explicitly excluded. No dependency, backend contract or database change was needed.
+
+Verification: the overview test failed before implementation. A visual check then caught flat tinting hiding the badge's interior tools; a pixel regression failed against that version and passed with the detail-preserving SVGs. Lint, TypeScript, the 15-route web export and Android/iOS JavaScript exports passed. All 39 profile checks passed at 320, 390 and 1280 px in Bengali/English, as did the 15-check account/discovery journey and the learning suite (38 disposable PostGIS checks plus 3 browser lesson/quiz/payment checks). Read-only review found no actionable issues. Preview screenshots are in `.local/ui-checks/profile-*.png`. Physical Android/iOS rendering and interactions remain unverified. User-owned asset moves and language-button styling were preserved.
 
 ## Follow-up: explicit location search (2026-09-26)
 

@@ -174,6 +174,7 @@ An existing PostgreSQL/PostGIS service can be used by setting its connection str
     npm run test:api
     npm run test:web
     npm run test:location
+    npm run test:profile
     npm run test:learning
 
 API tests require the isolated local database setup. They create a disposable database and temporary course fixtures; the published catalog stays empty.
@@ -183,6 +184,8 @@ If the running API locks its default build output on Windows, build separately w
 Web tests require the API on 5080, Expo on 8081, and Chrome. They use a fresh Playwright browser profile and remove only the account/photo they create. Set ELAKAR_BROWSER_CHANNEL=msedge for Edge. Screenshots go to .local/ui-checks. Run these tests against the local demo setup.
 
 `test:location` checks bilingual phone-size layouts, explicit button/keyboard search, no requests while typing, retries, stale responses, search feedback, GPS/manual selection, next-page navigation and pin preservation. It uses deterministic place/listing responses and creates no accounts. API tests verify the Photon adapter against a local upstream fixture, without sending automated typing traffic to a public service.
+
+`test:profile` checks the compact overview and expandable account controls, locked/earned badge artwork, correct unlock routes, and Bengali/English mobile/desktop layouts. It uses isolated API fixtures without changing real accounts. Profile badge artwork lives in `assets/images/badges`; the `*-locked.svg` files are grey variants of the supplied SVGs with their details preserved.
 
 The learning-browser suite uses a temporary API/course catalog and exercises failure, review, passing and simulated payment. Your published course file stays empty.
 

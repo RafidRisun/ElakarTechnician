@@ -56,6 +56,7 @@
     "test:api": "node scripts/run-python.cjs scripts/test-api.py",
     "test:web": "node scripts/test-web.cjs",
     "test:location": "node scripts/test-location-web.cjs",
+    "test:profile": "node scripts/test-profile-web.cjs",
     "test:learning": "node scripts/run-python.cjs scripts/test-api.py --browser"
   },
   "private": true,

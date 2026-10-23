@@ -3,7 +3,7 @@ const { chromium } = require('playwright');
 const path = require('node:path');
 const fs = require('node:fs');
 const base = 'http://127.0.0.1:5099/api';
-const web = 'http://localhost:8081';
+const web = process.env.ELAKAR_WEB_URL || 'http://localhost:8081';
 (async () => {
   const browser = await chromium.launch({headless:true,channel:process.env.ELAKAR_BROWSER_CHANNEL || 'chrome'});
   try {
@@ -13,8 +13,9 @@ const web = 'http://localhost:8081';
     if (response.status !== 201) throw new Error('Cannot register learning fixture');
     const account=await response.json();
     const context=await browser.newContext({viewport:{width:390,height:844}});
-    await context.route('http://localhost:5080/api/**',async route=>{
-      const response=await route.fetch({url:route.request().url().replace('http://localhost:5080/api',base)});
+    await context.route('**/api/**',async route=>{
+      const url = new URL(route.request().url());
+      const response=await route.fetch({url:base + url.pathname.slice('/api'.length) + url.search});
       await route.fulfill({response});
     });
     const page=await context.newPage();
@@ -27,6 +28,7 @@ const web = 'http://localhost:8081';
     await page.getByLabel('Phone number',{exact:true}).fill('01888888888');
     await page.getByLabel('Password',{exact:true}).fill('Learning-ui-test-only!234');
     await page.getByRole('button',{name:'Sign in',exact:true}).click();
+    await page.getByRole('button',{name:'View Full Profile',exact:true}).click();
     await page.getByRole('button',{name:'Your badges',exact:true}).click();
     await page.getByRole('button',{name:/Service Fundamental Badge/}).click();
     await page.getByRole('button',{name:'Study module',exact:true}).click();

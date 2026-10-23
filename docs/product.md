@@ -35,6 +35,8 @@ The public app name is **Elakar Technician**. Refine the current visual design. 
 
 **Provider — confirmed in part:** Register with a service and a searchable location saved in the database. Location capture is GPS with a confirmed/adjusted map pin. Providers have real phone/password accounts. For the portfolio demo, completing a clearly labelled simulated phone-verification step makes a provider eligible for discovery. This does not prove real phone ownership. Password recovery is outside this milestone. The implemented profile screen lets providers update their name, photo, approximate area, and saved map location.
 
+**Profile UI — confirmed 2026-09-26:** Use the owner's reference layout: square photo beside the name and earned badge images, an expandable View Full Profile action for existing account information/controls, a read-only Selected Service card, and bordered safety/fundamental badge cards. Use the supplied artwork in `assets/images/badges`, coloured when earned and grey when locked. Unlock opens the existing badge course flow (currently coming soon). Retain white backgrounds, urmi headings/buttons, Li Subha Letterpress Bengali headings, and bilingual text. Do not add sample ratings, completed-job counts, or service-changing functionality.
+
 **Portfolio viewer — proposed:** Be able to understand and try the key flow with clearly identified demo data. Hosting and demonstration setup remain open.
 
 ## Current implementation
@@ -72,6 +74,7 @@ Answers are recorded here with their date. Unanswered choices remain open.
 | P17 | Content now | Leave course material and quiz data empty; provide authoring instructions for later | Confirmed 2026-09-10 |
 | P18 | Customer location UI | Full-screen map, floating search/GPS panel, explicit inline-button/keyboard place search, one bottom action to a separate results page, no customer pin-confirm step | Confirmed 2026-09-26 |
 | P19 | Corner treatment | Sharp corners throughout app-owned UI, except the language button (6 px radius) and circular map marker | Confirmed 2026-09-26 |
+| P20 | Profile layout | Reference-inspired summary, expandable account details/actions, read-only service card, supplied locked/earned badge artwork and existing unlock flow; no ratings/job counts/service change | Confirmed 2026-09-26 |
 
 ## Milestone acceptance criteria
 

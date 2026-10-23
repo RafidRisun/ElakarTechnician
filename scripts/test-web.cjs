@@ -47,6 +47,7 @@ async function run() {
   const registrationProfile = (await response.json()).profile;
   accountId = registrationProfile.id;
   await visible(page, 'UI Test Technician');
+  await page.getByRole('button', { name: 'View Full Profile', exact: true }).click();
   await page.getByRole('button', { name: 'Complete demo verification', exact: true }).click();
   await visible(page, 'Phone verification simulated');
   check(true, 'registration and clearly simulated verification persist');
@@ -73,6 +74,7 @@ async function run() {
   await english(page);
   await visible(page, 'UI Test Technician');
   check(true, 'HttpOnly session survives page reload');
+  await page.getByRole('button', { name: 'View Full Profile', exact: true }).click();
   await page.getByRole('button', { name: 'Sign out', exact: true }).click();
   await page.goto(web + '/profile');
   await english(page);
@@ -87,6 +89,7 @@ async function run() {
   await page.getByLabel('Password', { exact: true }).fill(password);
   await page.getByRole('button', { name: 'Sign in', exact: true }).click();
   await visible(page, 'UI Test Technician');
+  await page.getByRole('button', { name: 'View Full Profile', exact: true }).click();
   await page.getByRole('button', { name: 'Sign out', exact: true }).click();
   check(true, 'invalid login feedback and real password sign-in work');
 
