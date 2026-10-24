@@ -1,7 +1,6 @@
 import { useRef, useState } from 'react';
 import { Pressable, View } from 'react-native';
-import { useLocalSearchParams, useRouter } from 'expo-router';
-import { usePreventRemove } from 'expo-router/react-navigation';
+import { useLocalSearchParams, usePreventRemove, useRouter } from 'expo-router';
 import tw from 'twrnc';
 import { AppText as Text, Button, colors, Field, Header, Screen } from '@/components/app-ui';
 import { errorCode, ErrorNotice } from '@/components/feedback';
@@ -30,7 +29,7 @@ function Credentials() {
     if (mode === 'signup') {
       const invalid = credentialsError(draft);
       if (invalid) { setError(invalid); return; }
-      router.push('/auth/service');
+      router.push('/auth/details');
       return;
     }
     submitting.current = true; setBusy(true);

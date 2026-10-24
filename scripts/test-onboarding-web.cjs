@@ -67,7 +67,11 @@ async function run() {
     if (language === 'bn') await button(page, 'ইংরেজিতে দেখুন').click();
   }
   await button(page, 'Next').click();
+  await page.waitForURL('**/work/nearby');
+  await heading(page).getByText(copy.en.titles[1], { exact: true }).waitFor();
   await button(page, 'Next').click();
+  await page.waitForURL('**/work/badges');
+  await heading(page).getByText(copy.en.titles[2], { exact: true }).waitFor();
   await page.setViewportSize({ width: 320, height: 568 });
   for (const id of ['onboarding-title', 'onboarding-description']) {
     await heading(page).locator('..').getByTestId(id).evaluate(el => { const style = getComputedStyle(el); el.style.fontSize = parseFloat(style.fontSize) * 1.5 + 'px'; el.style.lineHeight = parseFloat(style.lineHeight) * 1.5 + 'px'; });

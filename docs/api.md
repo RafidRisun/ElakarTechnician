@@ -12,16 +12,20 @@ Sessions expire after 30 days. Sign-out revokes the current server session. Pass
 
 | Method | Path | Request / result |
 | --- | --- | --- |
-| POST | /auth/register | name, phone, password, service, area, latitude, longitude → profile and token |
+| POST | /auth/register | name, phone, password, service, area, latitude, longitude, presentAddress, permanentAddress, workshopAddress, gender, dateOfBirth → profile and token |
 | POST | /auth/login | phone, password → profile and token |
 | POST | /auth/logout | Revoke current session |
 | GET | /me | Private provider profile, saved coordinates and earned badges |
-| PUT | /me | name, area, latitude, longitude → updated own profile |
+| PUT | /me | name, area, latitude, longitude and the five private details below → updated own profile |
 | POST | /me/verify-demo | confirmSimulation: true → demo-verified own profile |
 | POST | /me/photo | base64 JPEG/PNG, maximum decoded size 3 MB → updated profile |
 | GET | /me/pending-badges | Latest unpaid passing attempt per unearned badge |
 
-Phone numbers accept Bangladesh mobile format with optional +88/88 prefix; normalization stores 01XXXXXXXXX. Password length is 10–128 characters. Name is 2–100 characters and approximate area is 2–160. The UI asks for an approximate area, not a home address.
+Phone numbers accept Bangladesh mobile format with optional +88/88 prefix; normalization stores 01XXXXXXXXX. Password length is 10–128 characters. Name is 2–100 characters and approximate area is 2–160. Signup resolves the approximate area automatically from the selected pin and sends it with the original coordinates. The profile editor still allows editing that approximate area, separately from private full addresses.
+
+Registration and profile updates require `presentAddress` and `permanentAddress` (trimmed, 2–500 characters), `gender` (`male`, `female` or `other`), and `dateOfBirth` (strict ISO `YYYY-MM-DD`, a real date no later than UTC today). There is no minimum age rule. `workshopAddress` is optional: omitted/null/blank becomes null; a supplied address is trimmed and must be 2–500 characters. Updates send all four required details as well as the existing name/area/location fields; clear a workshop address with null or blank text.
+
+Authenticated profile responses include all five private fields. Legacy rows can return null for these fields; the additive `002_provider_details.sql` migration does not invent personal data or erase users. Errors use `invalid_present_address`, `invalid_permanent_address`, `invalid_workshop_address`, `invalid_gender` and `invalid_date_of_birth`. The app chooses DOB through a native/browser date picker, keeps its private draft/display in DD/MM/YYYY and sends ISO without timezone conversion. The shared validator retains Bengali-digit support for existing drafts.
 
 ## Guest discovery
 
@@ -29,7 +33,7 @@ GET /providers?service=Electrician&latitude=23.81&longitude=90.41&page=0
 
 The API always applies 500 metres. There is no accepted radius option. It filters by service and simulated verification, orders by distinct earned badge count descending, distance ascending, then ID for deterministic ties. Each page contains at most 20 providers, with hasMore and page.
 
-Public fields: id, name, service, phone, area, photoUrl, badges. Exact coordinates, session data and password hashes are absent. A photoUrl is relative to the API origin. No online-presence check is performed.
+Public fields: id, name, service, phone, area, photoUrl, badges. Present/permanent/workshop addresses, gender, DOB, exact coordinates, session data and password hashes are absent. A photoUrl is relative to the API origin. No online-presence check is performed.
 
 Offset pagination is suitable for this small demo; rankings can shift if providers earn badges while a customer pages through results. The client removes duplicate IDs when appending.
 

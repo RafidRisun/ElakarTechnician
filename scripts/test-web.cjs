@@ -41,6 +41,12 @@ async function run() {
   await page.getByLabel('Password', { exact: true }).fill(password);
   await page.getByLabel('Confirm password', { exact: true }).fill(password);
   await page.getByRole('button', { name: 'Continue', exact: true }).click();
+  await page.waitForURL('**/auth/details');
+  await page.getByLabel('Present address', { exact: true }).fill('UI private present address');
+  await page.getByLabel('Permanent address', { exact: true }).fill('UI private permanent address');
+  await page.getByRole('button', { name: 'Male', exact: true }).click();
+  await page.getByLabel('Date of birth', { exact: true }).fill('2000-02-29');
+  await page.getByRole('button', { name: 'Continue', exact: true }).click();
   await page.waitForURL('**/auth/service');
   await page.getByRole('button', { name: 'Electrician', exact: true }).click();
   await page.waitForURL('**/auth/location');
@@ -57,6 +63,7 @@ async function run() {
   if (response.status() !== 201) throw new Error('Registration failed: ' + await response.text());
   const registrationProfile = (await response.json()).profile;
   accountId = registrationProfile.id;
+  check(registrationProfile.presentAddress === 'UI private present address' && registrationProfile.dateOfBirth === '2000-02-29' && registrationProfile.workshopAddress === null, 'private details persist with ISO birth date and optional workshop');
   await visible(page, 'UI Test Technician');
   await page.getByRole('button', { name: 'View Full Profile', exact: true }).click();
   await page.getByRole('button', { name: 'Complete demo verification', exact: true }).click();
@@ -69,6 +76,8 @@ async function run() {
   check(true, 'profile photo uploads and renders');
   await page.getByRole('button', { name: 'Edit profile and location', exact: true }).click();
   await page.getByLabel('Approximate area', { exact: true }).fill('UI updated area');
+  await page.getByLabel('Present address', { exact: true }).fill('UI edited present address');
+  await page.getByLabel('Workshop address (optional)', { exact: true }).fill('UI private workshop');
   await page.getByRole('button', { name: 'Save changes', exact: true }).click();
   await visible(page, 'Profile saved');
   check(true, 'profile changes are saved');
@@ -87,6 +96,7 @@ async function run() {
   check(true, 'HttpOnly session survives page reload');
   await page.getByRole('button', { name: 'View Full Profile', exact: true }).click();
   await page.getByRole('button', { name: 'Sign out', exact: true }).click();
+  await page.waitForURL('**/choose');
   await page.goto(web + '/profile');
   await english(page);
   await page.getByRole('button', { name: 'Sign in', exact: true }).waitFor();
@@ -102,6 +112,7 @@ async function run() {
   await visible(page, 'UI Test Technician');
   await page.getByRole('button', { name: 'View Full Profile', exact: true }).click();
   await page.getByRole('button', { name: 'Sign out', exact: true }).click();
+  await page.waitForURL('**/choose');
   check(true, 'invalid login feedback and real password sign-in work');
 
   const guest = await browser.newContext({ viewport: { width: 390, height: 844 } });
@@ -112,6 +123,8 @@ async function run() {
   await english(guestPage);
   await guestPage.getByRole('button', { name: 'Use my current location', exact: true }).click();
   await visible(guestPage, 'GPS is unavailable or permission was denied. Select a location on the map.');
+  // The iframe element can be attached before Leaflet installs its click handler.
+  await guestPage.frameLocator('iframe[title="OpenStreetMap"]').locator('.pin').waitFor();
   await guestPage.locator('iframe').focus();
   await guestPage.locator('iframe').scrollIntoViewIfNeeded();
   const mapBox = await guestPage.locator('iframe').boundingBox();
@@ -130,6 +143,7 @@ async function run() {
   const discoveryResponse = await discovery;
   if (discoveryResponse.status() !== 200) throw new Error('Discovery failed: ' + await discoveryResponse.text());
   const discoveryData = await discoveryResponse.json();
+  check(discoveryData.items.every(item => ['presentAddress', 'permanentAddress', 'workshopAddress', 'gender', 'dateOfBirth'].every(key => !(key in item))), 'public discovery excludes every private field');
   if (!discoveryData.items.some(item => item.id === accountId)) {
     throw new Error('Saved provider not found: ' + JSON.stringify({ request: discoveryResponse.url(), savedPoint: { latitude: registrationProfile.latitude, longitude: registrationProfile.longitude }, results: discoveryData }));
   }

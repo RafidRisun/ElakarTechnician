@@ -5,6 +5,8 @@ import {
   HeadingText,
   Screen,
 } from "@/components/app-ui";
+import { PrivateDetailsForm, PrivateDetailsRead } from "@/components/private-details";
+import { normalizePrivateDetails, privateDetailsDraft, privateDetailsError } from "@/lib/private-details";
 import { errorCode, ErrorNotice, SessionGate } from "@/components/feedback";
 import LocationPicker from "@/components/location-picker";
 import { ProfileHighlights, ProfileSummary } from "@/components/profile-overview";
@@ -13,7 +15,7 @@ import { useI18n } from "@/context/i18n-context";
 import { api, ApiError, Point, ProviderProfile } from "@/lib/api";
 import { pickProfilePhoto, uploadProfilePhoto } from "@/lib/profile-photo";
 import { useRouter } from "expo-router";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Pressable, View } from "react-native";
 import tw from "twrnc";
 
@@ -29,12 +31,16 @@ function ProfileContent({ profile }: { profile: ProviderProfile }) {
   const [showDetails, setShowDetails] = useState(false);
   const [editing, setEditing] = useState(false);
   const [name, setName] = useState(profile.name);
+  const [details, setDetails] = useState(() => privateDetailsDraft(profile));
+  const submitting = useRef(false);
   const [area, setArea] = useState(profile.area);
   const [location, setLocation] = useState<Point | null>(profile);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
   const action = async (work: () => Promise<void>) => {
+    if (submitting.current) return;
+    submitting.current = true;
     setBusy(true);
     setError(null);
     setSaved(false);
@@ -43,6 +49,7 @@ function ProfileContent({ profile }: { profile: ProviderProfile }) {
     } catch (e) {
       setError(errorCode(e));
     } finally {
+      submitting.current = false;
       setBusy(false);
     }
   };
@@ -86,6 +93,7 @@ function ProfileContent({ profile }: { profile: ProviderProfile }) {
           </HeadingText>
           <Text style={tw`text-xs text-gray-500 mb-1`}>{t("phoneNumber")}</Text>
           <Text selectable style={tw`text-sm text-gray-800`}>{profile.phone}</Text>
+          {!editing && <PrivateDetailsRead value={privateDetailsDraft(profile)} />}
           <View style={tw`my-5 p-5 bg-amber-50 gap-3`}>
             <Text style={tw`font-bold text-amber-900`}>
               {profile.demoVerified ? t("verifiedDemo") : t("demoVerification")}
@@ -119,13 +127,16 @@ function ProfileContent({ profile }: { profile: ProviderProfile }) {
                 value={name}
                 onChangeText={setName}
                 maxLength={100}
+                editable={!busy}
               />
               <Field
                 label={t("approximateArea")}
                 value={area}
                 onChangeText={setArea}
                 maxLength={160}
+                editable={!busy}
               />
+              <PrivateDetailsForm value={details} onChange={fields => setDetails(current => ({ ...current, ...fields }))} disabled={busy} />
               <Text style={tw`text-gray-500 leading-6`}>
                 {t("publicLocationNote")}
               </Text>
@@ -136,11 +147,14 @@ function ProfileContent({ profile }: { profile: ProviderProfile }) {
                   disabled={busy || !location}
                   onPress={() =>
                     void action(async () => {
+                      const invalid = privateDetailsError(details);
+                      if (invalid) throw new ApiError(invalid);
                       if (!location) throw new ApiError("invalid_location");
                       setProfile(
                         await api<ProviderProfile>("/me", {
                           method: "PUT",
                           body: {
+                            ...normalizePrivateDetails(details),
                             name,
                             area,
                             latitude: location.latitude,
@@ -168,6 +182,7 @@ function ProfileContent({ profile }: { profile: ProviderProfile }) {
                 disabled={busy}
                 variant="secondary"
                 onPress={() => {
+                  setDetails(privateDetailsDraft(profile));
                   setName(profile.name);
                   setArea(profile.area);
                   setLocation(profile);

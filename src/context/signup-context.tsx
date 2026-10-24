@@ -4,12 +4,15 @@ import { ApiError, Point } from '@/lib/api';
 import { ProfilePhoto, uploadProfilePhoto } from '@/lib/profile-photo';
 import { useApp } from './app-context';
 
-type SignupDraft = {
+import { emptyPrivateDetails, normalizePrivateDetails, privateDetailsError, PrivateDetailsDraft } from '@/lib/private-details';
+
+type SignupDraft = PrivateDetailsDraft & {
   name: string; phone: string; password: string; confirmPassword: string;
   service: ServiceCategory | null; area: string; location: Point | null;
   photo: ProfilePhoto | null;
 };
 const emptyDraft: SignupDraft = {
+  ...emptyPrivateDetails,
   name: '', phone: '', password: '', confirmPassword: '', service: null,
   area: '', location: null, photo: null,
 };
@@ -53,11 +56,12 @@ export function SignupProvider({ children }: PropsWithChildren) {
     setError(null);
     try {
       if (!accountCreated) {
-        const invalid = credentialsError(submission);
+        const invalid = credentialsError(submission) ?? privateDetailsError(submission);
         if (invalid) throw new ApiError(invalid);
         if (!submission.service) throw new ApiError('invalid_service');
         if (!submission.location) throw new ApiError('invalid_location');
         await register({
+          ...normalizePrivateDetails(submission),
           name: submission.name.trim(), phone: submission.phone.trim(), password: submission.password,
           service: submission.service, area: submission.area.trim(),
           latitude: submission.location.latitude, longitude: submission.location.longitude,

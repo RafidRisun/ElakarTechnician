@@ -9,6 +9,7 @@ const web = process.env.ELAKAR_WEB_URL || 'http://localhost:8081';
   try {
     const response = await fetch(base + '/auth/register', {method:'POST',headers:{'Content-Type':'application/json','X-Elakar-Client':'native'},body:JSON.stringify({
       name:'Learning UI Fixture',phone:'01888888888',password:'Learning-ui-test-only!234',service:'Electrician',area:'Isolated test area',latitude:23.81,longitude:90.41,
+      presentAddress:'12 Test Road',permanentAddress:'34 Test Road',workshopAddress:null,gender:'other',dateOfBirth:'2000-02-29',
     })});
     if (response.status !== 201) throw new Error('Cannot register learning fixture');
     const account=await response.json();

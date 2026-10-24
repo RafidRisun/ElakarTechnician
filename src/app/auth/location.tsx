@@ -8,7 +8,7 @@ import { useLocationArea } from '@/hooks/use-location-area';
 import tw from 'twrnc';
 
 export default function SignupLocation() {
-  return <SignupGuard step={2}><LocationContent /></SignupGuard>;
+  return <SignupGuard step={3}><LocationContent /></SignupGuard>;
 }
 
 function LocationContent() {
@@ -21,7 +21,7 @@ function LocationContent() {
     continueLabel={t('signupLocationContinue')} continueDisabled={!area.area}
     selectionHint={t('signupPinSelected')}
     panelContent={<>
-      <SignupProgress step={3} />
+      <SignupProgress step={4} />
       {draft.location && <>
         <AppText style={tw`text-sm font-semibold text-gray-800`}>{t('approximateArea')}</AppText>
         <AppText testID="signup-detected-area" accessibilityLiveRegion="polite" style={tw`text-sm text-gray-700 leading-5`}>

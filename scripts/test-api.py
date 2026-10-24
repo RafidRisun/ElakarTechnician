@@ -1,6 +1,8 @@
 """Integration tests against a fresh disposable PostGIS database; never uses demo records."""
 import json
+import hashlib
 import os
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 import subprocess
 import sys
@@ -25,6 +27,9 @@ server = None
 log = None
 checks = 0
 suggestion_calls = []
+private_fields = ("presentAddress", "permanentAddress", "workshopAddress", "gender", "dateOfBirth")
+private_details = {"presentAddress": "  12 Present Road  ", "permanentAddress": "  34 Permanent Road  ",
+    "workshopAddress": "  56 Workshop Road  ", "gender": "other", "dateOfBirth": "2000-02-29"}
 
 class SuggestionFixture(BaseHTTPRequestHandler):
     def log_message(self, *args): pass
@@ -105,7 +110,7 @@ def stop():
 def register(number, distance, service="Electrician", verified=True):
     point = json.loads(sql("SELECT json_build_object('latitude',ST_Y(p::geometry),'longitude',ST_X(p::geometry)) FROM (SELECT ST_Project(ST_SetSRID(ST_MakePoint(90.4125,23.8103),4326)::geography," + str(distance) + ",0.0) p) s"))
     body = {"name": "Test provider " + str(number), "phone": "017000000" + str(number).zfill(2),
-        "password": "Test-only-password!234", "service": service, "area": "Integration fixture", **point}
+        "password": "Test-only-password!234", "service": service, "area": "Integration fixture", **point, **private_details}
     account = post("/auth/register", body, status=201)
     if verified: post("/me/verify-demo", {"confirmSimulation": True}, account["token"])
     return account, body
@@ -127,6 +132,17 @@ def pass_and_pay(token, badge="fundamental"):
 
 try:
     sql('CREATE DATABASE "' + database + '"', "postgres")
+    # Exercise the additive migration against a real pre-details provider/session.
+    sql((api_dir / "Sql/001_initial.sql").read_text())
+    sql("CREATE TABLE schema_migrations(name text PRIMARY KEY, applied_at timestamptz NOT NULL DEFAULT now()); "
+        "INSERT INTO schema_migrations(name) VALUES('001_initial.sql')")
+    legacy_id = str(uuid.uuid4())
+    legacy_token = "legacy-integration-session"
+    sql("INSERT INTO providers(id,phone,password_hash,name,service,area,location) VALUES('" + legacy_id +
+        "','01700000999','legacy-placeholder','Legacy provider','TV Mechanic','Legacy area',"
+        "ST_SetSRID(ST_MakePoint(90.4125,23.8103),4326)::geography); "
+        "INSERT INTO sessions(token_hash,provider_id,expires_at) VALUES('" + hashlib.sha256(legacy_token.encode()).hexdigest().upper() +
+        "','" + legacy_id + "',now()+interval '1 day')")
     content.write_text("[]")
     start()
     check(get("/health")["courseCount"] == 0, "empty production-style course catalog")
@@ -149,6 +165,63 @@ try:
     outside, _ = register(4, 500.1)
     hidden, hidden_body = register(5, 10, verified=False)
     other, _ = register(6, 10, service="AC Mechanic")
+    # Missing validation, relaxed bounds, or date coercion must fail on both write paths.
+    missing = object()
+    invalid_details = []
+    for field in ("presentAddress", "permanentAddress"):
+        invalid_details.extend((field, value, "invalid_" + ("present_address" if field == "presentAddress" else "permanent_address"))
+            for value in (missing, None, "", "   ", "x", "x" * 501))
+    invalid_details.extend(("workshopAddress", value, "invalid_workshop_address") for value in ("x", "x" * 501))
+    invalid_details.extend(("gender", value, "invalid_gender") for value in (missing, None, "", "unknown", "Male", " male "))
+    tomorrow = (datetime.now(timezone.utc).date() + timedelta(days=1)).isoformat()
+    invalid_details.extend(("dateOfBirth", value, "invalid_date_of_birth") for value in
+        (missing, None, "", "2001-02-29", "2000-02-30", "2000-13-01", "2000-00-10", "2000-2-01", "29/02/2000",
+         "2000-02-29T00:00:00Z", " 2000-02-29 ", tomorrow))
+    for index, (field, value, code) in enumerate(invalid_details):
+        if index and index % 20 == 0:
+            stop(); start()  # Keep the production auth limiter enabled while testing many rejected registrations.
+        body = {**near_body, "phone": "01700000888"}
+        if value is missing: body.pop(field)
+        else: body[field] = value
+        label = "missing" if value is missing else repr(value)[:35]
+        for path, method, token in (("/auth/register", "POST", None), ("/me", "PUT", near["token"])):
+            error, _ = request(path, method, body, token, status=400)
+            check(error["code"] == code, method + " rejects " + field + "=" + label)
+    check(sql("SELECT count(*) FROM providers WHERE phone='01700000888'") == "0", "invalid details never create accounts")
+    expected_details = {"presentAddress": "12 Present Road", "permanentAddress": "34 Permanent Road",
+        "workshopAddress": "56 Workshop Road", "gender": "other", "dateOfBirth": "2000-02-29"}
+    check({key: near["profile"].get(key) for key in private_fields} == expected_details,
+        "registration returns normalized private details and leap-day DOB")
+    check({key: get("/me", near["token"])[key] for key in private_fields} == expected_details,
+        "authenticated profile reads persisted private details")
+    legacy_profile = get("/me", legacy_token)
+    check(legacy_profile["id"] == legacy_id and all(key in legacy_profile and legacy_profile[key] is None for key in private_fields),
+        "additive migration retains legacy providers and returns null for uncollected details")
+    check(sql("SELECT count(*) FROM schema_migrations WHERE name='002_provider_details.sql'") == "1",
+        "private-details migration is applied exactly once across restarts")
+    for index, workshop in enumerate((missing, None, "", "   ")):
+        optional_body = {**near_body, "phone": "017000007" + str(index).zfill(2), "workshopAddress": workshop}
+        if workshop is missing: optional_body.pop("workshopAddress")
+        account = post("/auth/register", optional_body, status=201)
+        check(account["profile"]["workshopAddress"] is None and get("/me", account["token"])["workshopAddress"] is None,
+            "optional workshop normalizes to null: " + str(index))
+    updated_body = {**near_body, "presentAddress": "  " + "p" * 500 + "  ", "permanentAddress": "PP",
+        "workshopAddress": "  " + "w" * 500 + "  ", "gender": "female", "dateOfBirth": datetime.now(timezone.utc).date().isoformat()}
+    updated, _ = request("/me", "PUT", updated_body, near["token"])
+    check(updated["presentAddress"] == "p" * 500 and updated["permanentAddress"] == "PP" and updated["workshopAddress"] == "w" * 500
+        and updated["gender"] == "female" and updated["dateOfBirth"] == updated_body["dateOfBirth"],
+        "profile updates accept inclusive address bounds and UTC today without an age gate")
+    for workshop in ("   ", None):
+        updated_body["workshopAddress"] = workshop
+        updated, _ = request("/me", "PUT", updated_body, near["token"])
+        check(updated["workshopAddress"] is None and get("/me", near["token"])["workshopAddress"] is None,
+            "editing clears workshop to a persisted null")
+    updated_body["gender"] = "male"
+    updated_body["dateOfBirth"] = "0001-01-01"
+    request("/me", "PUT", updated_body, near["token"])
+    check(get("/me", near["token"])["dateOfBirth"] == "0001-01-01", "date-only storage preserves the lower ISO boundary without an age gate")
+    check(sql("SELECT date_of_birth::text FROM providers WHERE id='" + near["profile"]["id"] + "'") == "0001-01-01",
+        "the earliest valid DOB is stored as a finite PostgreSQL calendar date")
     names = [p["id"] for p in search("&radiusMeters=5000")]
     check(names == [near["profile"]["id"], far["profile"]["id"], inside["profile"]["id"]], "fixed 500 m boundary, verification, category, and distance ordering")
     fields = set(search()[0])
@@ -163,8 +236,11 @@ try:
     check(hash_value != near_body["password"] and len(hash_value) > 50, "password stored as a hash")
     post("/me/verify-demo", {"confirmSimulation": False}, hidden["token"], status=400)
     check(hidden["profile"]["id"] not in [p["id"] for p in search()], "verification requires explicit simulation confirmation")
-    request("/me", "PUT", {**hidden_body, "id": near["profile"]["id"], "name": "Updated hidden provider"}, hidden["token"])
-    check(get("/me", near["token"])["name"] == near["profile"]["name"], "profile writes belong to the authenticated provider")
+    request("/me", "PUT", {**hidden_body, "id": near["profile"]["id"], "name": "Updated hidden provider",
+        "presentAddress": "Hidden address", "dateOfBirth": "1995-01-02"}, hidden["token"])
+    check(get("/me", near["token"])["name"] == near["profile"]["name"] and
+        get("/me", near["token"])["presentAddress"] == "p" * 500 and
+        get("/me", hidden["token"])["presentAddress"] == "Hidden address", "private profile writes belong to the authenticated provider")
     post("/me/photo", {"base64": "aW52YWxpZA=="}, near["token"], status=400)
     check(True, "invalid photo bytes rejected")
     get("/courses/fundamental", near["token"], status=404)
@@ -179,6 +255,9 @@ try:
     stop()
     start()
     check(get("/me", near["token"])["id"] == near["profile"]["id"] and len(search()) == 3, "accounts, sessions and saved search locations survive API restart")
+    persisted = get("/me", near["token"])
+    check(persisted["presentAddress"] == "p" * 500 and persisted["permanentAddress"] == "PP" and persisted["workshopAddress"] is None
+        and persisted["gender"] == "male" and persisted["dateOfBirth"] == "0001-01-01", "all edited private details survive API restart")
     stop()
     lesson = {"title": "Test fixture", "titleBn": "পরীক্ষার উপকরণ", "body": "Only for integration testing.", "bodyBn": "শুধু সফটওয়্যার পরীক্ষার জন্য।"}
     question = {"questionText": "Fixture: choose zero", "questionBn": "পরীক্ষা: শূন্য বাছুন", "options": ["0", "1", "2", "3"], "optionsBn": ["০", "১", "২", "৩"], "answer": 0}

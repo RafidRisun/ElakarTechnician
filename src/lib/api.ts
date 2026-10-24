@@ -1,3 +1,4 @@
+import { PrivateDetails } from './private-details';
 import { Platform } from 'react-native';
 import * as SecureStore from 'expo-secure-store';
 import { BadgeType, ServiceCategory } from '@/data/app-data';
@@ -6,9 +7,14 @@ export const API_URL = (process.env.EXPO_PUBLIC_API_URL || (Platform.OS === 'and
 export type Point = { latitude: number; longitude: number };
 export type ProviderProfile = Point & {
   id: string; name: string; phone: string; service: ServiceCategory; area: string;
+  presentAddress: string | null; permanentAddress: string | null; workshopAddress: string | null;
+  gender: PrivateDetails['gender'] | null; dateOfBirth: string | null;
   photoUrl: string | null; demoVerified: boolean; badges: BadgeType[];
 };
-export type PublicProvider = Omit<ProviderProfile, keyof Point | 'demoVerified'>;
+export type PublicProvider = {
+  id: string; name: string; phone: string; service: ServiceCategory; area: string;
+  photoUrl: string | null; badges: BadgeType[];
+};
 export type Course = {
   badge: BadgeType; title: string; titleBn: string; completed: number; lessonCount: number;
   lessons: { title: string; titleBn: string; body: string; bodyBn: string }[];

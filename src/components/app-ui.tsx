@@ -12,6 +12,7 @@ import {
   TextProps,
   View,
   ViewProps,
+  ViewStyle,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import tw from "twrnc";
@@ -28,6 +29,23 @@ export const colors = {
   accentSoft: "#F0FDFA",
   urmi: "#265F8A",
 };
+
+// Router 58 leaves web insets to CSS; native containers still use the library.
+// These containers keep their ordinary spacing on their children.
+function ScreenSafeArea({
+  edges,
+  style,
+  ...props
+}: ViewProps & { edges: ("top" | "right" | "bottom" | "left")[] }) {
+  if (Platform.OS !== "web") {
+    return <SafeAreaView {...props} style={style} edges={edges} />;
+  }
+  const padding = Object.fromEntries(edges.map(edge => [
+    `padding${edge[0].toUpperCase()}${edge.slice(1)}`,
+    `env(safe-area-inset-${edge}, 0px)`,
+  ])) as unknown as ViewStyle;
+  return <View {...props} style={[style, padding]} />;
+}
 
 // Arial is a system font on iOS/Windows, but is not bundled with Android.
 const englishBodyFont = {
@@ -68,7 +86,19 @@ export function AppText({
 
 export function AppTextInput({ style, ...props }: ComponentProps<typeof NativeTextInput>) {
   const { language } = useI18n();
-  return <NativeTextInput {...props} style={[language === "en" && englishBodyFont, style]} />;
+  const inputStyle = [
+    Platform.OS !== "web" && {
+      paddingVertical: 0,
+      includeFontPadding: false,
+      textAlignVertical: props.multiline ? "top" as const : "center" as const,
+    },
+    language === "en" && englishBodyFont,
+    style,
+    // Native placeholders and entered text position extra line leading differently.
+    // Keep natural font metrics; field height/padding supply the spacing.
+    Platform.OS !== "web" && { lineHeight: undefined },
+  ];
+  return <NativeTextInput {...props} style={inputStyle} />;
 }
 
 export function HeadingText({ style, ...props }: TextProps) {
@@ -123,7 +153,7 @@ export function Screen({
   );
 
   return (
-    <SafeAreaView
+    <ScreenSafeArea
       style={tw`flex-1 bg-white`}
       edges={["right", "bottom", "left"]}
     >
@@ -137,7 +167,7 @@ export function Screen({
       ) : (
         content
       )}
-    </SafeAreaView>
+    </ScreenSafeArea>
   );
 }
 
@@ -167,7 +197,7 @@ export function TopNavigation({ showBack = true }: { showBack?: boolean }) {
   const { t } = useI18n();
 
   return (
-    <SafeAreaView style={tw`bg-white`} edges={["top", "right", "left"]}>
+    <ScreenSafeArea style={tw`bg-white`} edges={["top", "right", "left"]}>
       <View style={tw`h-14 px-5 flex-row items-center justify-between`}>
         {showBack ? (
           <Pressable
@@ -189,7 +219,7 @@ export function TopNavigation({ showBack = true }: { showBack?: boolean }) {
         )}
         <LanguageToggle />
       </View>
-    </SafeAreaView>
+    </ScreenSafeArea>
   );
 }
 

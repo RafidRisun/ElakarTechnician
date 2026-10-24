@@ -1,10 +1,10 @@
 # Expo HAS CHANGED
 
-Read the exact versioned docs at https://docs.expo.dev/versions/v57.0.0/ before writing any code.
+Read the exact versioned docs at https://docs.expo.dev/versions/v58.0.0/ before writing any code.
 
 ## Project context
 
-Elakar Technician (repository: ElakarMechanic) is an existing Expo 57 / React Native / TypeScript application with a .NET 10 API under backend. Preserve the Bengali-first interface and English support unless the user requests a change.
+Elakar Technician (repository: ElakarMechanic) is an existing Expo 58 / React Native / TypeScript application with a .NET 10 API under backend. Preserve the Bengali-first interface and English support unless the user requests a change.
 
 - Read docs/product.md for product scope, observed behavior, and open decisions.
 - Read docs/architecture.md when a task affects data, navigation, integrations, or application structure.

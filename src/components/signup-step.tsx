@@ -1,6 +1,6 @@
+import { privateDetailsError } from '@/lib/private-details';
 import { PropsWithChildren } from 'react';
-import { Redirect, useRouter } from 'expo-router';
-import { useIsFocused } from 'expo-router/react-navigation';
+import { Redirect, useIsFocused, useRouter } from 'expo-router';
 import { useApp } from '@/context/app-context';
 import { useI18n } from '@/context/i18n-context';
 import { credentialsError, useSignup } from '@/context/signup-context';
@@ -9,7 +9,7 @@ import { AppText, Button, Header, Screen } from './app-ui';
 import { ErrorNotice, Loading } from './feedback';
 import tw from 'twrnc';
 
-export function SignupGuard({ step, children }: PropsWithChildren<{ step: 0 | 1 | 2 | 3 }>) {
+export function SignupGuard({ step, children }: PropsWithChildren<{ step: 0 | 1 | 2 | 3 | 4 }>) {
   const ready = useClientReady();
   const focused = useIsFocused();
   const { loading, profile } = useApp();
@@ -22,7 +22,7 @@ export function SignupGuard({ step, children }: PropsWithChildren<{ step: 0 | 1 
   if (completed) return <Redirect href="/profile" />;
   // Browser history can bypass native removal prevention. Never render an
   // editable earlier step while the flow-level submission is still running.
-  if (saving && step !== 3) return <Redirect href="/auth/photo" />;
+  if (saving && step !== 4) return <Redirect href="/auth/photo" />;
   if (accountCreated) {
     if (!profile) return <Screen>
       <Header title={t('providerAccount')} />
@@ -32,17 +32,18 @@ export function SignupGuard({ step, children }: PropsWithChildren<{ step: 0 | 1 
         router.replace({ pathname: '/auth', params: { mode: 'signin' } });
       }} />
     </Screen>;
-    return step === 3 ? children : <Redirect href="/auth/photo" />;
+    return step === 4 ? children : <Redirect href="/auth/photo" />;
   }
   if (profile) return <Redirect href="/profile" />;
   if (step > 0 && credentialsError(draft)) return <Redirect href="/auth" />;
-  if (step > 1 && !draft.service) return <Redirect href="/auth/service" />;
-  if (step > 2 && (!draft.location || draft.area.trim().length < 2)) return <Redirect href="/auth/location" />;
+  if (step > 1 && privateDetailsError(draft)) return <Redirect href="/auth/details" />;
+  if (step > 2 && !draft.service) return <Redirect href="/auth/service" />;
+  if (step > 3 && (!draft.location || draft.area.trim().length < 2)) return <Redirect href="/auth/location" />;
   return children;
 }
 export function SignupProgress({ step }: { step: number }) {
   const { t, formatNumber } = useI18n();
   return <AppText accessibilityLiveRegion="polite" style={tw`text-xs text-gray-500 pt-3`}>
-    {t('signupProgress', { step: formatNumber(step), total: formatNumber(4) })}
+    {t('signupProgress', { step: formatNumber(step), total: formatNumber(5) })}
   </AppText>;
 }

@@ -20,8 +20,16 @@ async function run() {
     id: '00000000-0000-0000-0000-000000000001', name: 'Profile Layout Test', phone: '01700000000',
     service: 'Electrician', area: 'Dhaka', latitude: 23.81, longitude: 90.41,
     photoUrl: null, demoVerified: true, badges: [],
+    presentAddress: 'Private present fixture', permanentAddress: 'Private permanent fixture',
+    workshopAddress: null, gender: 'female', dateOfBirth: '2000-02-29',
   };
-  await page.route('**/api/me', route => route.fulfill({ json: profile }));
+  const updates = [];
+  await page.route('**/api/me', route => {
+    if (route.request().method() === 'PUT') {
+      const data = route.request().postDataJSON(); updates.push(data); profile = { ...profile, ...data };
+    }
+    return route.fulfill({ json: profile });
+  });
   await page.route('**/api/courses/*', route => route.fulfill({ status: 404, json: { code: 'content_not_ready' } }));
   await page.route('**/api/me/pending-badges', route => route.fulfill({ json: [] }));
   await page.route('**/uploads/profile-fixture.png', route => route.fulfill({ path: path.resolve(__dirname, '../assets/images/logo.png') }));
@@ -32,8 +40,11 @@ async function run() {
   check(await page.getByTestId('profile-earned-badges').count() === 0, 'new provider never displays an unearned badge in the summary');
   check(await button(page, 'আনলক করুন').count() === 2, 'both badges start locked for a new provider');
   await button(page, 'পুরো প্রোফাইল দেখুন').click();
+  await page.getByText('Private present fixture', { exact: true }).waitFor();
+  check(await page.getByText('29/02/2000', { exact: true }).isVisible(), 'expanded profile displays private details and calendar birth date');
   check(await button(page, 'প্রোফাইল ও অবস্থান সম্পাদনা').isVisible() && await page.getByText(profile.phone, { exact: true }).isVisible(), 'full profile reveals phone and existing account controls');
   await button(page, 'প্রোফাইল সংক্ষিপ্ত করুন').click();
+  check(await page.getByText('Private present fixture', { exact: true }).count() === 0, 'collapsed profile hides private addresses');
   check(await button(page, 'প্রোফাইল ও অবস্থান সম্পাদনা').count() === 0, 'full profile can be collapsed again');
   for (const badge of ['safety', 'fundamental']) {
     await page.getByTestId('profile-badge-' + badge).getByRole('button', { name: 'আনলক করুন', exact: true }).click();
@@ -78,16 +89,48 @@ async function run() {
   check(await page.getByText(/Rating:|Completed Jobs:|4\.5 \(120\)/).count() === 0, 'profile does not invent ratings or completed jobs');
   check(await button(page, 'Change').count() === 0, 'selected service stays read-only');
   await button(page, 'View Full Profile').click();
+  await button(page, 'Edit profile and location').click();
+  check(await page.getByLabel('Workshop address (optional)', { exact: true }).inputValue() === '', 'null workshop is an empty editable field');
+  check(await page.getByLabel('Date of birth', { exact: true }).inputValue() === '2000-02-29', 'picker reopens with saved leap-day DOB');
+  await page.getByLabel('Date of birth', { exact: true }).fill('2999-01-01');
+  await button(page, 'Save changes').click();
+  await page.getByRole('alert').waitFor();
+  check(updates.length === 0, 'future birth date cannot issue a profile write');
+  await page.getByLabel('Present address', { exact: true }).fill('  Edited private address  ');
+  await page.getByLabel('Workshop address (optional)', { exact: true }).fill('  Private workshop fixture  ');
+  await page.getByLabel('Date of birth', { exact: true }).fill('2001-03-01');
+  await button(page, 'Other').click(); await button(page, 'Save changes').click();
+  await page.getByText('Profile saved', { exact: true }).waitFor();
+  check(updates.length === 1 && updates[0].presentAddress === 'Edited private address' && updates[0].workshopAddress === 'Private workshop fixture' && updates[0].gender === 'other' && updates[0].dateOfBirth === '2001-03-01', 'profile edit normalizes private details and calendar date');
+  await button(page, 'Edit profile and location').click();
+  await page.getByLabel('Workshop address (optional)', { exact: true }).fill('   ');
+  await button(page, 'Save changes').click(); await page.getByText('Profile saved', { exact: true }).waitFor();
+  check(updates.at(-1).workshopAddress === null, 'clearing workshop saves null');
+  await page.reload(); await button(page, 'পুরো প্রোফাইল দেখুন').click();
+  await page.getByText('Edited private address', { exact: true }).waitFor();
+  check(await page.getByText('01/03/2001', { exact: true }).isVisible(), 'private details rehydrate from saved response after reload');
+  await button(page, 'ইংরেজিতে দেখুন').click();
   await button(page, 'Your badges').click();
   await page.waitForURL('**/badges');
   check(true, 'existing badge management and pending-payment entry remains reachable');
-  profile = { ...profile, service: 'AC Mechanic', badges: ['fundamental', 'safety'], demoVerified: false };
+  profile = { ...profile, service: 'AC Mechanic', badges: ['fundamental', 'safety'], demoVerified: false,
+    presentAddress: undefined, permanentAddress: null, workshopAddress: undefined, gender: null, dateOfBirth: null };
   await page.goto(web + '/profile');
   await button(page, 'পুরো প্রোফাইল দেখুন').waitFor();
   check(await page.getByTestId('profile-earned-badges').locator('img').count() === 2 && await button(page, 'আনলক করুন').count() === 0, 'both earned badges show without unlock actions');
   check(await page.getByTestId('profile-selected-service').getByText('এসি মেকানিক', { exact: true }).count() === 1, 'selected service follows the real provider category');
   await button(page, 'পুরো প্রোফাইল দেখুন').click();
   check(await button(page, 'ডেমো যাচাই সম্পন্ন করুন').isVisible(), 'unverified provider can still access simulated verification');
+  check(await page.getByText('দেওয়া হয়নি', { exact: true }).count() === 5, 'legacy profile handles null and missing private fields');
+  await button(page, 'প্রোফাইল ও অবস্থান সম্পাদনা').click();
+  await page.getByLabel('বর্তমান ঠিকানা', { exact: true }).fill('নতুন বর্তমান ঠিকানা');
+  await page.getByLabel('স্থায়ী ঠিকানা', { exact: true }).fill('নতুন স্থায়ী ঠিকানা');
+  await page.getByLabel('জন্মতারিখ', { exact: true }).fill('2000-02-29');
+  await button(page, 'পুরুষ').click();
+  await page.screenshot({ path: path.join(output, 'profile-private-edit-bn.png') });
+  check(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'Bengali private editing fits the viewport');
+  await button(page, 'পরিবর্তন সংরক্ষণ করুন').click(); await page.getByText('প্রোফাইল সংরক্ষিত হয়েছে', { exact: true }).waitFor();
+  check(updates.at(-1).dateOfBirth === '2000-02-29' && updates.at(-1).permanentAddress === 'নতুন স্থায়ী ঠিকানা', 'Bengali legacy profile can fill and save missing details');
   check(errors.length === 0, 'no browser runtime errors: ' + errors.join('; '));
   console.log(`\n${checks} profile checks passed.`);
 }

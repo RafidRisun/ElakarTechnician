@@ -1,4 +1,12 @@
 export const featureEn = {
+  presentAddress: "Present address",
+  permanentAddress: "Permanent address",
+  optionalWorkshopAddress: "Workshop address (optional)",
+  privateDetailsHelp: "These details are private. Customers only see your approximate area.",
+  birthDateHelp: "Choose your date of birth. Future dates are unavailable.",
+  chooseBirthDate: "Choose a date",
+  confirmDate: "Confirm date",
+  notProvided: "Not provided",
   confirmPassword: "Confirm password",
   signupContinue: "Continue",
   signupProgress: "Step {step} of {total}",
@@ -99,6 +107,14 @@ export const featureEn = {
   mapAttribution: "Place search by Nominatim · © OpenStreetMap contributors",
 };
 export const featureBn: Record<keyof typeof featureEn, string> = {
+  presentAddress: "বর্তমান ঠিকানা",
+  permanentAddress: "স্থায়ী ঠিকানা",
+  optionalWorkshopAddress: "ওয়ার্কশপের ঠিকানা (ঐচ্ছিক)",
+  privateDetailsHelp: "এই তথ্য ব্যক্তিগত থাকবে। গ্রাহক শুধু আপনার আনুমানিক এলাকা দেখবেন।",
+  birthDateHelp: "আপনার জন্মতারিখ বেছে নিন। ভবিষ্যতের তারিখ বাছাই করা যাবে না।",
+  chooseBirthDate: "তারিখ বেছে নিন",
+  confirmDate: "তারিখ নিশ্চিত করুন",
+  notProvided: "দেওয়া হয়নি",
   confirmPassword: "পাসওয়ার্ড নিশ্চিত করুন",
   signupContinue: "পরবর্তী",
   signupProgress: "ধাপ {step} / {total}",
@@ -198,6 +214,11 @@ export const featureBn: Record<keyof typeof featureEn, string> = {
   mapAttribution: "জায়গা অনুসন্ধান: Nominatim · © OpenStreetMap contributors",
 };
 export const errorMessages: Record<string, [string, string]> = {
+  invalid_present_address: ["Enter a present address of 2–500 characters.", "২–৫০০ অক্ষরে বর্তমান ঠিকানা লিখুন।"],
+  invalid_permanent_address: ["Enter a permanent address of 2–500 characters.", "২–৫০০ অক্ষরে স্থায়ী ঠিকানা লিখুন।"],
+  invalid_workshop_address: ["Leave workshop address empty or use 2–500 characters.", "ওয়ার্কশপের ঠিকানা খালি রাখুন অথবা ২–৫০০ অক্ষরে লিখুন।"],
+  invalid_gender: ["Choose your gender.", "আপনার লিঙ্গ বেছে নিন।"],
+  invalid_date_of_birth: ["Enter a valid date of birth in DD/MM/YYYY that is not in the future.", "দিন/মাস/বছর অনুযায়ী সঠিক জন্মতারিখ লিখুন। ভবিষ্যতের তারিখ দেওয়া যাবে না।"],
   photo_permission: [
     "Allow photo access to choose a picture.",
     "ছবি বেছে নিতে ছবির অনুমতি দিন।",

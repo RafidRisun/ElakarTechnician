@@ -1,6 +1,6 @@
 # Elakar Technician architecture
 
-Updated 2026-09-26. The Expo prototype is connected to a .NET 10 API and PostgreSQL/PostGIS. Hosting remains undecided.
+Updated 2026-10-24. The Expo SDK 58 / React Native 0.88 / React 19.3 application is connected to a .NET 10 API and PostgreSQL/PostGIS. Hosting remains undecided.
 
 ## Structure
 
@@ -31,7 +31,7 @@ Frontend source stays in src. The API is alongside it under backend/ElakarTechni
 | Map selection | location-picker.tsx, map-frame.tsx, map-frame.web.tsx |
 | API startup | backend/ElakarTechnician.Api/Program.cs |
 | Auth/profile | AuthEndpoints.cs and SessionService.cs |
-| Storage/search | Database.cs and Sql/001_initial.sql |
+| Storage/search | Database.cs and versioned Sql migrations |
 | Lessons/quiz/awards | CourseCatalog.cs and LearningEndpoints.cs |
 | Nominatim | Geocoder.cs |
 | Submitted place search | use-place-suggestions.ts and PlaceSuggestions.cs |
@@ -46,6 +46,8 @@ The root layout loads the local font assets with `useFonts`, including in Expo G
 
 Use the shared text/input components for new app UI; React Native does not inherit font styles from a parent View. Averia files and their SIL Open Font License are stored in `assets/fonts/AveriaSerifLibre`. The embedded map sets its document language and applies an Arial-first stack to its own English hint/error text. External place/tile labels and browser/OS-owned controls retain their own typography.
 
+`AppTextInput` normalizes native vertical padding/alignment and removes forced line height, so the font's natural metrics position placeholders and typed text. Field height and explicit multiline padding still provide spacing; web styling and font selection are unchanged. The owner's reported iPhone baseline shift matches React Native's native line-height behavior; physical device confirmation remains required.
+
 ## Work onboarding
 
 `/work`, `/work/nearby`, and `/work/badges` render steps 0–2 of `src/components/work-onboarding.tsx`. Each has its own stack entry for app/browser/device back. They use the same fixed `TopNavigation` as other screens: back button and language toggle, with no title, pattern, or onboarding-specific sizing. With navigation history, back returns to the preceding screen; fresh direct links use the standard `/choose` fallback. The shared screen scrolls on short/enlarged-text layouts. The final action is disabled while the account context is loading, then opens `/auth` for guests or `/profile` for providers. No API contract or persisted onboarding flag is added.
@@ -58,7 +60,11 @@ Phone/password sign-in uses normalized Bangladesh mobile numbers. ASP.NET Core I
 
 ### Provider registration screens
 
-`/auth`, `/auth/service`, `/auth/location`, and `/auth/photo` form a nested stack under `src/app/auth/_layout.tsx`. `SignupProvider` owns only the in-memory draft; neither credentials nor photo data enter URLs or persistent storage. The standard root header stays fixed, with no auth-specific changes to `app-ui.tsx`. The active signup/sign-in tab uses urmi with white text. Sign-in remains one phone/password form.
+`/auth`, `/auth/details`, `/auth/service`, `/auth/location`, and `/auth/photo` form a five-step nested stack under `src/app/auth/_layout.tsx`. `SignupProvider` owns only the in-memory draft; credentials, private details and photo data never enter URLs or persistent storage. The standard root header stays fixed, with no auth-specific changes to `app-ui.tsx`. The active signup/sign-in tab uses urmi with white text. Sign-in remains one phone/password form.
+
+The private details step reuses `src/components/private-details.tsx` with the profile editor. `src/lib/private-details.ts` validates required present/permanent addresses, gender and DOB plus an optional workshop address, converts Bengali digits, and maps UI DD/MM/YYYY dates to ISO calendar dates without timezone conversion. The API independently validates and normalizes every write. Nullable columns in `Sql/002_provider_details.sql` preserve legacy accounts without fabricated personal data; new registrations and profile updates require the four required fields. The owner-authorized local reset was performed once outside migrations; startup does not erase accounts.
+
+`birth-date-field.tsx` now provides a native date-picker trigger: iOS uses the installed Expo UI community picker in a scrollable modal with Cancel/Confirm; Android uses the existing Jetpack Compose dialog through `birth-date-picker.android.tsx`. The Android adapter avoids the community wrapper's `Date.UTC(year, …)` conversion, which changes years 0001–0099 into 1901–1999. `birth-date-field.web.tsx` uses a labelled browser date input. The date-only helpers preserve local calendar days, early years and the existing DD/MM/YYYY draft/ISO API contract, with the latest selectable day tied to UTC today. Disabling the form discards unfinished picker state. No dependency, schema or endpoint was added.
 
 Credentials are validated before advancing, including confirmation equality and existing API name/phone/password bounds. The service screen reuses `Card` with an optional press callback/selection state. The full-screen `LocationPicker` accepts optional panel content, a disabled-continuation flag and selection hint. Signup shows a read-only detected area using `useLocationArea`: GPS/search-result/pin selection calls the existing `/geocode?latitude=…&longitude=…&language=…` reverse endpoint. Pin changes are coalesced for 350 ms, old requests are aborted, and results are tied to the current coordinates/language/retry identity. Continue stays disabled while unresolved; failures and empty results offer Retry. Area text is bounded to the API's 160-character limit. Only the name is used from reverse results, never the nearby feature's coordinates; Continue saves the original selected pin and its matching area together. Language changes refresh the area name. The hook mounts only inside the focused signup guard. Customer location and profile editing retain their existing defaults, including the editable area on profile. Explicit submitted place search uses the same Photon endpoint as the customer map; there is no typing-triggered request.
 
@@ -66,17 +72,17 @@ The final photo screen registers on Create profile or Skip. `profile-photo.ts` s
 
 The final request coordinator, immutable submitted draft, synchronous request lock, saving/error/completion state, and created-account flag all belong to `SignupProvider`, not a screen. Native removal prevention supplements guards: browser Back can bypass it, so earlier steps redirect to the locked photo screen during saving and cannot edit the draft. Returning to photo reuses the same in-flight request. After account creation, unfinished photo upload remains retryable/skippable instead of returning to registration fields.
 
-On the tested Expo 57 web build, browser Forward rebuilds the route tree and discards its in-memory contexts; guards safely restart signup at the credentials step. Normal app/browser Back retains entered values. No password persistence was added to work around this behavior.
+With Expo SDK 58, browser Back and Forward retain the mounted signup flow and its in-memory draft. A browser regression verifies name, phone and password retention after Forward, while a full refresh still discards credentials and redirects later steps to the first screen. The previously recorded SDK 57 Forward reset is superseded; no password persistence was added.
 
-No API/schema/dependency changes were needed. The two existing HTTP writes are not transactional: if the registration response itself is lost after the server commits, a retry can report an existing phone number, and the user must sign in. No automatic retry or claim of server-side registration idempotency is made.
+The private-details addition extends the API and schema without adding a dependency. The two existing HTTP writes are not transactional: if the registration response itself is lost after the server commits, a retry can report an existing phone number, and the user must sign in. No automatic retry or claim of server-side registration idempotency is made.
 
 The API scopes profile, progress, attempt, and payment operations to the authenticated provider. Client IDs cannot choose an account to edit. CORS, a custom client header and rate limits protect browser/auth operations.
 
 Simulated verification is a separate persisted flag. It does not send SMS or prove phone ownership. Recovery is outside this milestone.
 
-Public search returns ID, name, service, phone, photo URL, approximate area, and earned badges. Exact coordinates are private to the account owner. Home address, birth date, gender, sample ratings, and job counts are not collected/displayed in this flow.
+Public search returns ID, name, service, phone, photo URL, approximate area, and earned badges. Backend SQL/DTOs and the frontend `PublicProvider` type use explicit public allowlists. Present/permanent/workshop addresses, birth date, gender and exact coordinates are private to the account owner. Sample ratings and job counts are not collected/displayed.
 
-The private `/profile` overview uses `profile-overview.tsx` for the photo/name/earned-badge summary, read-only service card and badge cards. View Full Profile expands the existing phone, simulated verification, editing, photo upload, badge management, guest discovery and sign-out controls on the same screen. Award state still comes from the authenticated API profile; Unlock routes to `/badge-intro` without awarding anything locally. `badge-artwork.tsx` uses the supplied PNGs when earned and colour-only `*-locked.svg` variants when locked, preserving the interior details that a flat image tint would hide. Keep these variants in sync if the source badge artwork changes. No API or database contract changed.
+The private `/profile` overview uses `profile-overview.tsx` for the photo/name/earned-badge summary, read-only service card and badge cards. View Full Profile expands phone, all five private details, simulated verification, editing, photo upload, badge management, guest discovery and sign-out controls on the same screen. The editor uses the same details form and validation as signup. Award state still comes from the authenticated API profile; Unlock routes to `/badge-intro` without awarding anything locally. `badge-artwork.tsx` uses the supplied PNGs when earned and colour-only `*-locked.svg` variants when locked, preserving the interior details that a flat image tint would hide. Keep these variants in sync if the source badge artwork changes.
 
 ## Location and discovery
 
@@ -102,6 +108,8 @@ A passing owned attempt permits a labelled BDT 200 bKash simulation. It collects
 
 ## Runtime and operations
 
+The current frontend uses Expo SDK 58, React Native 0.88 and React 19.3. Use the matching Expo Go runtime and a supported Node version from `package.json`. The custom root header explicitly remains opaque under Router 58. Native safe areas still use `react-native-safe-area-context`; Router 58 no longer measures web insets, so shared web containers and full-screen map overlays use CSS `env(safe-area-inset-*)` values. Map controls retain both the native bottom-inset parameter and CSS browser insets.
+
 The Windows bootstrap creates .local/pgsql and .local/pgdata on port 55432 without changing the existing PostgreSQL service. Credentials are generated locally and ignored. A Docker alternative is provided but untested on this computer.
 
 SQL migrations run transactionally under an advisory lock and are recorded in schema_migrations. Add subsequent migration files instead of changing an applied migration.
@@ -120,7 +128,7 @@ All owner answers remain in [product.md](product.md): saved locations, PostGIS, 
 
 ## References
 
-- [Expo 57](https://docs.expo.dev/versions/v57.0.0/)
+- [Expo 58](https://docs.expo.dev/versions/v58.0.0/)
 - [Npgsql](https://www.npgsql.org/doc/basic-usage.html)
 - [PostGIS ST_DWithin](https://postgis.net/docs/ST_DWithin.html)
 - [Leaflet 1.9.4](https://leafletjs.com/reference-1.9.4.html)

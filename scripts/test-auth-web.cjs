@@ -11,8 +11,8 @@ fs.mkdirSync(output, { recursive: true });
 let browser, checks = 0;
 const check = (value, label) => { assert.ok(value, label); checks++; console.log('PASS ' + label); };
 const copy = {
-  en: { signup: 'Sign up', signin: 'Sign in', name: 'Full name', phone: 'Phone number', password: 'Password', confirm: 'Confirm password', next: 'Continue', area: 'Approximate area', gps: 'Use my current location', locationNext: 'Confirm location and continue', photo: 'Choose profile photo', skip: 'Skip', finish: 'Create profile', mismatch: 'Passwords do not match.', back: 'Go back', service: 'Electrician', step: 'Step 1 of 4' },
-  bn: { signup: 'সাইন আপ', signin: 'সাইন ইন', name: 'পুরো নাম', phone: 'ফোন নম্বর', password: 'পাসওয়ার্ড', confirm: 'পাসওয়ার্ড নিশ্চিত করুন', next: 'পরবর্তী', area: 'আনুমানিক এলাকা', gps: 'আমার বর্তমান অবস্থান ব্যবহার করুন', locationNext: 'অবস্থান নিশ্চিত করে এগিয়ে যান', photo: 'প্রোফাইলের ছবি বেছে নিন', skip: 'এড়িয়ে যান', finish: 'প্রোফাইল তৈরি করুন', mismatch: 'পাসওয়ার্ড দুটি মিলছে না।', back: 'পেছনে যান', service: 'ইলেকট্রিশিয়ান', step: 'ধাপ ১ / ৪' },
+  en: { signup: 'Sign up', signin: 'Sign in', name: 'Full name', phone: 'Phone number', password: 'Password', confirm: 'Confirm password', next: 'Continue', area: 'Approximate area', gps: 'Use my current location', locationNext: 'Confirm location and continue', photo: 'Choose profile photo', skip: 'Skip', finish: 'Create profile', mismatch: 'Passwords do not match.', back: 'Go back', service: 'Electrician', step: 'Step 1 of 5' },
+  bn: { signup: 'সাইন আপ', signin: 'সাইন ইন', name: 'পুরো নাম', phone: 'ফোন নম্বর', password: 'পাসওয়ার্ড', confirm: 'পাসওয়ার্ড নিশ্চিত করুন', next: 'পরবর্তী', area: 'আনুমানিক এলাকা', gps: 'আমার বর্তমান অবস্থান ব্যবহার করুন', locationNext: 'অবস্থান নিশ্চিত করে এগিয়ে যান', photo: 'প্রোফাইলের ছবি বেছে নিন', skip: 'এড়িয়ে যান', finish: 'প্রোফাইল তৈরি করুন', mismatch: 'পাসওয়ার্ড দুটি মিলছে না।', back: 'পেছনে যান', service: 'ইলেকট্রিশিয়ান', step: 'ধাপ ১ / ৫' },
 };
 async function setup(language, width = 390) {
   const context = await browser.newContext({ viewport: { width, height: width === 320 ? 568 : 844 }, geolocation: { latitude: 23.8103, longitude: 90.4125 }, permissions: ['geolocation'] });
@@ -38,7 +38,7 @@ async function setup(language, width = 390) {
     const data = route.request().postDataJSON(); state.bodies.push(data);
     if (state.holdRegistration) await new Promise(resolve => { state.releaseRegistration = resolve; state.onPending?.(); });
     if (state.rejectRegistration) return route.fulfill({ status: 409, json: { code: 'already_exists' } });
-    state.profile = { id: 'auth-test', name: data.name, phone: data.phone, service: data.service, area: data.area, latitude: data.latitude, longitude: data.longitude, photoUrl: null, demoVerified: false, badges: [] };
+    state.profile = { ...data, password: undefined, id: 'auth-test', name: data.name, phone: data.phone, service: data.service, area: data.area, latitude: data.latitude, longitude: data.longitude, photoUrl: null, demoVerified: false, badges: [] };
     await new Promise(resolve => setTimeout(resolve, 150));
     return route.fulfill({ status: 201, json: { token: null, profile: state.profile } });
   });
@@ -68,6 +68,16 @@ async function setup(language, width = 390) {
 async function credentials(f) {
   await f.field(f.c.name).fill('Signup Test'); await f.field(f.c.phone).fill('01712345678');
   await f.field(f.c.password).fill('Signup-test-password!'); await f.field(f.c.confirm).fill('Signup-test-password!');
+  await f.button(f.c.next).click(); await f.page.waitForURL('**/auth/details');
+  await details(f);
+}
+async function details(f) {
+  const bn = f.c === copy.bn;
+  check(await f.field(bn ? 'জন্মতারিখ' : 'Date of birth').getAttribute('type') === 'date', 'DOB uses a date picker instead of a text field');
+  await f.field(bn ? 'বর্তমান ঠিকানা' : 'Present address').fill('  Private present address  ');
+  await f.field(bn ? 'স্থায়ী ঠিকানা' : 'Permanent address').fill('  Private permanent address  ');
+  await f.button(bn ? 'পুরুষ' : 'Male').click();
+  await f.field(bn ? 'জন্মতারিখ' : 'Date of birth').fill('2000-02-29');
   await f.button(f.c.next).click(); await f.page.waitForURL('**/auth/service');
 }
 async function location(f) {
@@ -136,8 +146,51 @@ async function areaCases(language) {
   check(state.errors.length === 0, 'area flows have no browser runtime errors');
   await f.context.close();
 }
+async function privateValidation(language) {
+  const f = await setup(language); const { page, c, field, button, state } = f;
+  const bn = language === 'bn';
+  await field(c.name).fill('Private Test'); await field(c.phone).fill('01712345678');
+  await field(c.password).fill('Signup-test-password!'); await field(c.confirm).fill('Signup-test-password!');
+  await button(c.next).click(); await page.waitForURL('**/auth/details');
+  await button(c.next).click(); await page.getByRole('alert').waitFor();
+  check(new URL(page.url()).pathname === '/auth/details' && state.registered === 0, language + ': required private details block advancement');
+  await field(bn ? 'বর্তমান ঠিকানা' : 'Present address').fill('x');
+  await button(c.next).click(); await page.getByRole('alert').waitFor();
+  check(new URL(page.url()).pathname === '/auth/details', 'one-character present address cannot advance');
+  await field(bn ? 'বর্তমান ঠিকানা' : 'Present address').fill('Private present address');
+  await button(c.next).click(); await page.getByRole('alert').waitFor();
+  check(new URL(page.url()).pathname === '/auth/details', 'permanent address is required');
+  await field(bn ? 'স্থায়ী ঠিকানা' : 'Permanent address').fill('Private permanent address');
+  const birthDate = field(bn ? 'জন্মতারিখ' : 'Date of birth');
+  check(await birthDate.getAttribute('type') === 'date', language + ': DOB is a calendar input');
+  check(await birthDate.getAttribute('max') === new Date().toISOString().slice(0, 10) && await birthDate.getAttribute('min') === '0001-01-01', language + ': picker excludes future dates without an age gate');
+  await birthDate.fill('2000-02-29');
+  await button(c.next).click(); await page.getByRole('alert').waitFor();
+  check(new URL(page.url()).pathname === '/auth/details', 'gender is required');
+  await button(bn ? 'নারী' : 'Female').click();
+  const workshop = field(bn ? 'ওয়ার্কশপের ঠিকানা (ঐচ্ছিক)' : 'Workshop address (optional)');
+  await workshop.fill('x'); await button(c.next).click(); await page.getByRole('alert').waitFor();
+  check(new URL(page.url()).pathname === '/auth/details', 'nonempty workshop needs at least two characters');
+  await workshop.fill('   ');
+  for (const date of ['', '2999-01-01']) {
+    await field(bn ? 'জন্মতারিখ' : 'Date of birth').fill(date); await button(c.next).click();
+    await page.getByRole('alert').waitFor();
+    check(new URL(page.url()).pathname === '/auth/details', language + ': invalid DOB ' + date + ' cannot advance');
+  }
+  await birthDate.fill('2000-02-29');
+  await button(c.next).click(); await page.waitForURL('**/auth/service');
+  await button(c.back).click(); await page.waitForURL('**/auth/details');
+  check(await field(bn ? 'বর্তমান ঠিকানা' : 'Present address').inputValue() === 'Private present address', 'Back retains private address draft');
+  check(await birthDate.inputValue() === '2000-02-29', 'Back retains the selected calendar date');
+  check(!page.url().includes('Private') && await page.evaluate(() => !JSON.stringify([localStorage, sessionStorage]).includes('Private present address')), 'private draft remains out of URL and browser storage');
+  await page.setViewportSize({ width: 320, height: 568 });
+  await f.snapshot('details');
+  await birthDate.scrollIntoViewIfNeeded(); await f.snapshot('date-picker');
+  await f.context.close();
+}
 async function run() {
   browser = await chromium.launch({ headless: true, channel: process.env.ELAKAR_BROWSER_CHANNEL || 'chrome' });
+  for (const language of ['en', 'bn']) await privateValidation(language);
   for (const language of ['en', 'bn']) await areaCases(language);
   for (const language of ['en', 'bn']) {
     const f = await setup(language, language === 'bn' ? 320 : 390); const { page, c, field, button, state } = f;
@@ -160,9 +213,10 @@ async function run() {
     await f.snapshot('credentials'); await credentials(f);
     const cards = await Promise.all(['Electrician', 'Fridge Mechanic', 'TV Mechanic', 'AC Mechanic'].map((name, i) => page.getByRole('button', { name: language === 'en' ? name : ['ইলেকট্রিশিয়ান', 'ফ্রিজ মেকানিক', 'টিভি মেকানিক', 'এসি মেকানিক'][i], exact: true }).boundingBox()));
     check(cards.every((box, i) => box && (!i || box.y > cards[i - 1].y)), 'four services form a vertical list');
-    await f.snapshot('service'); await button(c.back).click(); await page.waitForURL('**/auth');
+    await f.snapshot('service'); await button(c.back).click(); await page.waitForURL('**/auth/details');
+    await button(c.back).click(); await page.waitForURL('**/auth');
     check(await field(c.confirm).inputValue() === 'Signup-test-password!', 'back preserves credential draft');
-    await button(c.next).click(); await location(f); await f.snapshot('photo');
+    await button(c.next).click(); await page.waitForURL('**/auth/details'); await details(f); await location(f); await f.snapshot('photo');
     await button(c.back).click(); await page.waitForURL('**/auth/location');
     await button(c.locationNext).click({ trial: true });
     check(await page.getByTestId('signup-detected-area').textContent() === (language === 'bn' ? 'ঢাকা' : 'Dhaka'), 'back restores detected area and pin');
@@ -170,6 +224,7 @@ async function run() {
     check(state.registered === 0, 'no account created before final step');
     await button(c.skip).click(); await page.waitForURL('**/profile');
     check(state.registered === 1 && state.uploaded === 0, 'Skip creates exactly one account without uploading a photo');
+    check(state.bodies[0].presentAddress === 'Private present address' && state.bodies[0].permanentAddress === 'Private permanent address' && state.bodies[0].workshopAddress === null && state.bodies[0].gender === 'male' && state.bodies[0].dateOfBirth === '2000-02-29', 'private fields normalize whitespace, optional workshop and selected DOB to API date');
     check(state.bodies[0].service === 'Electrician' && state.bodies[0].area === (language === 'bn' ? 'ঢাকা' : 'Dhaka') && state.bodies[0].latitude === 23.8103 && state.bodies[0].longitude === 90.4125 && !('confirmPassword' in state.bodies[0]), 'registration sends detected area and original GPS coordinates, not geocoder coordinates');
     check(!page.url().includes('Signup-test') && await page.evaluate(() => !JSON.stringify(localStorage).includes('Signup-test')), 'credentials do not leak to URL or localStorage');
     check(state.errors.length === 0, 'no browser runtime errors: ' + state.errors.join(';'));
@@ -213,21 +268,26 @@ async function run() {
   check(new URL(invalid.page.url()).pathname === '/auth/photo', 'registration failure keeps draft available');
   await invalid.button(invalid.c.back).click(); await invalid.page.waitForURL('**/auth/location');
   await invalid.button(invalid.c.back).click(); await invalid.page.waitForURL('**/auth/service');
+  await invalid.button(invalid.c.back).click(); await invalid.page.waitForURL('**/auth/details');
   await invalid.button(invalid.c.back).click(); await invalid.page.waitForURL('**/auth');
   check(await invalid.field(invalid.c.name).inputValue() === 'Signup Test', 'registration error can return to edit credentials');
   await invalid.button('বাংলায় দেখুন').click();
   check(await invalid.field(copy.bn.name).inputValue() === 'Signup Test', 'language switch preserves draft');
   await invalid.button('ইংরেজিতে দেখুন').click(); await invalid.button(invalid.c.next).click();
-  await invalid.page.waitForURL('**/auth/service');
-  await invalid.button(invalid.c.service).waitFor();
+  await invalid.page.waitForURL('**/auth/details');
+  await invalid.field('Present address').waitFor();
   await invalid.page.goBack(); await invalid.page.waitForURL('**/auth');
   check(await invalid.field(invalid.c.phone).inputValue() === '01712345678', 'browser back preserves draft');
-  await invalid.page.goForward(); await invalid.page.waitForURL('**/auth/service');
-  // Expo 57 restores browser Forward by rebuilding this route tree. The memory-only
-  // draft is gone, so the guard must restart safely, never render a partial signup.
+  await invalid.page.goForward(); await invalid.page.waitForURL('**/auth/details');
+  // Router 58 retains the auth tree on Forward; credentials remain memory-only.
+  await invalid.field('Present address').waitFor();
+  await invalid.button(invalid.c.back).click();
   await invalid.page.waitForURL('**/auth');
-  check(await invalid.field(copy.bn.password).inputValue() === '', 'browser forward with a rebuilt stack safely restarts without credentials');
-  await invalid.button('ইংরেজিতে দেখুন').click(); await credentials(invalid);
+  check(await invalid.field(invalid.c.name).inputValue() === 'Signup Test' &&
+    await invalid.field(invalid.c.phone).inputValue() === '01712345678' &&
+    await invalid.field(invalid.c.password).inputValue() === 'Signup-test-password!',
+    'browser forward retains the signup draft without rebuilding the flow');
+  await invalid.button(invalid.c.next).click(); await invalid.page.waitForURL('**/auth/details');
   await invalid.page.reload(); await invalid.page.waitForURL('**/auth');
   check(await invalid.field(copy.bn.password).inputValue() === '', 'reload discards credentials and redirects later steps');
   await invalid.context.close();
@@ -250,12 +310,16 @@ async function run() {
     check(await pending.page.getByTestId('location-screen').count() === 0, `${pendingKind}: browser Back cannot expose an editable submitted draft`);
     await pending.button('Loading…').waitFor();
     check(await pending.button(pending.c.skip).isDisabled(), `${pendingKind}: returning to photo keeps submission locked`);
+    for (let earlier = 0; earlier < 2; earlier++) {
+      await pending.page.goBack(); await pending.button('Loading…').waitFor();
+    }
+    check(await pending.field('Present address').count() === 0, pendingKind + ': browser history cannot expose editable private details while saving');
     if (pendingKind === 'photo') pending.state.releasePhoto(); else pending.state.releaseRegistration();
     await pending.page.waitForURL('**/profile');
     check(pending.state.registered === 1 && pending.state.uploaded === (pendingKind === 'photo' ? 1 : 0), `${pendingKind}: navigation during saving does not duplicate requests`);
     await pending.context.close();
   }
-  for (const route of ['service', 'location', 'photo']) {
+  for (const route of ['details', 'service', 'location', 'photo']) {
     const g = await setup('en'); await g.page.goto(web + '/auth/' + route); await g.page.waitForURL('**/auth');
     check(true, `fresh ${route} deep link returns to credentials`); await g.context.close();
   }

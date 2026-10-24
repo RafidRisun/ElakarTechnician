@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { View } from 'react-native';
 import { Image } from 'expo-image';
-import { usePreventRemove } from 'expo-router/react-navigation';
+import { usePreventRemove } from 'expo-router';
 import tw from 'twrnc';
 import { AppText, Button, Header, Screen } from '@/components/app-ui';
 import { errorCode, ErrorNotice } from '@/components/feedback';
@@ -11,7 +11,7 @@ import { useSignup } from '@/context/signup-context';
 import { pickProfilePhoto } from '@/lib/profile-photo';
 
 export default function PhotoStep() {
-  return <SignupGuard step={3}><PhotoContent /></SignupGuard>;
+  return <SignupGuard step={4}><PhotoContent /></SignupGuard>;
 }
 function PhotoContent() {
   const { draft, update, accountCreated, saving: busy, error: saveError, clearError, finish } = useSignup();
@@ -29,7 +29,7 @@ function PhotoContent() {
     } catch (e) { if (mounted.current) setError(errorCode(e)); }
   };
   return <Screen scroll>
-    <SignupProgress step={4} />
+    <SignupProgress step={5} />
     <Header title={t('signupPhotoTitle')} subtitle={t('signupPhotoHelp')} />
     <View style={tw`items-center mb-6`}>
       {draft.photo ? <Image testID="signup-photo-preview" source={{ uri: draft.photo.uri }} accessibilityLabel={t('signupPhotoPreview')} style={tw`w-48 h-48`} contentFit="cover" /> :

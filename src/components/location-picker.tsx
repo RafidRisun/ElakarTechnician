@@ -15,6 +15,7 @@ import {
   Pressable,
   ScrollView,
   View,
+  ViewStyle,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import tw from "twrnc";
@@ -192,6 +193,10 @@ export default function LocationPicker({
                 marginLeft: Math.max(16, insets.left),
                 marginRight: Math.max(16, insets.right),
               },
+              Platform.OS === "web" && ({
+                marginLeft: "max(16px, env(safe-area-inset-left, 0px))",
+                marginRight: "max(16px, env(safe-area-inset-right, 0px))",
+              } as unknown as ViewStyle),
             ]}
             contentContainerStyle={tw`p-4 gap-3`}
           >
@@ -311,6 +316,11 @@ export default function LocationPicker({
                 paddingLeft: Math.max(16, insets.left),
                 paddingRight: Math.max(16, insets.right),
               },
+              Platform.OS === "web" && ({
+                paddingBottom: "max(16px, env(safe-area-inset-bottom, 0px))",
+                paddingLeft: "max(16px, env(safe-area-inset-left, 0px))",
+                paddingRight: "max(16px, env(safe-area-inset-right, 0px))",
+              } as unknown as ViewStyle),
             ]}
           >
             <Button

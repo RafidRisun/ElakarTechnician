@@ -1,6 +1,6 @@
 # Elakar Technician
 
-Expo 57 / React Native for Android, iOS, and web, with a .NET 10 API and PostgreSQL/PostGIS. The existing Bengali-first interface, English toggle, routes, illustrations, and shared styling are retained.
+Expo 58 / React Native 0.88 / React 19.3 for Android, iOS, and web, with a .NET 10 API and PostgreSQL/PostGIS. The existing Bengali-first interface, English toggle, routes, illustrations, and shared styling are retained.
 
 Guests choose a service and a location, find technicians within **exactly 500 metres**, and call directly. Providers register with phone/password, confirm a saved map pin, and complete clearly labelled simulated phone verification. Signing out does not remove their listing. Results rank by earned badge count, then distance.
 
@@ -10,7 +10,7 @@ Services: Electrician, Fridge Mechanic, AC Mechanic, and TV Mechanic. Maps use O
 
 ## Start on this Windows computer
 
-Requirements: .NET 10 SDK, Node 24 LTS (or supported Node >=22.13), Python 3.10+, and PostgreSQL 18 binaries.
+Requirements: .NET 10 SDK, Node 24 LTS (or a version supported by `package.json`: `^22.13.0 || ^24.3.0 || >=26.0.0`), Python 3.10+, and PostgreSQL 18 binaries.
 
 Open two terminals in this project directory.
 
@@ -33,7 +33,7 @@ Random database credentials and local configuration are generated locally and ig
 
 Open http://localhost:8081. To change the API URL, copy .env.example to .env, edit EXPO_PUBLIC_API_URL, and restart Expo.
 
-This computer's default Node was 22.12, below Expo 57's requirement. Upgrade to Node 24 LTS, or use the Codex-bundled Node 24 fallback:
+This computer's default Node was 22.12, below Expo 58's requirement. Upgrade to Node 24 LTS, or use the Codex-bundled Node 24 fallback:
 
     powershell -ExecutionPolicy Bypass -File scripts/start-web.ps1
 
@@ -53,9 +53,10 @@ Provider accounts and saved locations persist in the local database. Phone verif
 
 ### 1. Prepare the phone and network
 
-- Install or update **Expo Go** from the iPhone App Store. It must support this project's **Expo SDK 57**; SDK 57 requires **iOS 16.4 or newer**.
+- Install or update **Expo Go** from the iPhone App Store. It must support this project's **Expo SDK 58**; SDK 58 requires **iOS 16.4 or newer**.
 - Connect the iPhone to the same local network as the PC. The PC can use Ethernet through the same router.
 - Allow Expo Go's **Local Network** permission when prompted.
+- On a physical iPhone, sign in to **the same Expo account in Expo Go and Expo CLI**. Run `npx expo login` on the PC (browser sign-in) and confirm with `npx expo whoami`. For this owner's phone, the account is `rafidrisun`. The bundled Node fallback is `& "$env:USERPROFILE\.cache\codex-runtimes\codex-primary-runtime\dependencies\node\bin\node.exe" node_modules/expo/bin/cli login --browser`. Keep the development server online; `EXPO_OFFLINE=1` prevents the CLI from resolving the account for this device check.
 - Stop any older Elakar API or Expo sessions with **Ctrl+C** in their terminals before starting replacements. Otherwise ports 5080 or 8081 may already be occupied.
 
 The PC's LAN IPv4 address was **192.168.68.105** when checked on 2026-09-10. Run `ipconfig` in PowerShell and check the active Ethernet or Wi-Fi adapter if it changes. Replace that address in every command and phone URL below when necessary.
@@ -96,7 +97,7 @@ $env:EXPO_PUBLIC_API_URL = "http://192.168.68.105:5080"
 & "$env:USERPROFILE\.cache\codex-runtimes\codex-primary-runtime\dependencies\node\bin\node.exe" node_modules/expo/bin/cli start --go --lan --port 8081 --clear
 ```
 
-This uses the compatible Codex-bundled Node executable already available on this computer. The system Node version observed during setup was 22.12, below Expo 57's minimum of 22.13. If you have since installed a supported Node version, you can replace the last command with `npx expo start --go --lan --port 8081 --clear`.
+This uses the compatible Codex-bundled Node executable already available on this computer. The system Node version observed during setup was 22.12, below Expo 58's minimum of 22.13. If you have since installed a supported Node version, you can replace the last command with `npx expo start --go --lan --port 8081 --clear`.
 
 Leave this terminal open too. `EXPO_PUBLIC_API_URL` tells the app where the backend is. On an iPhone, `localhost` means the phone itself, so the app must use the PC's LAN address. The environment setting above lasts only for that PowerShell session; repeat it when starting Expo in a new terminal. Restart Expo after changing it.
 
@@ -117,16 +118,17 @@ Keep both PC terminals running while testing. To finish, stop Expo and the API w
 | Health check fails in iPhone Safari | API listening on `0.0.0.0:5080`, current PC IP, same local network, and Windows Firewall access on Private networks for port 5080. |
 | Health check works, but Expo cannot load the app | Allow Node through Windows Firewall on Private networks for port 8081 and enable Expo Go's Local Network permission. |
 | App opens, but requests fail | Set `EXPO_PUBLIC_API_URL` in the same terminal used to start Expo, use the PC's current LAN address, and restart Expo. |
-| Expo reports an SDK mismatch | Confirm the installed Expo Go supports SDK 57; keep the exact error message if updating does not resolve it. |
+| Expo reports an SDK mismatch | Confirm the installed Expo Go supports SDK 58; keep the exact error message if updating does not resolve it. |
+| Expo Go says CLI is signed out or accounts differ | Run `npx expo login` on the PC with the same account as Expo Go, then tap Try Again. Remove `EXPO_OFFLINE` from the server environment; restart after switching accounts. See [Expo's sign-in troubleshooting](https://docs.expo.dev/troubleshooting/expo-go-sign-in-required/). |
 | No technicians appear | Create a provider for that service, complete simulated verification, and search within 500 m of the saved pin. No sample listings are inserted. |
 
 An Expo tunnel exposes the Expo development server; it does not automatically expose this separate .NET API. The procedure above uses LAN access for both.
 
-Official references: [Expo SDK 57 requirements](https://docs.expo.dev/versions/v57.0.0/), [opening the app on a device](https://docs.expo.dev/get-started/start-developing/), and [Expo CLI options](https://docs.expo.dev/more/expo-cli/).
+Official references: [Expo SDK 58 requirements](https://docs.expo.dev/versions/v58.0.0/), [opening the app on a device](https://docs.expo.dev/get-started/start-developing/), and [Expo CLI options](https://docs.expo.dev/more/expo-cli/).
 
 ## Try it
 
-1. Open Work and create an account with a Bangladesh mobile number and a 10–128 character password.
+1. Open Work and create an account with a Bangladesh mobile number and a 10–128 character password. The next signup step collects private present/permanent addresses, gender and DOB using a date picker; workshop address is optional. These details are editable under View Full Profile and stay out of guest search results.
 2. Select a service, use GPS or select/adjust a map pin, review the automatically detected area, and confirm. If the lookup fails, retry or choose another pin; no area input is needed during signup.
 3. Complete the simulated verification. It sends no SMS and does not prove phone ownership.
 4. Optionally upload a JPEG/PNG photo or edit your profile/location.
@@ -147,7 +149,7 @@ The Android emulator defaults to http://10.0.2.2:5080. Bind the API to a reachab
 
 For the current physical iPhone setup, follow [Current simulation: iPhone with Expo Go](#current-simulation-iphone-with-expo-go) above. Other physical devices also need EXPO_PUBLIC_API_URL set to the PC's current LAN address, a restarted Expo server, and network access to the API port.
 
-Use HTTPS for distributed native builds; release transport rules may reject local cleartext HTTP. iOS simulator/native builds require macOS/Xcode. Expo Go or a development build must support the installed Expo 57 modules.
+Use HTTPS for distributed native builds; release transport rules may reject local cleartext HTTP. iOS simulator/native builds require macOS/Xcode. Expo Go or a development build must support the installed Expo 58 modules.
 
 Location/photo permissions are configured in app.json. Native sessions use SecureStore; native maps use WebView. Web uses an iframe of the same backend-served Leaflet map.
 
@@ -174,6 +176,7 @@ An existing PostgreSQL/PostGIS service can be used by setting its connection str
     npm run test:api
     npm run test:web
     npm run test:location
+    npm run test:safe-area
     npm run test:profile
     npm run test:fonts
     npm run test:onboarding
@@ -182,11 +185,15 @@ An existing PostgreSQL/PostGIS service can be used by setting its connection str
 
 API tests require the isolated local database setup. They create a disposable database and temporary course fixtures; the published catalog stays empty.
 
+`node scripts/test-birth-date.cjs` checks date-only picker conversion in Dhaka, Los Angeles and Kiritimati, including leap days, early years, invalid/future dates and the UTC-day boundary. Native picker interaction and input alignment still require device testing.
+
 If the running API locks its default build output on Windows, build separately with `dotnet build backend/ElakarTechnician.Api -o .local/location-api-build` and set `ELAKAR_TEST_API_DLL` to that folder's absolute `ElakarTechnician.Api.dll` path before `npm run test:api`. Restart your normal API to use new endpoints.
 
 Web tests require the API on 5080, Expo on 8081, and Chrome. They use a fresh Playwright browser profile and remove only the account/photo they create. Set ELAKAR_BROWSER_CHANNEL=msedge for Edge. Screenshots go to .local/ui-checks. Run these tests against the local demo setup.
 
 `test:location` checks bilingual phone-size layouts, explicit button/keyboard search, no requests while typing, retries, stale responses, search feedback, GPS/manual selection, next-page navigation and pin preservation. It uses deterministic place/listing responses and creates no accounts. API tests verify the Photon adapter against a local upstream fixture, without sending automated typing traffic to a public service.
+
+`test:safe-area` uses Chrome's safe-area emulation to check Bengali/English navigation and map overlays around notches, side insets and the home indicator. It also checks normal spacing after the emulated insets return to zero; it creates no accounts.
 
 `test:profile` checks the compact overview and expandable account controls, locked/earned badge artwork, correct unlock routes, and Bengali/English mobile/desktop layouts. It uses isolated API fixtures without changing real accounts. Profile badge artwork lives in `assets/images/badges`; the `*-locked.svg` files are grey variants of the supplied SVGs with their details preserved.
 
@@ -196,7 +203,7 @@ The learning-browser suite uses a temporary API/course catalog and exercises fai
 
 `test:onboarding` checks the three Work screens, supplied assets, previous-step/direct-link navigation, both languages, short/desktop/enlarged-text layouts, and guest/restored-provider destinations. Account responses are isolated fixtures; it makes no account changes. Screenshots are saved under `.local/ui-checks/onboarding-*`.
 
-`test:auth` checks the four provider signup screens, active blue tabs, credential confirmation, required service/location, automatically detected area (GPS/search/pin, language changes, failure/empty/retry, stale responses and length bounds), back/draft/language behavior, optional photo/Skip, photo validation and upload/session-error recovery. It uses HTTP fixtures without account writes; `test:web` covers real registration, profile uploads and password sign-in, with a deterministic reverse-geocoding fixture to avoid repeatedly calling the public service. Screenshots are saved under `.local/ui-checks/auth-*`. Signup drafts are in memory only: refreshing or leaving registration discards unfinished input, and passwords never enter route parameters or browser storage.
+`test:auth` checks the five provider signup screens, active blue tabs, credential confirmation, private-detail/date validation, required service/location, automatically detected area (GPS/search/pin, language changes, failure/empty/retry, stale responses and length bounds), back/draft/language behavior, optional photo/Skip, photo validation and upload/session-error recovery. It uses HTTP fixtures without account writes; `test:web` covers real registration, profile uploads and password sign-in, with a deterministic reverse-geocoding fixture to avoid repeatedly calling the public service. Screenshots are saved under `.local/ui-checks/auth-*`. Signup drafts are in memory only: refreshing or leaving registration discards unfinished input, and passwords/private details never enter route parameters or browser storage.
 
 Onboarding copy is in `src/i18n/translations.ts` (`registerTitle/Detail`, `nearbyCallsTitle/Detail`, `trustTitle/Detail`, `onboardingNext`). The layout is in `src/components/work-onboarding.tsx`. Replace the PNGs under `assets/images/onboarding` to update the photos/badge illustration. Onboarding uses a plain white background and the standard shared top bar, with no Work/কাজ title or special header styling. Fresh direct links use the standard `/choose` back fallback.
 
@@ -233,6 +240,7 @@ Deploy frontend/API under the same site over HTTPS with matching CORS and secure
 
 ## Project guidance
 
+- [Developer hand-off package guide](HANDOFF.md)
 - [Product decisions](docs/product.md)
 - [Architecture](docs/architecture.md)
 - [Current plan and verification](docs/current-plan.md)

@@ -33,6 +33,7 @@ export default function RootLayout() {
             animation: "slide_from_right",
             contentStyle: { backgroundColor: "#ffffff" },
             headerShown: route.name !== "index",
+            headerTransparent: false,
             header: () => <TopNavigation showBack={route.name !== "choose"} />,
           })}
         />

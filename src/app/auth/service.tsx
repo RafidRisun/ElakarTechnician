@@ -12,8 +12,8 @@ export default function ServiceStep() {
   const { language, t } = useI18n();
   const { draft, update } = useSignup();
   const router = useRouter();
-  return <SignupGuard step={1}><Screen scroll>
-    <SignupProgress step={2} />
+  return <SignupGuard step={2}><Screen scroll>
+    <SignupProgress step={3} />
     <Header title={t('yourService')} subtitle={t('signupServiceHelp')} />
     <View style={tw`gap-4`}>
       {categories.map(category => <Card key={category.name} selected={draft.service === category.name}

@@ -2,7 +2,9 @@ import { createContext, PropsWithChildren, useCallback, useContext, useEffect, u
 import { BadgeType, ServiceCategory } from '@/data/app-data';
 import { api, ApiError, loadToken, onSessionExpired, Point, ProviderProfile, saveToken } from '@/lib/api';
 
-type Registration = Point & { name: string; phone: string; password: string; service: ServiceCategory; area: string };
+import { PrivateDetails } from '@/lib/private-details';
+
+type Registration = Point & PrivateDetails & { name: string; phone: string; password: string; service: ServiceCategory; area: string };
 type AppContextValue = {
   profile: ProviderProfile | null; loading: boolean; authError: string | null;
   badges: Record<BadgeType, boolean>;
