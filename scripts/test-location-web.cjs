@@ -56,18 +56,18 @@ async function run() {
     providerQueries.push(new URL(route.request().url()).searchParams);
     return route.fulfill({ json: { items: [], hasMore: false, page: 0, radiusMeters: 500 } });
   });
-  for (const [category, bengali] of [
-    ['Electrician', 'ইলেকট্রিশিয়ান'],
-    ['Fridge Mechanic', 'ফ্রিজ মেকানিক'],
-    ['TV Mechanic', 'টিভি মেকানিক'],
-    ['AC Mechanic', 'এসি মেকানিক'],
+  for (const [category, bengali, english] of [
+    ['Electrician', 'ইলেকট্রিশিয়ান', 'Electrician'],
+    ['Fridge Mechanic', 'ফ্রিজ টেকনিশিয়ান', 'Fridge Technician'],
+    ['TV Mechanic', 'টিভি টেকনিশিয়ান', 'TV Technician'],
+    ['AC Mechanic', 'এসি টেকনিশিয়ান', 'AC Technician'],
   ]) {
     await page.goto(web + '/location?category=' + encodeURIComponent(category));
     await page.getByTestId('location-screen').waitFor();
     check(await button(page, bengali + ' খুঁজুন').count() === 1, category + ': Bengali search button names the selected category');
     check(await button(page, bengali + ' খুঁজুন').isDisabled(), category + ': category-specific search still requires a location');
     await button(page, 'ইংরেজিতে দেখুন').click();
-    check(await button(page, 'Search ' + category).count() === 1, category + ': English search button updates on language switch');
+    check(await button(page, 'Search ' + english).count() === 1, category + ': English display label updates without changing the canonical route key');
   }
   await page.goto(web + '/location?category=Electrician');
   await page.getByText('আপনার অবস্থান বেছে নিন', { exact: true }).waitFor();

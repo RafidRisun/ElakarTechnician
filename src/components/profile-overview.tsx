@@ -4,26 +4,20 @@ import tw from "twrnc";
 
 import { AppText as Text, colors, HeadingText } from "@/components/app-ui";
 import BadgeArtwork from "@/components/badge-artwork";
+import Card from "@/components/ui/Card";
 import { useI18n } from "@/context/i18n-context";
-import { badgeDetails, BadgeType, categories, ServiceCategory } from "@/data/app-data";
+import { badgeDetails, BadgeType, categories, categoryLabel } from "@/data/app-data";
 import { photoUri, ProviderProfile } from "@/lib/api";
 
 const badgeOrder: BadgeType[] = ["safety", "fundamental"];
-const serviceSymbols: Record<ServiceCategory, string> = {
-  Electrician: "ϟ",
-  "Fridge Mechanic": "❄",
-  "TV Mechanic": "▣",
-  "AC Mechanic": "≋",
-};
-
-export function ProfileSummary({ profile }: { profile: ProviderProfile }) {
+export function ProfileSummary({ profile, photoPreview }: { profile: ProviderProfile; photoPreview?: string }) {
   const { t, formatNumber } = useI18n();
 
   return (
     <View testID="profile-summary" style={tw`flex-row items-start gap-4`}>
-      {profile.photoUrl ? (
+      {photoPreview || profile.photoUrl ? (
         <Image
-          source={{ uri: photoUri(profile.photoUrl) }}
+          source={{ uri: photoPreview || photoUri(profile.photoUrl) }}
           style={tw`w-24 h-24`}
           contentFit="cover"
           accessibilityLabel={profile.name}
@@ -60,9 +54,11 @@ export function ProfileSummary({ profile }: { profile: ProviderProfile }) {
 export function ProfileHighlights({
   profile,
   onUnlock,
+  disabled = false,
 }: {
   profile: ProviderProfile;
   onUnlock: (badge: BadgeType) => void;
+  disabled?: boolean;
 }) {
   const { language, t } = useI18n();
   const service = categories.find((category) => category.name === profile.service)!;
@@ -73,23 +69,12 @@ export function ProfileHighlights({
         <HeadingText accessibilityRole="header" style={tw`text-lg font-bold mb-3`}>
           {t("selectedService")}
         </HeadingText>
-        <View testID="profile-selected-service" style={tw`border border-gray-400 p-3 flex-row items-center gap-3`}>
-          <View style={tw`w-10 h-10 bg-gray-100 items-center justify-center`}>
-            <Text accessible={false} style={[tw`text-3xl`, { color: colors.urmi }]}>
-              {serviceSymbols[profile.service]}
-            </Text>
-          </View>
-          <View style={tw`flex-1 min-w-0 gap-1`}>
-            <HeadingText style={tw`text-base font-semibold`}>
-              {language === "bn" ? service.labelBn : service.name}
-            </HeadingText>
-            <Text style={tw`text-sm text-gray-500 leading-5`}>
-              {language === "bn" ? service.descriptionBn : service.description}
-            </Text>
-          </View>
-          {profile.badges.includes("fundamental") && (
-            <Text accessibilityLabel={t("badgeAwarded")} style={[tw`text-2xl`, { color: colors.urmi }]}>✦</Text>
-          )}
+        <View testID="profile-selected-service">
+          <Card option={{
+            title: categoryLabel(profile.service, language),
+            detail: language === "bn" ? service.descriptionBn : service.description,
+            image: service.image,
+          }} />
         </View>
       </View>
       <View style={tw`border-t border-gray-200 pt-6 gap-3`}>
@@ -101,6 +86,7 @@ export function ProfileHighlights({
             key={badge}
             badge={badge}
             earned={profile.badges.includes(badge)}
+            disabled={disabled}
             onUnlock={() => onUnlock(badge)}
           />
         ))}
@@ -113,10 +99,12 @@ function ProfileBadgeCard({
   badge,
   earned,
   onUnlock,
+  disabled,
 }: {
   badge: BadgeType;
   earned: boolean;
   onUnlock: () => void;
+  disabled: boolean;
 }) {
   const { language, t } = useI18n();
   const detail = badgeDetails[badge];
@@ -146,11 +134,13 @@ function ProfileBadgeCard({
         ) : (
           <Pressable
             accessibilityRole="button"
+            accessibilityState={{ disabled }}
+            disabled={disabled}
             onPress={onUnlock}
             style={({ pressed }) => [
               tw`self-end min-h-11 min-w-24 px-4 py-2 items-center justify-center`,
               { backgroundColor: colors.urmi },
-              pressed && tw`opacity-75`,
+              (pressed || disabled) && tw`opacity-50`,
             ]}
           >
             <Text style={tw`text-sm font-semibold text-white`}>{t("unlockBadge")}</Text>

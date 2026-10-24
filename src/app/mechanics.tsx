@@ -7,7 +7,7 @@ import {
 } from "@/components/app-ui";
 import { errorCode, ErrorNotice, Loading } from "@/components/feedback";
 import { useI18n } from "@/context/i18n-context";
-import { badgeDetails, categories } from "@/data/app-data";
+import { badgeDetails, categories, categoryLabel } from "@/data/app-data";
 import { useClientReady } from "@/hooks/use-client-ready";
 import { api, photoUri, Point, PublicProvider } from "@/lib/api";
 import { pointFromParams } from "@/lib/location";
@@ -122,7 +122,7 @@ function MechanicsResults({
   return (
     <Screen scroll>
       <Header
-        title={language === "bn" ? service.labelBn : service.name}
+        title={categoryLabel(service.name, language)}
         subtitle={t("nearbyTitle")}
       />
       <Button
@@ -196,7 +196,7 @@ function MechanicsResults({
                 </HeadingText>
                 <Text style={tw`text-gray-600`}>{provider.area}</Text>
                 <Text style={tw`text-xs text-gray-500`}>
-                  {language === "bn" ? service.labelBn : service.name}
+                  {categoryLabel(provider.service, language)}
                 </Text>
               </View>
             </View>

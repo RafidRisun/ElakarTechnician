@@ -1,6 +1,7 @@
 export const categories = [
   {
     name: 'Electrician',
+    labelEn: 'Electrician',
     labelBn: 'ইলেকট্রিশিয়ান',
     image: require('@/assets/generated/technicians/electrical-technician-white.png'),
     description: 'Wiring, switches and electrical repairs',
@@ -8,21 +9,24 @@ export const categories = [
   },
   {
     name: 'Fridge Mechanic',
-    labelBn: 'ফ্রিজ মেকানিক',
+    labelEn: 'Fridge Technician',
+    labelBn: 'ফ্রিজ টেকনিশিয়ান',
     image: require('@/assets/generated/technicians/fridge-technician-rear-service-white.png'),
     description: 'Cooling and refrigerator repair',
     descriptionBn: 'কুলিং ও ফ্রিজ মেরামত',
   },
   {
     name: 'TV Mechanic',
-    labelBn: 'টিভি মেকানিক',
+    labelEn: 'TV Technician',
+    labelBn: 'টিভি টেকনিশিয়ান',
     image: require('@/assets/generated/technicians/tv-technician-white.png'),
     description: 'TV diagnosis and display repair',
     descriptionBn: 'টিভির সমস্যা নির্ণয় ও ডিসপ্লে মেরামত',
   },
   {
     name: 'AC Mechanic',
-    labelBn: 'এসি মেকানিক',
+    labelEn: 'AC Technician',
+    labelBn: 'এসি টেকনিশিয়ান',
     image: require('@/assets/generated/technicians/ac-technician-white.png'),
     description: 'AC service, cleaning and repair',
     descriptionBn: 'এসি সার্ভিস, পরিষ্কার ও মেরামত',
@@ -30,6 +34,10 @@ export const categories = [
 ] as const;
 
 export type ServiceCategory = (typeof categories)[number]['name'];
+export function categoryLabel(service: ServiceCategory, language: 'bn' | 'en'): string {
+  const category = categories.find(item => item.name === service)!;
+  return language === 'bn' ? category.labelBn : category.labelEn;
+}
 export type BadgeType = 'fundamental' | 'safety';
 
 export const badgeDetails: Record<

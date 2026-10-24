@@ -15,12 +15,22 @@ export type PublicProvider = {
   id: string; name: string; phone: string; service: ServiceCategory; area: string;
   photoUrl: string | null; badges: BadgeType[];
 };
+export type LessonBlock =
+  | { type: 'heading'; text: string; textBn: string; level: 2 | 3 }
+  | { type: 'paragraph'; text: string; textBn: string }
+  | { type: 'list'; items: string[]; itemsBn: string[] }
+  | { type: 'table'; headers: string[]; headersBn: string[]; rows: string[][]; rowsBn: string[][] }
+  | { type: 'image'; src: string; alt: string; altBn: string; width: number; height: number };
+export type CourseQuestion = { questionText: string; questionBn: string; options: string[]; optionsBn: string[] };
+export type CourseQuiz = { id: string; title: string; titleBn: string; lessonIds: string[]; questions: CourseQuestion[] };
 export type Course = {
+  id?: string; revision?: string; schemaVersion?: number;
   badge: BadgeType; title: string; titleBn: string; completed: number; lessonCount: number;
-  lessons: { title: string; titleBn: string; body: string; bodyBn: string }[];
-  questions: { questionText: string; questionBn: string; options: string[]; optionsBn: string[] }[];
+  lessons: { id?: string; title: string; titleBn: string; body?: string; bodyBn?: string; blocks?: LessonBlock[] }[];
+  questions: CourseQuestion[];
+  quizzes?: CourseQuiz[]; passedQuizIds?: string[]; passPercent?: number; questionCount?: number;
 };
-export type Attempt = { id: string; badge: BadgeType; score: number; passed: boolean; paid: boolean; priceBdt: number };
+export type Attempt = { id: string; badge: BadgeType; score: number; passed: boolean; paid: boolean; priceBdt: number; total?: number; quizId?: string | null; qualifiesBadge?: boolean };
 export class ApiError extends Error {
   constructor(public code: string, public status = 0) { super(code); }
 }

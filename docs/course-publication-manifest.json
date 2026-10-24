@@ -1,0 +1,472 @@
+{
+  "sourceDate": "2026-10-25",
+  "description": "Owner-supplied PDF and diagram release coverage, not an application UI contract. Update deliberately with a new source revision.",
+  "courses": [
+    {
+      "id": "fundamental-electrician",
+      "service": "Electrician",
+      "lessons": [
+        {
+          "number": 1,
+          "pdfs": [
+            "electrician lesson 1.1.pdf",
+            "electrician lesson 1.2.pdf",
+            "electrician lesson 1.3.pdf"
+          ],
+          "images": [
+            "/course-assets/electrician-lesson-1-1.png",
+            "/course-assets/electrician-lesson-1-2.png",
+            "/course-assets/electrician-lesson-1-3.png"
+          ]
+        },
+        {
+          "number": 2,
+          "pdfs": [
+            "electrician lesson 2.pdf"
+          ],
+          "images": [
+            "/course-assets/electrician-lesson-2.png"
+          ]
+        },
+        {
+          "number": 3,
+          "pdfs": [
+            "electrician lesson 3.pdf"
+          ],
+          "images": [
+            "/course-assets/electrician-lesson-3.png"
+          ]
+        },
+        {
+          "number": 4,
+          "pdfs": [
+            "electrician lesson 4.pdf"
+          ],
+          "images": [
+            "/course-assets/electrician-lesson-4.png"
+          ]
+        }
+      ],
+      "groups": [
+        {
+          "lessons": [
+            1
+          ],
+          "questions": 10
+        },
+        {
+          "lessons": [
+            2,
+            3
+          ],
+          "questions": 10
+        },
+        {
+          "lessons": [
+            4
+          ],
+          "questions": 5
+        }
+      ]
+    },
+    {
+      "id": "fundamental-fridge",
+      "service": "Fridge Mechanic",
+      "lessons": [
+        {
+          "number": 1,
+          "pdfs": [
+            "refridgerator lesson 1.pdf"
+          ],
+          "images": [
+            "/course-assets/fridge-lesson-1.png"
+          ]
+        },
+        {
+          "number": 2,
+          "pdfs": [
+            "refridgerator lesson 2.pdf"
+          ],
+          "images": [
+            "/course-assets/fridge-lesson-2.png"
+          ]
+        },
+        {
+          "number": 3,
+          "pdfs": [
+            "refridgerator lesson 3.pdf"
+          ],
+          "images": [
+            "/course-assets/fridge-lesson-3.png"
+          ]
+        },
+        {
+          "number": 4,
+          "pdfs": [
+            "refridgerator lesson 4.pdf"
+          ],
+          "images": [
+            "/course-assets/fridge-lesson-4.png"
+          ]
+        },
+        {
+          "number": 5,
+          "pdfs": [
+            "refridgerator lesson 5.pdf"
+          ],
+          "images": [
+            "/course-assets/fridge-lesson-5.png"
+          ]
+        }
+      ],
+      "groups": [
+        {
+          "lessons": [
+            1
+          ],
+          "questions": 10
+        },
+        {
+          "lessons": [
+            2,
+            3
+          ],
+          "questions": 10
+        },
+        {
+          "lessons": [
+            4,
+            5
+          ],
+          "questions": 10
+        }
+      ]
+    },
+    {
+      "id": "fundamental-ac",
+      "service": "AC Mechanic",
+      "lessons": [
+        {
+          "number": 1,
+          "pdfs": [
+            "ac lesson 1.pdf"
+          ],
+          "images": [
+            "/course-assets/ac-lesson-1.png"
+          ]
+        },
+        {
+          "number": 2,
+          "pdfs": [
+            "ac lesson 2.pdf"
+          ],
+          "images": [
+            "/course-assets/ac-lesson-2.png"
+          ]
+        },
+        {
+          "number": 3,
+          "pdfs": [
+            "ac lesson 3.pdf"
+          ],
+          "images": [
+            "/course-assets/ac-lesson-3.png"
+          ]
+        },
+        {
+          "number": 4,
+          "pdfs": [
+            "ac lesson 4.pdf"
+          ],
+          "images": [
+            "/course-assets/ac-lesson-4.png"
+          ]
+        },
+        {
+          "number": 5,
+          "pdfs": [
+            "ac lesson 5.pdf"
+          ],
+          "images": [
+            "/course-assets/ac-lesson-5.png"
+          ]
+        }
+      ],
+      "groups": [
+        {
+          "lessons": [
+            1
+          ],
+          "questions": 10
+        },
+        {
+          "lessons": [
+            2
+          ],
+          "questions": 5
+        },
+        {
+          "lessons": [
+            3
+          ],
+          "questions": 5
+        },
+        {
+          "lessons": [
+            4,
+            5
+          ],
+          "questions": 10
+        }
+      ]
+    },
+    {
+      "id": "fundamental-tv",
+      "service": "TV Mechanic",
+      "lessons": [
+        {
+          "number": 1,
+          "pdfs": [
+            "tv lesson 1.pdf"
+          ],
+          "images": [
+            "/course-assets/tv-lesson-1.png"
+          ]
+        },
+        {
+          "number": 2,
+          "pdfs": [
+            "tv lesson 2.pdf"
+          ],
+          "images": [
+            "/course-assets/tv-lesson-2.png"
+          ]
+        },
+        {
+          "number": 3,
+          "pdfs": [
+            "tv lesson 3.pdf"
+          ],
+          "images": [
+            "/course-assets/tv-lesson-3.png"
+          ]
+        },
+        {
+          "number": 4,
+          "pdfs": [
+            "tv lesson 4.pdf"
+          ],
+          "images": [
+            "/course-assets/tv-lesson-4.png"
+          ]
+        },
+        {
+          "number": 5,
+          "pdfs": [
+            "tv lesson 5.pdf"
+          ],
+          "images": [
+            "/course-assets/tv-lesson-5.png"
+          ]
+        }
+      ],
+      "groups": [
+        {
+          "lessons": [
+            1
+          ],
+          "questions": 10
+        },
+        {
+          "lessons": [
+            2
+          ],
+          "questions": 10
+        },
+        {
+          "lessons": [
+            3
+          ],
+          "questions": 10
+        },
+        {
+          "lessons": [
+            4,
+            5
+          ],
+          "questions": 10
+        }
+      ]
+    }
+  ],
+  "assets": [
+    {
+      "src": "/course-assets/ac-lesson-1.png",
+      "width": 5412,
+      "height": 4212,
+      "sourceSha256": "6cdb42c4c72281f44be73cc82f5dad6ebce1617793df7a83a34a3f7cb8b9f6e5",
+      "packagedSha256": "6cdb42c4c72281f44be73cc82f5dad6ebce1617793df7a83a34a3f7cb8b9f6e5",
+      "encoding": "byte-for-byte PNG"
+    },
+    {
+      "src": "/course-assets/ac-lesson-2.png",
+      "width": 5412,
+      "height": 4212,
+      "sourceSha256": "e1f9239adb41ef67dd5f04127ca7909bd5b50d1acd86c53a8c8fe913243614c1",
+      "packagedSha256": "e1f9239adb41ef67dd5f04127ca7909bd5b50d1acd86c53a8c8fe913243614c1",
+      "encoding": "byte-for-byte PNG"
+    },
+    {
+      "src": "/course-assets/ac-lesson-3.png",
+      "width": 6276,
+      "height": 4864,
+      "sourceSha256": "3e3b6846a7b3b1df4d09f1b4c42fd82ba470a82edfdf9f51eb5c3e14e64c5210",
+      "packagedSha256": "3e3b6846a7b3b1df4d09f1b4c42fd82ba470a82edfdf9f51eb5c3e14e64c5210",
+      "encoding": "byte-for-byte PNG"
+    },
+    {
+      "src": "/course-assets/ac-lesson-4.png",
+      "width": 1408,
+      "height": 1096,
+      "sourceSha256": "b498b2040417a356648b2ff9e27447316312b4e437a65260b3fecb5d4509d0d1",
+      "packagedSha256": "b498b2040417a356648b2ff9e27447316312b4e437a65260b3fecb5d4509d0d1",
+      "encoding": "byte-for-byte PNG"
+    },
+    {
+      "src": "/course-assets/ac-lesson-5.png",
+      "width": 1408,
+      "height": 1096,
+      "sourceSha256": "6f3a4abe9e4bcaf86058f54f989e2e7bf8b76ce9a2922c5bf66e0ad4790ee0f0",
+      "packagedSha256": "6f3a4abe9e4bcaf86058f54f989e2e7bf8b76ce9a2922c5bf66e0ad4790ee0f0",
+      "encoding": "byte-for-byte PNG"
+    },
+    {
+      "src": "/course-assets/electrician-lesson-1-1.png",
+      "width": 1408,
+      "height": 1400,
+      "sourceSha256": "ede83cb1575b4a2a8b5d8f4eba03ef7bf110568372043aeee4d38fe7596ce363",
+      "packagedSha256": "ede83cb1575b4a2a8b5d8f4eba03ef7bf110568372043aeee4d38fe7596ce363",
+      "encoding": "byte-for-byte PNG"
+    },
+    {
+      "src": "/course-assets/electrician-lesson-1-2.png",
+      "width": 4449,
+      "height": 2489,
+      "sourceSha256": "970bb11dff407f87f5849dd0054684c2851069ba48956d08a4dd7fe16c91bfb1",
+      "packagedSha256": "970bb11dff407f87f5849dd0054684c2851069ba48956d08a4dd7fe16c91bfb1",
+      "encoding": "byte-for-byte PNG"
+    },
+    {
+      "src": "/course-assets/electrician-lesson-1-3.png",
+      "width": 1804,
+      "height": 2000,
+      "sourceSha256": "8679800a5cd29e7c019d5279054764d51628ddc2c7167370fe7ae7d6507731ea",
+      "packagedSha256": "8679800a5cd29e7c019d5279054764d51628ddc2c7167370fe7ae7d6507731ea",
+      "encoding": "byte-for-byte PNG"
+    },
+    {
+      "src": "/course-assets/electrician-lesson-2.png",
+      "width": 1493,
+      "height": 1522,
+      "sourceSha256": "7d89fd1690e3473c18ec7bf61ec271c189f57c9f4bfc4680e339d86162958004",
+      "packagedSha256": "7d89fd1690e3473c18ec7bf61ec271c189f57c9f4bfc4680e339d86162958004",
+      "encoding": "byte-for-byte PNG"
+    },
+    {
+      "src": "/course-assets/electrician-lesson-3.png",
+      "width": 4352,
+      "height": 3548,
+      "sourceSha256": "b2db24608de76dec2689066b270b5a51aec1cb1063793b0411f1a06f0d1bf392",
+      "packagedSha256": "b2db24608de76dec2689066b270b5a51aec1cb1063793b0411f1a06f0d1bf392",
+      "encoding": "byte-for-byte PNG"
+    },
+    {
+      "src": "/course-assets/electrician-lesson-4.png",
+      "width": 2816,
+      "height": 3732,
+      "sourceSha256": "90da4a895b96379001f472811505c5edd3c21578b303f71863c9e56f38860ae2",
+      "packagedSha256": "90da4a895b96379001f472811505c5edd3c21578b303f71863c9e56f38860ae2",
+      "encoding": "byte-for-byte PNG"
+    },
+    {
+      "src": "/course-assets/fridge-lesson-1.png",
+      "width": 3740,
+      "height": 4152,
+      "sourceSha256": "f16a053e50d8b9a73bd62c40ece61f5a257ae5173287a70c5f7f20631c4aa34a",
+      "packagedSha256": "f16a053e50d8b9a73bd62c40ece61f5a257ae5173287a70c5f7f20631c4aa34a",
+      "encoding": "byte-for-byte PNG"
+    },
+    {
+      "src": "/course-assets/fridge-lesson-2.png",
+      "width": 4044,
+      "height": 3556,
+      "sourceSha256": "db153947fccc9478d44b8bad517c842e24c0a9e6583602d96b9bdf806e79e016",
+      "packagedSha256": "db153947fccc9478d44b8bad517c842e24c0a9e6583602d96b9bdf806e79e016",
+      "encoding": "byte-for-byte PNG"
+    },
+    {
+      "src": "/course-assets/fridge-lesson-3.png",
+      "width": 6276,
+      "height": 8636,
+      "sourceSha256": "9299096a27cd3fdd4378e2f0399d6e3e172d846c60a289ffca522973e80c4b36",
+      "packagedSha256": "9299096a27cd3fdd4378e2f0399d6e3e172d846c60a289ffca522973e80c4b36",
+      "encoding": "byte-for-byte PNG"
+    },
+    {
+      "src": "/course-assets/fridge-lesson-4.png",
+      "width": 1408,
+      "height": 1564,
+      "sourceSha256": "faaff615ddbb550bf565b7cdcc849783d68b54b0d0b8aff2d2397a4bf2c9e360",
+      "packagedSha256": "faaff615ddbb550bf565b7cdcc849783d68b54b0d0b8aff2d2397a4bf2c9e360",
+      "encoding": "byte-for-byte PNG"
+    },
+    {
+      "src": "/course-assets/fridge-lesson-5.png",
+      "width": 1408,
+      "height": 1564,
+      "sourceSha256": "b3888d459180008ffc99cca2877b83dc978d8126f6d335102c8bbda5db441413",
+      "packagedSha256": "b3888d459180008ffc99cca2877b83dc978d8126f6d335102c8bbda5db441413",
+      "encoding": "byte-for-byte PNG"
+    },
+    {
+      "src": "/course-assets/tv-lesson-1.png",
+      "width": 6276,
+      "height": 4864,
+      "sourceSha256": "9543f6900b26edd8d882cd2a73da4ef5baaa153988f3c46bd4ff6f9efc84fb64",
+      "packagedSha256": "9543f6900b26edd8d882cd2a73da4ef5baaa153988f3c46bd4ff6f9efc84fb64",
+      "encoding": "byte-for-byte PNG"
+    },
+    {
+      "src": "/course-assets/tv-lesson-2.png",
+      "width": 1408,
+      "height": 768,
+      "sourceSha256": "d1d236280dc13deb4b47316ddd3f49e034ec41211491616d1450ce655d2cc645",
+      "packagedSha256": "6377228ffd4571305be7babd5b2aae8e9b4fed3bb204d7639095b75a6c192cab",
+      "encoding": "lossless PNG of original decoded JPEG pixels"
+    },
+    {
+      "src": "/course-assets/tv-lesson-3.png",
+      "width": 1408,
+      "height": 768,
+      "sourceSha256": "00a353c4b228885a811f62461948f92d1168e18a2cb0f54426fbc67fea36e9b3",
+      "packagedSha256": "911737bc718bcfe64b18ad4ac7382c4a92f72e0ffdb8c993ce9cc418e472b24b",
+      "encoding": "lossless PNG of original decoded JPEG pixels"
+    },
+    {
+      "src": "/course-assets/tv-lesson-4.png",
+      "width": 2720,
+      "height": 2160,
+      "sourceSha256": "4c69fbf92b3813674313fd87fd8a05c1abbcffbef63a72413b376c22c7f5e8ed",
+      "packagedSha256": "4c69fbf92b3813674313fd87fd8a05c1abbcffbef63a72413b376c22c7f5e8ed",
+      "encoding": "byte-for-byte PNG"
+    },
+    {
+      "src": "/course-assets/tv-lesson-5.png",
+      "width": 2720,
+      "height": 1200,
+      "sourceSha256": "326fb9dc6fa5516c85a17f7dcdfebef00701823fa711bbf513596b69bd925348",
+      "packagedSha256": "326fb9dc6fa5516c85a17f7dcdfebef00701823fa711bbf513596b69bd925348",
+      "encoding": "byte-for-byte PNG"
+    }
+  ]
+}

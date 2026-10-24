@@ -13,6 +13,7 @@ async function run() {
   page.setDefaultTimeout(15000);
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
+  await page.route('**/api/me/pending-badges', route => route.fulfill({ json: [] }));
   await page.route('**/api/me', route => route.fulfill({ json: {
     id: '00000000-0000-0000-0000-000000000001', name: 'Font Test Provider', phone: '01700000000',
     service: 'Electrician', area: 'Dhaka', latitude: 23.81, longitude: 90.41,
@@ -48,17 +49,17 @@ async function run() {
   const button = name => page.getByRole('button', { name, exact: true });
   const text = name => page.getByText(name, { exact: true });
   await page.goto(web + '/choose');
-  const bengaliTitle = text('মেকানিক খুঁজুন');
+  const bengaliTitle = text('টেকনিশিয়ান খুঁজুন');
   check(await bengaliTitle.evaluate(el => getComputedStyle(el).fontFamily.includes('LiSubhaLetterpress')), 'Bengali headings keep Li Subha Letterpress');
   for (let round = 0; round < 2; round++) {
     await button('ইংরেজিতে দেখুন').click();
     await averia(text('Hire someone'), 'English card title after toggle ' + (round + 1));
-    await arial(text('Find a trusted mechanic nearby'), 'English card description');
+    await arial(text('Find a trusted technician nearby'), 'English card description');
     const fonts = await renderedFonts(text('Hire someone'));
     check(fonts.some(font => font.postScriptName === 'AveriaSerifLibre-Bold'), 'Semibold titles render the actual bold font face');
     await button('বাংলায় দেখুন').click();
     check(await bengaliTitle.evaluate(el => getComputedStyle(el).fontFamily.includes('LiSubhaLetterpress')), 'Toggling back restores Bengali heading font');
-    check(await text('কাছাকাছি বিশ্বস্ত মেকানিক খুঁজে নিন').evaluate(el => !getComputedStyle(el).fontFamily.includes('Averia')), 'Bengali body does not inherit the English heading font');
+    check(await text('কাছাকাছি বিশ্বস্ত টেকনিশিয়ান খুঁজে নিন').evaluate(el => !getComputedStyle(el).fontFamily.includes('Averia')), 'Bengali body does not inherit the English heading font');
   }
   await averia(button('ইংরেজিতে দেখুন').getByText('EN', { exact: true }), 'English language-toggle label in Bengali mode');
   await page.goto(web + '/location?category=Electrician');

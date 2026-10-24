@@ -7,11 +7,18 @@ if (!['fundamental', 'safety'].includes(badge) || !services.includes(service)) {
   process.exit(1);
 }
 const draft = {
+  schemaVersion: 2,
+  id: 'draft-' + badge + '-' + service.toLowerCase().replaceAll(' ', '-'),
   badge, service, title: '', titleBn: '',
-  lessons: [{ title: '', titleBn: '', body: '', bodyBn: '' }],
-  questions: Array.from({ length: 10 }, () => ({
-    questionText: '', questionBn: '', options: ['', '', '', ''], optionsBn: ['', '', '', ''], answer: -1,
-  })),
+  lessons: [{ id: 'lesson-1', title: '', titleBn: '', blocks: [
+    { type: 'heading', level: 2, text: '', textBn: '' },
+    { type: 'paragraph', text: '', textBn: '' },
+  ] }],
+  quizzes: [{ id: 'lesson-1-check', title: '', titleBn: '', lessonIds: ['lesson-1'],
+    questions: Array.from({ length: 5 }, () => ({
+      questionText: '', questionBn: '', options: ['', '', '', ''], optionsBn: ['', '', '', ''], answer: -1,
+    })),
+  }],
 };
 const folder = path.resolve(__dirname, '../.local');
 fs.mkdirSync(folder, { recursive: true });

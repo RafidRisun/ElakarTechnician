@@ -9,7 +9,7 @@ public sealed record LoginRequest(string Phone, string Password);
 public sealed record ProfileUpdate(string Name, string Area, [property: JsonRequired] double Latitude, [property: JsonRequired] double Longitude,
     string? PresentAddress, string? PermanentAddress, string? WorkshopAddress, string? Gender, string? DateOfBirth);
 public sealed record PhotoRequest(string Base64);
-public sealed record AnswersRequest(int[] Answers);
+public sealed record AnswersRequest(int[] Answers, string? Revision);
 public sealed record DemoPaymentRequest(bool ConfirmSimulation);
 public sealed record ProviderProfile(Guid Id, string Name, string Phone, string Service, string Area, double Latitude, double Longitude, string? PhotoUrl, bool DemoVerified, string[] Badges,
     string? PresentAddress, string? PermanentAddress, string? WorkshopAddress, string? Gender, string? DateOfBirth);

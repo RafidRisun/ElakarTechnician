@@ -15,7 +15,7 @@ Elakar Technician (repository: ElakarMechanic) is an existing Expo 58 / React Na
 
 - Reuse routes in src/app, shared UI in src/components, and existing twrnc styling patterns.
 - Reuse the language context and translation/data patterns for user-facing text.
-- Inspect existing code before planning changes. Listings, accounts and awards now use the API. Only phone verification/payment are intentionally simulated, and course data is intentionally empty; see the architecture note.
+- Inspect existing code before planning changes. Listings, accounts and awards use the API. Only phone verification/payment are intentionally simulated. Five bilingual courses are published from the owner's supplied materials; see docs/course-sources.md and the architecture note.
 - Keep feature changes focused. Explain any new dependency or service through the requirement it solves.
 - Use the elakar-plan skill when useful for substantial planning. Small edits do not require a new plan.
 

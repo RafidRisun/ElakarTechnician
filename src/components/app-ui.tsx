@@ -255,17 +255,17 @@ export function Button({
 }: {
   label: string;
   onPress: () => void;
-  variant?: "primary" | "secondary" | "text";
+  variant?: "primary" | "secondary" | "text" | "danger";
   disabled?: boolean;
 }) {
   const base = tw`min-h-14 items-center justify-center px-5`;
   const background =
-    variant === "primary"
-      ? { backgroundColor: colors.urmi }
+    variant === "primary" || variant === "danger"
+      ? { backgroundColor: variant === "danger" ? '#B91C1C' : colors.urmi }
       : variant === "secondary"
         ? tw`bg-white border border-gray-300`
         : tw`bg-transparent`;
-  const labelStyle = variant === "primary" ? tw`text-white` : tw`text-gray-900`;
+  const labelStyle = variant === "primary" || variant === "danger" ? tw`text-white` : tw`text-gray-900`;
 
   return (
     <Pressable

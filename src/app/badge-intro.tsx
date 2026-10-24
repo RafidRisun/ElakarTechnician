@@ -55,7 +55,10 @@ export default function BadgeIntroScreen() {
             />
             <InfoRow
               icon="✓"
-              title={t("tenQuestions")}
+              title={t("courseQuizCount", {
+                groups: formatNumber(course.schemaVersion === 2 ? course.quizzes?.length ?? 0 : 1),
+                questions: formatNumber(course.questionCount ?? course.questions.length),
+              })}
               detail={t("learningRules")}
             />
             <View style={tw`bg-amber-50 p-5 my-6`}>

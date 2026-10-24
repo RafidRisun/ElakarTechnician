@@ -1,6 +1,6 @@
 # Elakar Technician product brief
 
-Status: Agreed demo implemented locally. Course and quiz data intentionally empty; device validation and hosting remain open.
+Status: Demo, bilingual modular learning and all five courses implemented locally. Physical-device validation and hosting remain open.
 
 Last updated: 2026-10-24.
 
@@ -17,7 +17,7 @@ The "Vibe code plan" PDF is background advice. Its examples, technology choices,
 
 The next milestone is a polished portfolio/demo project targeting Android, iOS, and web.
 
-Customers find a nearby service provider and contact them directly by phone. The service categories are Electrician, Fridge Mechanic, AC Mechanic, and TV Mechanic.
+Customers find a nearby service provider and contact them directly by phone. Visible service categories are Electrician, Fridge Technician, AC Technician, and TV Technician. Their existing canonical API/database category keys remain unchanged.
 
 Search is based on geolocation and PostGIS. The product is not restricted to a predefined city or neighborhood. A provider's searchable location is saved in the database during registration. Providers do not need to be online for customers to find them. No live provider tracking is required by this decision.
 
@@ -41,7 +41,17 @@ The public app name is **Elakar Technician**. Refine the current visual design. 
 
 **Input alignment and DOB picker — confirmed 2026-10-24:** Keep text steady when providers start typing. DOB now uses a native phone date picker in signup/profile editing and the browser's calendar input on web. iPhone presents a wheel picker with localized Cancel/Confirm actions; Android uses its date dialog. Opening/cancelling leaves the original DOB unchanged. No future date or minimum-age rule is added. The private profile still displays DD/MM/YYYY; the picker uses platform locale conventions. This supersedes manual DOB entry described above. Bengali-first/English support and the private/public field rules remain.
 
-**Profile UI — confirmed 2026-09-26:** Use the owner's reference layout: square photo beside the name and earned badge images, an expandable View Full Profile action for existing account information/controls, a read-only Selected Service card, and bordered safety/fundamental badge cards. Use the supplied artwork in `assets/images/badges`, coloured when earned and grey when locked. Unlock opens the existing badge course flow (currently coming soon). Retain white backgrounds, urmi headings/buttons, Li Subha Letterpress Bengali headings, and bilingual text. Do not add sample ratings, completed-job counts, or service-changing functionality.
+**Profile UI — confirmed 2026-09-26:** Use the owner's reference layout: square photo beside the name and earned badge images, an expandable View Full Profile action for existing account information/controls, a read-only Selected Service card, and bordered safety/fundamental badge cards. Use the supplied artwork in `assets/images/badges`, coloured when earned and grey when locked. Unlock opens the existing badge course flow. Retain white backgrounds, urmi headings/buttons, Li Subha Letterpress Bengali headings, and bilingual text. Do not add sample ratings, completed-job counts, or service-changing functionality.
+
+**Profile navigation — confirmed 2026-10-24:** Full Profile and Edit Profile must be separate screens. Keep `/profile` as a compact overview with summary, service/badges and clear account actions; `/profile/details` shows labelled private account details, and `/profile/edit` contains the existing form/photo controls. Save returns to Full Profile with feedback; errors preserve editable input. All screens stay authenticated and preserve private/public field boundaries. This supersedes the expandable details/editor layout above. Existing immediate photo uploads remain, with clear copy that photo changes save immediately; Cancel discards unsaved text/map edits.
+
+**Profile refinements — confirmed 2026-10-24:** Use the same illustrated Selected Service card as Hire someone, with the service staying read-only. Sign Out is red. Edit Profile has a Change Location action opening the same full-screen map/automatic-area confirmation used in signup; confirming changes the editor draft, and Back discards an unconfirmed pin. Selecting a photo only previews it; Save uploads it with the profile changes, superseding the immediate-upload behavior above. Cancel discards the pending photo and other unsaved edits. Remove the redundant `/badges` page: existing profile badge cards open courses, and unfinished badge payment can be resumed on the profile. Existing API profile/photo writes remain separate; if upload fails after details save, disclose this and retain the selected photo for retry.
+
+**Course material — historical owner update 2026-10-24, superseded by modular learning below:** At this point, course/quiz materials were prepared in Figma but had not been received. The owner instructed that the published catalog stay empty until supplied, with ordered lesson frames/content, badge/service mapping, language variants, questions/options and explicit correct answers requested through Figma links and/or PDF exports. The later supplied file and implementation authorization supersede this empty-catalog instruction.
+
+**Modular learning — confirmed 2026-10-24:** The owner supplied the Legendary-app Figma file and requested implementation. Keep a quiz after each lesson or explicitly combined lesson group, including Electrician2–3. Translate all lessons/quizzes into Bengali while retaining English. Derive Common Safety from the supplied safety sections and correct unsafe instructions. Content should later be added/maintained through an admin dashboard; build stable content IDs/versioned data and reusable APIs now, without adding an admin dashboard in this task. This supersedes the earlier empty-catalog direction and one final ten-question quiz design. Current implementation uses schema 2 grouped bilingual lessons/quizzes with 80% passing per group (4/5 or 8/10). Review lessons in order; a failed quiz requires rereading only its group, while earlier passes remain saved. All groups must pass before the final attempt owned by that provider qualifies for the existing badge-payment simulation; intermediate passes cannot pay. Source coverage and safety corrections must be validated before publication.
+
+**Technician wording — confirmed 2026-10-24:** Use technician/technicians instead of mechanic/mechanics in visible English text and টেকনিশিয়ান instead of মেকানিক in Bengali, including service-category labels and dynamically displayed saved services. The owner noted mechanic often implies car repair. Canonical API/database category keys, route filenames, scheme and repository identifiers remain stable; no data migration is required for display copy.
 
 **Portfolio viewer — proposed:** Be able to understand and try the key flow with clearly identified demo data. Hosting and demonstration setup remain open.
 
@@ -51,12 +61,15 @@ The public app name is **Elakar Technician**. Refine the current visual design. 
 
 **Work onboarding — confirmed 2026-10-24:** Replace the previous single overview with three screens: register as a service provider, receive nearby calls, and build trust through badges. Use the owner's three images under `assets/images/onboarding`, plain white backgrounds, centered bilingual copy, circular next-arrow buttons and a sharp rectangular final action. Navigation/language switching remains fixed. The final action opens registration for guests or the profile for signed-in providers, after account loading completes. Keep meaningful translated descriptions rather than the mockup's lorem ipsum. These circular next buttons are an intentional exception to the sharp-corner rule. English blue descriptions use Arial/system sans-serif as shown in the reference; blue headings retain Averia, and Bengali headings retain Li Subha Letterpress. Onboarding appears whenever Work is opened; no first-run flag is stored.
 
+**Returning-provider entry — confirmed 2026-10-24:** Signed-in users must skip onboarding and go directly to their profile, including direct links to any Work step. Wait for session restoration before choosing guest/provider content, without flashing intro screens for a returning provider. Account-load errors offer retry. Known guests retain the three-step introduction; no persisted first-run flag is added. This supersedes the earlier always-show-onboarding behavior.
+
 - Existing categories, routes, illustrations and Bengali/English UI are retained.
 - Provider accounts, profiles, sessions and badge state are stored through the .NET API in PostgreSQL/PostGIS.
 - Guest discovery uses verified-demo providers inside exactly 500 m, with badge-count and distance ordering.
 - Map selection, profile editing, photo upload, real sign-out and direct phone contact are connected.
-- Lessons, server-scored quizzes and simulated badge payment are implemented. The published lesson/quiz catalog is empty at the owner's request.
-- Sample listings, ratings, job counts, lesson content and quiz answers have been removed.
+- Grouped bilingual lessons, server-scored quizzes and final-only simulated badge payment are implemented. The published catalog contains complete shared Common Safety: three bilingual lessons, three five-question quizzes and 15 questions, derived and corrected from verified supplied safety sections.
+- The owner supplied complete PDF/image exports on 2026-10-25, resolving the Figma quota blocker. Four fundamental courses now add 19 bilingual lessons, 14 quiz groups, 125 source questions and 21 original diagrams. Combined groups, source order and bilingual corrected answer meanings are preserved. See [course-sources.md](course-sources.md).
+- Sample listings, ratings, job counts and previous sample curriculum have been removed. Legacy schema 1 fixtures retain the old ten-question final quiz for compatibility; this is not the current product rule. Stable content IDs/revisions, rich blocks and the `ICourseCatalog` file-provider boundary prepare a future publisher; no admin UI is built.
 - Physical device validation and hosting remain outstanding; see [current-plan.md](current-plan.md) for actual checks.
 
 ## Decision queue
@@ -77,7 +90,7 @@ Answers are recorded here with their date. Unanswered choices remain open.
 | P06 | Location capture | GPS followed by pin confirmation/adjustment; OpenStreetMap and Nominatim; no Google Maps | Confirmed 2026-09-10 |
 | P07 | Search details | Exactly 500 m; manual map fallback; badge count descending, then nearest distance | Confirmed 2026-09-10 |
 | P08 | Accounts/onboarding | Guest customers; provider phone/password accounts; simulated verification before discovery. Public: name, service, phone, photo, approximate area, badges. Password recovery outside this milestone | Core rules confirmed 2026-09-10 |
-| P09 | Trust/learning | Keep course/quiz data empty now; owner supplies material later. Working workflow, 8/10 pass, retries after review. Ratings/job counts excluded | Confirmed; catalog intentionally empty |
+| P09 | Trust/learning | Historical direction: empty course/quiz data pending supplied material, one final quiz with 8/10 pass and retries after review. Ratings/job counts remain excluded | Historical; course rules superseded by P25 on 2026-10-24 |
 | P10 | Payments/business | Simulated BDT 200 bKash payment per badge after passing, then award badge; no real charge | Confirmed 2026-09-10 |
 | P11 | Name/design/language | Elakar Technician; refine the current design. Existing Bengali/English support retained as the working convention | Name/design confirmed 2026-09-10 |
 | P12 | Backend | .NET 10 Web API with PostgreSQL/PostGIS | Confirmed 2026-09-10 |
@@ -85,14 +98,19 @@ Answers are recorded here with their date. Unanswered choices remain open.
 | P14 | Demo success | Desired portfolio evidence, demo data, and how a reviewer will try the app | Open |
 | P15 | Recovery | Password recovery outside this milestone | Confirmed 2026-09-10 |
 | P16 | Ranking tie | Nearest provider first when earned badge counts tie | Confirmed 2026-09-10 |
-| P17 | Content now | Leave course material and quiz data empty; provide authoring instructions for later | Confirmed 2026-09-10 |
+| P17 | Content now | Historical direction: leave course material and quiz data empty; provide authoring instructions for later | Confirmed 2026-09-10; superseded by P25 on 2026-10-24 |
 | P18 | Customer location UI | Full-screen map, floating search/GPS panel, explicit inline-button/keyboard place search, one bottom action to a separate results page, no customer pin-confirm step | Confirmed 2026-09-26 |
 | P19 | Corner treatment | Sharp corners throughout app-owned UI, except the language button (6 px radius) and circular map marker | Confirmed 2026-09-26 |
 | P20 | Profile layout | Reference-inspired summary, expandable account details/actions, read-only service card, supplied locked/earned badge artwork and existing unlock flow; no ratings/job counts/service change | Confirmed 2026-09-26 |
+| P21 | Profile navigation | Separate overview, Full Profile and Edit Profile screens; retain summary/service/badges and owner-only private data | Confirmed 2026-10-24; supersedes expandable layout in P20 |
+| P22 | Returning-provider entry | Skip every Work introduction for signed-in users, including during session restore/direct entry; guests retain introduction | Confirmed 2026-10-24 |
+| P23 | Visible terminology | Technician/টেকনিশিয়ান throughout visible copy; preserve canonical category/API/URL keys | Confirmed 2026-10-24 |
+| P24 | Profile refinement | Hire service card, red Sign Out, full-screen Change Location, photo saved on Save, profile replaces badges page | Confirmed 2026-10-24; supersedes immediate photo upload in P21 |
+| P25 | Modular learning/content | Bilingual lessons and explicit quiz groups; 80% per group, ordered review and group-specific retry, all groups passed before final-only badge payment. Publish complete corrected Common Safety; trade courses now published from complete supplied PDF/image exports on 2026-10-25. Prepare content/publisher boundary; admin UI remains future scope | Confirmed 2026-10-24; supersedes empty catalog and single-final-quiz rules in P09/P17 |
 
 ## Milestone acceptance criteria
 
-The local implementation covers provider registration/discovery and the learning/payment workflow. The empty catalog is intentional. Completion evidence is in [current-plan.md](current-plan.md).
+The local implementation covers provider registration/discovery and the grouped learning/payment workflow, with complete shared Common Safety published. All four trade courses are published from the supplied PDF/image exports. Completion evidence and remaining physical-device checks are in [current-plan.md](current-plan.md).
 
 Acceptance criteria grounded in confirmed choices:
 
@@ -106,8 +124,9 @@ Acceptance criteria grounded in confirmed choices:
 - Customers can manually choose a search position on the map if GPS permission is denied.
 - Guest customers can search and contact providers without signing in; provider registration creates a real phone/password account.
 - A provider is eligible for search only after the clearly labelled simulated verification step. Closing the provider app does not change that state.
-- At least 8 correct answers out of 10 is a passing quiz result. Retry is allowed after reviewing lessons.
-- Passing permits the simulated BDT 200 bKash step for that badge. Completing that simulated payment awards the badge; a failing result does not.
+- Each lesson or explicit combined lesson group has a quiz requiring at least 80% correct answers (4/5 or 8/10). Lessons are reviewed in order; a failed quiz requires rereading only that group before retry, preserving earlier passes.
+- All required groups must pass before the final attempt owned by that provider permits the clearly labelled simulated BDT 200 bKash step for that badge. Intermediate passes and failing results cannot pay. Completing that simulated payment awards the badge.
+- Published Common Safety contains three complete bilingual lessons and three five-question quizzes (15 questions). The four trade courses add 19 lessons, 14 groups, 125 source questions and 21 diagrams from the supplied exports.
 - Verification and payment are clearly presented as simulations and never claimed as real phone ownership checks or real transactions.
 - The selected flow is supported on Android, iOS, and web using the chosen OSM/Nominatim approach.
 - Phone contact opens the selected provider's number on a supported device.
@@ -123,7 +142,7 @@ Additional engineering recommendations:
 
 Confirmed for this milestone: portfolio/demo focus on Android/iOS/web, direct contact, four categories, saved provider location confirmed on an adjustable GPS-derived map pin, PostGIS geolocation search at a fixed 500 m with manual map fallback, guest customers, real provider accounts, and OpenStreetMap/Nominatim without Google Maps.
 
-Outside this milestone: password recovery, in-app job booking, customer-to-provider job payments, and live provider tracking. No Redis cache has been selected. The backend is .NET 10 Web API with PostgreSQL/PostGIS. Working lessons and quizzes are included. Badge award follows a pass of at least 8/10 and a simulated bKash payment; retries follow lesson review. Phone verification and payment remain clearly labelled simulations. The owner will provide course material. The owner subsequently instructed that lesson and quiz data stay empty. Removed previous samples; do not invent curriculum or claim material has been supplied. Sample ratings/job counts are outside the selected public profile fields.
+Outside this milestone: password recovery, in-app job booking, customer-to-provider job payments, and live provider tracking. No Redis cache has been selected. The backend is .NET 10 Web API with PostgreSQL/PostGIS. Working grouped bilingual lessons and quizzes include complete shared Common Safety derived from the supplied safety sections, with unsafe instructions corrected. Each quiz requires 80%; failed groups require their own lesson review, and earlier passes remain saved. Only the provider's final qualifying attempt after all required group passes permits the simulated BDT 200 bKash payment and badge award. Phone verification and payment remain clearly labelled simulations. Four complete trade courses now publish the supplied 19 lessons, 14 groups and 125 questions with 21 original diagrams and corrected bilingual explanations. The historical empty-catalog instruction is superseded by P25. Stable IDs/revisions, rich blocks and the `ICourseCatalog` file-provider boundary prepare a later publisher; an admin dashboard remains future scope. Sample ratings/job counts are outside the selected public profile fields.
 
 Success targets are open. A phone-link tap can demonstrate the contact action but does not prove a connected call or completed repair.
 
@@ -135,7 +154,7 @@ Update this brief when the owner answers. Record technical consequences in [arch
 
 - [Project overview](../README.md)
 - [Categories and badge metadata](../src/data/app-data.ts)
-- [Mechanic listings](../src/app/mechanics.tsx)
+- [Technician listings](../src/app/mechanics.tsx)
 - [Provider sign-in/registration](../src/app/auth/index.tsx)
 - [Profile and badge state](../src/context/app-context.tsx)
 - [Badge completion/demo payment](../src/app/badge-complete.tsx)

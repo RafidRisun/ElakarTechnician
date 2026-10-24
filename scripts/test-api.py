@@ -297,9 +297,14 @@ try:
     post("/auth/logout", {}, near["token"], status=204)
     get("/me", near["token"], status=401)
     check(near["profile"]["id"] in [p["id"] for p in search()], "sign-out revokes the session but provider remains discoverable")
-    check(json.loads((api_dir / "Content/courses.json").read_text()) == [], "shipping course and quiz data remain empty")
+
     if '--browser' in sys.argv:
         subprocess.run(['node', str(root / 'scripts/test-learning-web.cjs')], cwd=root, check=True)
+    stop()
+    shipping = json.loads((api_dir / "Content/courses.json").read_text(encoding="utf-8-sig"))
+    content.write_text(json.dumps(shipping, ensure_ascii=False), encoding="utf-8")
+    start()
+    check(get("/health")["courseCount"] == len(shipping), "published shipping catalog validates and loads its actual course count")
     print(f"\n{checks} integration checks passed against PostgreSQL/PostGIS.", flush=True)
 finally:
     stop()

@@ -4,7 +4,7 @@ import tw from "twrnc";
 import { AppText as Text, Header, Screen } from "@/components/app-ui";
 import Card from "@/components/ui/Card";
 import { useI18n } from "@/context/i18n-context";
-import { categories } from "@/data/app-data";
+import { categories, categoryLabel } from "@/data/app-data";
 
 export default function HireScreen() {
   const { language, t } = useI18n();
@@ -17,7 +17,7 @@ export default function HireScreen() {
           <Card
             key={category.name}
             option={{
-              title: language === "bn" ? category.labelBn : category.name,
+              title: categoryLabel(category.name, language),
               detail:
                 language === "bn"
                   ? category.descriptionBn

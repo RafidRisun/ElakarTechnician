@@ -13,7 +13,7 @@ var connection=builder.Configuration.GetConnectionString("Database");
 if(string.IsNullOrWhiteSpace(connection)) throw new InvalidOperationException("Set ConnectionStrings__Database or run scripts/start-local.ps1. See README.md.");
 builder.Services.AddSingleton(NpgsqlDataSource.Create(connection));
 builder.Services.AddSingleton<Database>();
-builder.Services.AddSingleton(catalog);
+builder.Services.AddSingleton<ICourseCatalog>(catalog);
 builder.Services.AddSingleton<SessionService>();
 builder.Services.AddSingleton<Geocoder>();
 builder.Services.AddSingleton<PlaceSuggestions>();

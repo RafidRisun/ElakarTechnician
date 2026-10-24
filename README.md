@@ -6,7 +6,7 @@ Guests choose a service and a location, find technicians within **exactly 500 me
 
 Services: Electrician, Fridge Mechanic, AC Mechanic, and TV Mechanic. Maps use OpenStreetMap and Leaflet; explicit provider-form place searches use Nominatim through the API. Customer place searches use Photon and run only when submitted.
 
-**Courses and quizzes are intentionally empty.** The lesson, server-scored quiz, progress, and simulated BDT 200 bKash award workflow becomes available when you add your material. See [how to add courses](docs/course-content.md).
+**Five courses are published in English and Bengali:** Common Safety plus Electrician, Refrigerator, AC and TV fundamentals, with 22 lessons, 17 quiz groups, 140 questions and 21 original diagrams. The learning system supports explicit combined lesson groups, saved progress and server scoring. See [course authoring](docs/course-content.md) and [source coverage/corrections](docs/course-sources.md).
 
 ## Start on this Windows computer
 
@@ -49,7 +49,7 @@ Do not delete .local/pgdata or .local/db-password.txt to restart; they hold pers
 
 The current testing setup is a **physical iPhone running Expo Go**, with the database, .NET API, and Expo development server running on this Windows computer. Follow this section for phone testing. The Windows startup section above launches the web app and binds the API to localhost by default.
 
-Provider accounts and saved locations persist in the local database. Phone verification and BDT 200 bKash badge payments are clearly labelled simulations: no SMS is sent and no money is charged. Courses and quizzes remain empty, so the learning/payment flow is unavailable until you [add course material](docs/course-content.md). Physical iPhone testing has not yet been confirmed.
+Provider accounts, locations and learning progress persist in the local database. Phone verification and BDT 200 bKash badge payments are clearly labelled simulations: no SMS is sent and no money is charged. Common Safety is available to every service; each provider's selected service opens the corresponding fundamental course. Physical iPhone testing has not yet been confirmed.
 
 ### 1. Prepare the phone and network
 
@@ -77,10 +77,10 @@ Leave this terminal open. `-DatabaseOnly` prepares or reuses the project's separ
 
 ### 3. Verify the backend from iPhone Safari
 
-On the **iPhone**, open [the API health check](http://192.168.68.105:5080/api/health). With the current empty course catalog, expect:
+On the **iPhone**, open [the API health check](http://192.168.68.105:5080/api/health). With the published five-course catalog, expect:
 
 ```json
-{"status":"ok","demo":true,"courseCount":0}
+{"status":"ok","demo":true,"courseCount":5}
 ```
 
 Get this check working before opening the app. If Safari cannot reach it, confirm the API is still running, check the PC's current IP address and shared network, and allow the Elakar API through Windows Firewall on **Private networks**, port **5080**. The database stays local to the PC; the phone connects only to the API.
@@ -106,7 +106,7 @@ Leave this terminal open too. `EXPO_PUBLIC_API_URL` tells the app where the back
 1. Open the iPhone **Camera**, scan the QR code shown in the Expo terminal, and tap **Open in Expo Go**.
 2. Allow Local Network access. Allow location access to try GPS, or select a location manually on the map.
 3. Follow [Try it](#try-it) below: register a provider, confirm the saved map pin, complete simulated verification, then sign out and search as a guest within exactly 500 m of that pin.
-4. Check the map, photo upload, sign-in persistence after reopening the app, phone contact action, and both Bengali and English. The badges screen should show the empty/coming-soon state until course material is added.
+4. Check the map, photo upload, sign-in persistence after reopening the app, phone contact action, and both Bengali and English. Open the safety badge to study Common Safety and the fundamental badge for your selected trade. Quizzes appear after each lesson or the supplied combined lesson group.
 
 Keep both PC terminals running while testing. To finish, stop Expo and the API with **Ctrl+C**. To also stop the database, run `powershell -ExecutionPolicy Bypass -File scripts/stop-local-db.ps1` from the project directory. Saved provider records remain available on the next start.
 
@@ -128,13 +128,13 @@ Official references: [Expo SDK 58 requirements](https://docs.expo.dev/versions/v
 
 ## Try it
 
-1. Open Work and create an account with a Bangladesh mobile number and a 10–128 character password. The next signup step collects private present/permanent addresses, gender and DOB using a date picker; workshop address is optional. These details are editable under View Full Profile and stay out of guest search results.
+1. Open Work and create an account with a Bangladesh mobile number and a 10–128 character password. The next signup step collects private present/permanent addresses, gender and DOB using a date picker; workshop address is optional. Signed-in users go straight to their profile without the introduction. Private details stay out of guest search results.
 2. Select a service, use GPS or select/adjust a map pin, review the automatically detected area, and confirm. If the lookup fails, retry or choose another pin; no area input is needed during signup.
 3. Complete the simulated verification. It sends no SMS and does not prove phone ownership.
-4. Optionally upload a JPEG/PNG photo or edit your profile/location.
+4. The profile overview has separate **View Full Profile** and **Edit Profile** screens. Full Profile is read-only. In Edit Profile, **Change Location** opens the signup-style full-screen map; confirm the pin to return its area/location to the draft. Selecting a JPEG/PNG photo previews it. **Save changes** saves details and uploads the selected photo; Cancel discards unsaved changes. If details save but upload fails, the editor explains the partial save and keeps the photo for retry.
 5. Sign out. Choose the same service, then use the full-screen map: enter at least three characters and press the inline **Search** button (or keyboard Search), use current location, or tap a point within 500 m. Tap **Search [Category]** (for example, **Search Electrician**) to open results; no separate pin confirmation is needed for customers.
 6. Use the call button. A desktop browser needs a calling application; the number is also displayed.
-7. Your badges shows a coming-soon state until you add course material.
+7. Profile badge cards open courses directly. Review Common Safety in order and pass each quiz with at least 80% (4/5). Only completion of all quiz groups enables the labelled badge-payment simulation. Failure requires rereading the current group; earlier passes remain saved. An unfinished simulated badge payment resumes from profile. Unpublished courses show a coming-soon state.
 
 No fake listings or earned badges are inserted automatically. Tests clean up their fixtures.
 
@@ -183,7 +183,7 @@ An existing PostgreSQL/PostGIS service can be used by setting its connection str
     npm run test:auth
     npm run test:learning
 
-API tests require the isolated local database setup. They create a disposable database and temporary course fixtures; the published catalog stays empty.
+API tests require the isolated local database setup. They create disposable databases and temporary course fixtures without changing the published catalog. Run the modular backend regression with `python scripts/test-modular-courses-api.py` after building; `ELAKAR_TEST_API_DLL` can select an isolated build. Run `node scripts/validate-course-content.cjs` and `node scripts/validate-trade-curriculum.cjs` to check published bilingual coverage, explicit combined groups, question counts and reviewed asset hashes in addition to backend catalog validation.
 
 `node scripts/test-birth-date.cjs` checks date-only picker conversion in Dhaka, Los Angeles and Kiritimati, including leap days, early years, invalid/future dates and the UTC-day boundary. Native picker interaction and input alignment still require device testing.
 
@@ -195,13 +195,17 @@ Web tests require the API on 5080, Expo on 8081, and Chrome. They use a fresh Pl
 
 `test:safe-area` uses Chrome's safe-area emulation to check Bengali/English navigation and map overlays around notches, side insets and the home indicator. It also checks normal spacing after the emulated insets return to zero; it creates no accounts.
 
-`test:profile` checks the compact overview and expandable account controls, locked/earned badge artwork, correct unlock routes, and Bengali/English mobile/desktop layouts. It uses isolated API fixtures without changing real accounts. Profile badge artwork lives in `assets/images/badges`; the `*-locked.svg` files are grey variants of the supplied SVGs with their details preserved.
+`test:profile` checks the overview, separate Full Profile/Edit Profile routes, private fields, save/cancel/retry, pending-write browser Back, direct-entry/session-expiry guards, locked/earned badge artwork and Bengali/English mobile/desktop layouts. `node scripts/test-profile-editor-web.cjs` adds deferred photo preview/save/cancel, partial upload failure/retry, session expiry during upload, full-screen location confirmation/Back, draft retention and profile-based pending-payment recovery. Both use isolated HTTP fixtures without changing real accounts. Profile badge artwork lives in `assets/images/badges`; the `*-locked.svg` files are grey variants of the supplied SVGs with their details preserved.
 
-The learning-browser suite uses a temporary API/course catalog and exercises failure, review, passing and simulated payment. Your published course file stays empty.
+The legacy learning-browser suite uses a temporary API/catalog and exercises failure, review, passing and simulated payment. It leaves the published course file unchanged. For modular UI checks, serve a web export on `http://localhost:8082` built with `EXPO_PUBLIC_API_URL=http://localhost:5101`, then run `node scripts/test-modular-learning-web.cjs`. `python scripts/test-modular-learning-fixture.py` runs its real grouped-quiz journey against a disposable PostGIS database/API; set `ELAKAR_TEST_API_DLL` for an isolated build and use supported Node on PATH (or `ELAKAR_NODE`). It removes only its own test database and fixture file.
+
+With that same preview running, `python scripts/test-trade-publication.py` checks the actual published trade catalog in both languages. Each trade gets its own disposable database/API to respect the existing request limits. It checks original image loading/geometry, combined boundaries, long-lesson scroll reset, failed-group review and reload/resume, source question scoring, final-only eligibility and one simulated badge award. `ELAKAR_TEST_API_DLL` and `ELAKAR_NODE` can select an isolated build and supported Node. Main accounts/catalog remain untouched; screenshots are saved under `.local/ui-checks/trade-publication`. These browser checks do not replace physical Expo Go testing.
 
 `test:fonts` checks actual rendered font faces in Chrome, repeated Bengali/English switching, English titles/body/buttons/inputs, and profile typography. It uses isolated API fixtures without account writes. Like the other browser checks, `ELAKAR_WEB_URL` can point at a local static Expo web export preview.
 
-`test:onboarding` checks the three Work screens, supplied assets, previous-step/direct-link navigation, both languages, short/desktop/enlarged-text layouts, and guest/restored-provider destinations. Account responses are isolated fixtures; it makes no account changes. Screenshots are saved under `.local/ui-checks/onboarding-*`.
+`test:onboarding` checks the three guest Work screens, supplied assets, previous-step/direct-link navigation, both languages and short/desktop/enlarged-text layouts. It also checks neutral session restoration/error retry and that signed-in users skip every introduction without a flash. Account responses are isolated fixtures; it makes no account changes. Screenshots are saved under `.local/ui-checks/onboarding-*`.
+
+`node scripts/test-terminology-web.cjs` checks bilingual technician wording across choose/hire/signup/results/profile, including category display labels and preserved canonical API/URL values. Visible Fridge/TV/AC Technician labels still serialize existing `* Mechanic` service keys; stored data remains unchanged.
 
 `test:auth` checks the five provider signup screens, active blue tabs, credential confirmation, private-detail/date validation, required service/location, automatically detected area (GPS/search/pin, language changes, failure/empty/retry, stale responses and length bounds), back/draft/language behavior, optional photo/Skip, photo validation and upload/session-error recovery. It uses HTTP fixtures without account writes; `test:web` covers real registration, profile uploads and password sign-in, with a deterministic reverse-geocoding fixture to avoid repeatedly calling the public service. Screenshots are saved under `.local/ui-checks/auth-*`. Signup drafts are in memory only: refreshing or leaving registration discards unfinished input, and passwords/private details never enter route parameters or browser storage.
 

@@ -5,7 +5,7 @@ import { Screen } from "@/components/app-ui";
 import { Loading } from "@/components/feedback";
 import LocationPicker from "@/components/location-picker";
 import { useI18n } from "@/context/i18n-context";
-import { categories } from "@/data/app-data";
+import { categories, categoryLabel } from "@/data/app-data";
 import { useClientReady } from "@/hooks/use-client-ready";
 import { Point } from "@/lib/api";
 import { pointFromParams } from "@/lib/location";
@@ -36,7 +36,7 @@ export default function LocationScreen() {
     <LocationPicker
       fullScreen
       continueLabel={t("findCategory", {
-        category: language === "bn" ? service.labelBn : service.name,
+        category: categoryLabel(service.name, language),
       })}
       value={point}
       onChange={setPoint}

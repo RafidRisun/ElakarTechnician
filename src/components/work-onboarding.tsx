@@ -1,16 +1,19 @@
 import { Image } from "expo-image";
-import { useRouter } from "expo-router";
+import { useIsFocused, useRouter } from "expo-router";
+import { useEffect, useState } from "react";
 import { Platform, Pressable, Text as NativeText, View, useWindowDimensions } from "react-native";
 import tw from "twrnc";
 
 import {
   AppText,
+  Button,
   HeadingText,
   Screen,
   colors,
 } from "@/components/app-ui";
 import { useApp } from "@/context/app-context";
 import { useI18n } from "@/context/i18n-context";
+import { ErrorNotice, Loading } from "@/components/feedback";
 
 // This screen's blue descriptions use a body face without changing shared AppText.
 const bodyFont = {
@@ -41,20 +44,35 @@ const steps = [
 
 export function WorkOnboarding({ step }: { step: 0 | 1 | 2 }) {
   const router = useRouter();
-  const { profile, loading } = useApp();
+  const focused = useIsFocused();
+  const { profile, loading, authError, refresh } = useApp();
+  const [retrying, setRetrying] = useState(false);
   const { language, t } = useI18n();
   const { width } = useWindowDimensions();
   const item = steps[step];
   const last = step === 2;
-  const label = last
-    ? profile
-      ? t("returnProfile")
-      : t("getStarted")
-    : t("onboardingNext");
+  const label = last ? t("getStarted") : t("onboardingNext");
+
+  useEffect(() => {
+    if (focused && !loading && !authError && profile) router.replace("/profile");
+  }, [focused, loading, authError, profile, router]);
+
+  if (loading || retrying) return <Screen><Loading /></Screen>;
+  if (authError) return (
+    <Screen>
+      <ErrorNotice code={authError} />
+      <Button label={t("retry")} onPress={() => {
+        if (retrying) return;
+        setRetrying(true);
+        void refresh().finally(() => setRetrying(false));
+      }} />
+    </Screen>
+  );
+  if (profile) return <Screen><Loading /></Screen>;
 
   function advance() {
     if (last) {
-      if (!loading) router.push(profile ? "/profile" : "/auth");
+      router.push("/auth");
     } else {
       router.push(step === 0 ? "/work/nearby" : "/work/badges");
     }
@@ -107,11 +125,6 @@ export function WorkOnboarding({ step }: { step: 0 | 1 | 2 }) {
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={label}
-          accessibilityState={{
-            disabled: last && loading,
-            busy: last && loading,
-          }}
-          disabled={last && loading}
           onPress={advance}
           style={({ pressed }) => [
             tw`mt-6 items-center justify-center`,
@@ -119,7 +132,7 @@ export function WorkOnboarding({ step }: { step: 0 | 1 | 2 }) {
             last
               ? tw`min-h-12 max-w-full px-3 py-3 flex-row gap-5`
               : tw`h-14 w-14 rounded-full`,
-            (pressed || (last && loading)) && tw`opacity-50`,
+            pressed && tw`opacity-50`,
           ]}
         >
           {last ? (

@@ -211,7 +211,7 @@ async function run() {
     await button(c.next).click(); await page.getByText(c.mismatch, { exact: true }).waitFor();
     check(new URL(page.url()).pathname === '/auth' && state.registered === 0, 'mismatched passwords cannot advance or register');
     await f.snapshot('credentials'); await credentials(f);
-    const cards = await Promise.all(['Electrician', 'Fridge Mechanic', 'TV Mechanic', 'AC Mechanic'].map((name, i) => page.getByRole('button', { name: language === 'en' ? name : ['ইলেকট্রিশিয়ান', 'ফ্রিজ মেকানিক', 'টিভি মেকানিক', 'এসি মেকানিক'][i], exact: true }).boundingBox()));
+    const cards = await Promise.all(['Electrician', 'Fridge Technician', 'TV Technician', 'AC Technician'].map((name, i) => page.getByRole('button', { name: language === 'en' ? name : ['ইলেকট্রিশিয়ান', 'ফ্রিজ টেকনিশিয়ান', 'টিভি টেকনিশিয়ান', 'এসি টেকনিশিয়ান'][i], exact: true }).boundingBox()));
     check(cards.every((box, i) => box && (!i || box.y > cards[i - 1].y)), 'four services form a vertical list');
     await f.snapshot('service'); await button(c.back).click(); await page.waitForURL('**/auth/details');
     await button(c.back).click(); await page.waitForURL('**/auth');

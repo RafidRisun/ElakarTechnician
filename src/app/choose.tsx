@@ -4,10 +4,12 @@ import tw from "twrnc";
 import { AppText as Text, Screen } from "@/components/app-ui";
 import Card from "@/components/ui/Card";
 import { useI18n } from "@/context/i18n-context";
+import { useApp } from "@/context/app-context";
 import { Image } from "expo-image";
 
 export default function ChooseScreen() {
   const { t } = useI18n();
+  const { profile, loading, authError } = useApp();
   const options = [
     {
       title: t("hireSomeone"),
@@ -19,7 +21,7 @@ export default function ChooseScreen() {
       title: t("work"),
       detail: t("workDetail"),
       image: require("../../assets/generated/technicians/safety-hat-wrench-white.png"),
-      route: "/work" as const,
+      route: profile && !loading && !authError ? "/profile" as const : "/work" as const,
     },
   ];
 

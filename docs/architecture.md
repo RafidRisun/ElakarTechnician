@@ -1,6 +1,6 @@
 # Elakar Technician architecture
 
-Updated 2026-10-24. The Expo SDK 58 / React Native 0.88 / React 19.3 application is connected to a .NET 10 API and PostgreSQL/PostGIS. Hosting remains undecided.
+Updated 2026-10-25. The Expo SDK 58 / React Native 0.88 / React 19.3 application is connected to a .NET 10 API and PostgreSQL/PostGIS. Hosting remains undecided.
 
 ## Structure
 
@@ -27,6 +27,7 @@ Frontend source stays in src. The API is alongside it under backend/ElakarTechni
 | Translations | src/i18n/translations.ts and features.ts |
 | API/session transport | src/lib/api.ts |
 | Account state | src/context/app-context.tsx |
+| Profile routes/draft/actions | src/app/profile; src/context/profile-context.tsx |
 | Async screen loading | src/hooks/use-api-resource.ts and use-course.ts |
 | Map selection | location-picker.tsx, map-frame.tsx, map-frame.web.tsx |
 | API startup | backend/ElakarTechnician.Api/Program.cs |
@@ -36,7 +37,7 @@ Frontend source stays in src. The API is alongside it under backend/ElakarTechni
 | Nominatim | Geocoder.cs |
 | Submitted place search | use-place-suggestions.ts and PlaceSuggestions.cs |
 | Shared map | wwwroot/map.html, map.js, vendored Leaflet 1.9.4 |
-| Course input | Content/courses.json, intentionally empty |
+| Course input | Validated bilingual Content/courses.json behind ICourseCatalog; see source/publication coverage |
 
 Npgsql is the added backend package. Parameterized SQL makes spatial semantics and transactions explicit; no ORM or Redis is needed. Expo dependencies provide GPS, SecureStore, photo selection, and the native WebView. Leaflet is served locally with its license instead of fetching JavaScript from a CDN.
 
@@ -50,7 +51,9 @@ Use the shared text/input components for new app UI; React Native does not inher
 
 ## Work onboarding
 
-`/work`, `/work/nearby`, and `/work/badges` render steps 0–2 of `src/components/work-onboarding.tsx`. Each has its own stack entry for app/browser/device back. They use the same fixed `TopNavigation` as other screens: back button and language toggle, with no title, pattern, or onboarding-specific sizing. With navigation history, back returns to the preceding screen; fresh direct links use the standard `/choose` fallback. The shared screen scrolls on short/enlarged-text layouts. The final action is disabled while the account context is loading, then opens `/auth` for guests or `/profile` for providers. No API contract or persisted onboarding flag is added.
+`/work`, `/work/nearby`, and `/work/badges` render steps 0–2 of `src/components/work-onboarding.tsx` for guests. Every step shows neutral loading while the account restores, offers retry on account errors, and redirects signed-in providers to `/profile` without showing introduction content. Only the focused step redirects, including direct links. `/choose` also sends a known provider's Work action directly to `/profile`. No API contract or persisted onboarding flag is added.
+
+Each guest introduction has its own stack entry for app/browser/device back. They use the same fixed `TopNavigation` as other screens: back button and language toggle, with no title, pattern, or onboarding-specific sizing. With navigation history, back returns to the preceding screen; fresh direct links use the standard `/choose` fallback. The shared screen scrolls on short/enlarged-text layouts. The final guest action opens `/auth`.
 
 The supplied PNGs in `assets/images/onboarding` are unchanged; photo banners use cover sizing and the badge illustration uses contain. No patterned background is rendered. Titles/descriptions and accessible next labels live in `src/i18n/translations.ts`. Onboarding descriptions use a local native text style for Arial/system sans-serif in English. Shared `app-ui.tsx` has no onboarding-specific exports, font overrides, navigation props, or styling; the earlier shared typography rules remain intact.
 
@@ -82,7 +85,15 @@ Simulated verification is a separate persisted flag. It does not send SMS or pro
 
 Public search returns ID, name, service, phone, photo URL, approximate area, and earned badges. Backend SQL/DTOs and the frontend `PublicProvider` type use explicit public allowlists. Present/permanent/workshop addresses, birth date, gender and exact coordinates are private to the account owner. Sample ratings and job counts are not collected/displayed.
 
-The private `/profile` overview uses `profile-overview.tsx` for the photo/name/earned-badge summary, read-only service card and badge cards. View Full Profile expands phone, all five private details, simulated verification, editing, photo upload, badge management, guest discovery and sign-out controls on the same screen. The editor uses the same details form and validation as signup. Award state still comes from the authenticated API profile; Unlock routes to `/badge-intro` without awarding anything locally. `badge-artwork.tsx` uses the supplied PNGs when earned and colour-only `*-locked.svg` variants when locked, preserving the interior details that a flat image tint would hide. Keep these variants in sync if the source badge artwork changes.
+The private profile uses a headerless nested stack under the fixed root navigation. `/profile` keeps the photo/name/earned-badge summary, read-only shared Hire service card, badge cards, direct View Full Profile/Edit Profile actions, simulated verification and red Sign Out. `/profile/details` is a labelled read-only Full Profile, including all five private fields and translated missing values for legacy accounts. `/profile/edit` contains name/area/private details, DOB picker, photo preview and Change Location. `/profile/location` reuses `ProviderLocationPicker` with signup's full-screen map and matching reverse-geocoded area: local selection is tentative until confirmation returns area/pin to Edit. All four routes are session-gated; personal addresses, gender and DOB stay off the overview and public results.
+
+`ProfileFlowProvider` owns the in-memory draft, pending photo, synchronous request lock and feedback across the stack. Browser Back during a save/upload cannot expose another enabled profile write; failed edits remain retryable. Photo selection only previews the image. Save updates `/me` then uploads the pending photo through `/me/photo`, under the same lock; only completion of both returns to Full Profile with success. These existing writes are not transactional. If details succeed but the photo fails, context reflects saved details, the UI discloses partial success and retains the selected photo/draft for retry. Cancel discards remaining unsaved text/location/photo changes. Feedback announces only on the focused screen. No new endpoint, schema or dependency is needed.
+
+The redundant `/badges` route is removed. Profile badge Unlock actions still open `/badge-intro`; `PendingBadgePayments` loads owned pending attempts on focused profile entry, offers error retry and opens `/badge-complete`. Maybe later returns to `/profile`, retaining recovery of unfinished simulated payments. Award updates invalidate the pending-data scope.
+
+Award state still comes from the authenticated API profile; Unlock routes to `/badge-intro` without awarding anything locally. `badge-artwork.tsx` uses the supplied PNGs when earned and colour-only `*-locked.svg` variants when locked, preserving the interior details that a flat image tint would hide. Keep these variants in sync if the source badge artwork changes.
+
+Visible service names come from `categories[].labelEn`/`nameBn` through `categoryLabel(service, language)`: Fridge/TV/AC Technician in English and টেকনিশিয়ান in Bengali. Electrician stays unchanged. Canonical `ServiceCategory` values such as `TV Mechanic`, API/database keys, URL parameters, `/mechanics` and the app scheme stay stable; display changes do not migrate stored records.
 
 ## Location and discovery
 
@@ -98,13 +109,15 @@ OSM tiles have attribution and ordinary browser caching. Tile, geocoding and sug
 
 ## Learning and simulated payment
 
-The owner explicitly requested an empty course/quiz catalog. The app shows a coming-soon state. No curriculum or answer keys are shipped. A draft generator creates blank placeholders only when invoked.
+The owner supplied Figma material, followed by complete PDF/image exports on 2026-10-25, and authorized bilingual courses with quizzes after each lesson or explicit combined group, plus Common Safety derived from corrected safety sections. Five courses publish 22 lessons, 17 groups, 140 questions and 21 original diagrams. [Course authoring](course-content.md) records publication and [source coverage](course-sources.md) links the export manifest and editorial corrections. Unavailable badge/service combinations retain the coming-soon fallback. Correct answer keys stay in the backend catalog.
 
-Courses have badge/service keys, bilingual lessons, and exactly ten questions. Validation runs at startup or content:validate. Content hashes identify revisions, so changed material starts fresh review progress.
+Schema2 courses have stable course/lesson/quiz IDs, badge/service keys, bilingual rich blocks and explicit ordered quiz.lessonIds. Blocks support headings, paragraphs, lists, tables and local images. The ICourseCatalog boundary currently uses a validated file provider; a future database/admin publisher can replace it without placing curriculum in screen code. No admin dashboard is implemented. Startup/content validation enforces complete contiguous group coverage and valid bilingual content. Content hashes identify revisions; every schema2 review/submission carries its revision, and changed material starts separate progress.
 
-Lessons must be reviewed in order. The API calculates scores without sending answer keys. At least 8/10 passes. Each submission resets review progress; retries require another review.
+Lessons must be reviewed in order and each group must pass before the next group. The API calculates scores without sending answers:80% means4/5 or8/10. Failure resets only the current group's review. Revision-scoped quiz passes and attempts share a locked progress transaction, making repeated successful submissions idempotent. Schema1 fixtures retain the old ten-question final quiz behavior.
 
-A passing owned attempt permits a labelled BDT 200 bKash simulation. It collects no financial credentials and makes no bKash API call. A transaction locks the account/attempt and inserts one unique provider/badge award. Repeated requests cannot duplicate it. Pending passing attempts can be resumed from Your badges.
+The lesson screen's scroll container is keyed by account, course/revision and derived lesson index. Advancing within a combined group mounts the next long lesson at its beginning; changing only the current lesson to quiz-ready does not reset its scroll. No shared screen component, new dependency or backend behavior is needed.
+
+The pass that completes every quiz group records qualifiesBadge:true and permits a labelled BDT200 bKash simulation. Earlier passes cannot pay. The simulation collects no financial credentials and makes no bKash API call. A transaction locks the account/attempt and inserts one unique provider/badge award. Repeated requests cannot duplicate it. Pending qualifying attempts resume from profile and remain eligible across content revisions. Additive migration003 retains legacy attempt totals/eligibility and existing sessions/accounts/awards.
 
 ## Runtime and operations
 

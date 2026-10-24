@@ -16,9 +16,64 @@ const heading = page => page.getByTestId('onboarding-title').and(page.getByRole(
 let browser;
 let count = 0;
 function check(value, label) { assert.ok(value, label); count++; console.log('PASS ' + label); }
+const account = { id: '00000000-0000-0000-0000-000000000001', name: 'Onboarding Test', phone: '01700000000', service: 'Electrician', area: 'Dhaka', latitude: 23.81, longitude: 90.41, presentAddress: null, permanentAddress: null, workshopAddress: null, gender: null, dateOfBirth: null, photoUrl: null, demoVerified: true, badges: [] };
+async function guardChecks() {
+  for (const language of ['bn', 'en']) for (const routePath of routes) {
+    const provider = await browser.newPage();
+    let release;
+    const pending = new Promise(resolve => { release = resolve; });
+    await provider.addInitScript(() => {
+      window.introFlashed = false;
+      new MutationObserver(() => {
+        if (document.querySelector('[data-testid="onboarding-image"], [data-testid="onboarding-title"]')) window.introFlashed = true;
+      }).observe(document, { childList: true, subtree: true });
+    });
+    await provider.route('**/api/me', async route => { await pending; await route.fulfill({ json: account }); });
+    await provider.goto(web + routePath);
+    await Promise.race([provider.getByText('লোড হচ্ছে…', { exact: true }).waitFor(), provider.getByTestId('onboarding-title').waitFor()]);
+    if (language === 'en') await button(provider, 'ইংরেজিতে দেখুন').click();
+    check(await provider.getByTestId('onboarding-image').count() === 0, language + routePath + ': restoring session has no intro image');
+    check(await provider.getByTestId('onboarding-title').count() === 0, language + routePath + ': restoring session has no intro title');
+    check(await button(provider, copy[language].next).count() === 0 && await button(provider, copy[language].start).count() === 0, language + routePath + ': restoring session has no intro actions');
+    release();
+    await provider.waitForURL('**/profile');
+    check(!await provider.evaluate(() => window.introFlashed), language + routePath + ': restored provider redirects without an intro flash');
+    await provider.close();
+  }
+  for (const language of ['bn', 'en']) for (const routePath of routes) {
+    const page = await browser.newPage();
+    let attempts = 0;
+    let releaseRetry;
+    const pendingRetry = new Promise(resolve => { releaseRetry = resolve; });
+    await page.route('**/api/me', async route => {
+      attempts++;
+      if (attempts === 2) await pendingRetry;
+      return route.fulfill(attempts === 1 ? { status: 503, json: { code: 'service_unavailable' } } : { json: account });
+    });
+    await page.goto(web + routePath);
+    await page.getByRole('alert').waitFor();
+    if (language === 'en') await button(page, 'ইংরেজিতে দেখুন').click();
+    const retry = language === 'en' ? 'Try again' : 'আবার চেষ্টা করুন';
+    check(await page.getByTestId('onboarding-image').count() === 0, language + routePath + ': uncertain session error never becomes guest intro');
+    await button(page, retry).click();
+    await page.getByText(language === 'en' ? 'Loading…' : 'লোড হচ্ছে…', { exact: true }).waitFor();
+    check(await page.getByTestId('onboarding-image').count() === 0 && await button(page, retry).count() === 0, language + routePath + ': retry waits neutrally without another enabled retry');
+    releaseRetry();
+    await page.waitForURL('**/profile');
+    check(attempts === 2, routePath + ': retry restores the provider');
+    const restored = page.waitForResponse(response => response.url().endsWith('/api/me'));
+    await page.goto(web + '/choose');
+    await restored;
+    await page.getByText('কাজ করুন', { exact: true }).click();
+    await page.waitForURL('**/profile');
+    check(true, 'Restored provider Work option opens profile directly');
+    await page.close();
+  }
+}
 async function run() {
   fs.mkdirSync(output, { recursive: true });
   browser = await chromium.launch({ headless: true, channel: process.env.ELAKAR_BROWSER_CHANNEL || 'chrome' });
+  await guardChecks();
   const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
   page.setDefaultTimeout(10000);
   const errors = [];
@@ -83,6 +138,7 @@ async function run() {
   check(true, 'Guest final action opens registration');
   for (const route of ['/work/badges', '/work/nearby', '/work']) {
     const direct = await browser.newPage();
+    await direct.route('**/api/me', route => route.fulfill({ status: 401, json: { code: 'unauthorized' } }));
     await direct.goto(web + route);
     await button(direct, 'পেছনে যান').click();
     await direct.waitForURL('**/choose');
@@ -91,6 +147,7 @@ async function run() {
   }
   for (const language of ['en', 'bn']) {
     const enlarged = await browser.newPage({ viewport: { width: 320, height: 568 } });
+    await enlarged.route('**/api/me', route => route.fulfill({ status: 401, json: { code: 'unauthorized' } }));
     await enlarged.goto(web + '/work');
     if (language === 'en') await button(enlarged, 'ইংরেজিতে দেখুন').click();
     const toggle = button(enlarged, language === 'en' ? 'বাংলায় দেখুন' : 'ইংরেজিতে দেখুন');
@@ -101,21 +158,6 @@ async function run() {
     await enlarged.screenshot({ path: path.join(output, `onboarding-header-200-${language}.png`) });
     await enlarged.close();
   }
-  const provider = await browser.newPage();
-  let release;
-  const pending = new Promise(resolve => { release = resolve; });
-  await provider.route('**/api/me', async route => {
-    await pending;
-    await route.fulfill({ json: { id: '00000000-0000-0000-0000-000000000001', name: 'Onboarding Test', phone: '01700000000', service: 'Electrician', area: 'Dhaka', latitude: 23.81, longitude: 90.41, photoUrl: null, demoVerified: true, badges: [] } });
-  });
-  await provider.goto(web + '/work/badges');
-  await button(provider, 'শুরু করুন').waitFor();
-  check(await button(provider, 'শুরু করুন').isDisabled(), 'Final action waits for restored account state');
-  release();
-  await button(provider, 'প্রোফাইলে ফিরুন').click();
-  await provider.waitForURL('**/profile');
-  check(true, 'Signed-in provider final action opens their profile');
-  await provider.close();
   check(errors.length === 0, 'No onboarding browser runtime errors: ' + errors.join('; '));
   console.log(`\n${count} onboarding checks passed.`);
 }
