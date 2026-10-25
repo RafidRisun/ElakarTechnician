@@ -1,5 +1,5 @@
 from pathlib import Path
-import os,subprocess,time,urllib.request,uuid
+import os,subprocess,sys,time,urllib.request,uuid
 root=Path(__file__).resolve().parents[1]
 workspace=root/'.local/course-implementation/publication'
 workspace.mkdir(parents=True,exist_ok=True)
@@ -31,6 +31,6 @@ def run_course(course_id):
         if created:sql('DROP DATABASE "'+database+'" WITH (FORCE)')
 
 if __name__=='__main__':
-    for course_id in ['fundamental-electrician','fundamental-fridge','fundamental-ac','fundamental-tv']:
+    for course_id in sys.argv[1:] or ['fundamental-electrician','fundamental-fridge','fundamental-ac','fundamental-tv']:
         print('Isolated bilingual publication journey: '+course_id,flush=True)
         run_course(course_id)

@@ -30,9 +30,11 @@ const web = process.env.ELAKAR_WEB_URL || 'http://localhost:8081';
     await page.getByLabel('Password',{exact:true}).fill('Learning-ui-test-only!234');
     await page.getByRole('button',{name:'Sign in',exact:true}).click();
     await page.getByTestId('profile-badge-fundamental').getByRole('button',{name:'Unlock',exact:true}).click();
-    await page.getByRole('button',{name:'Study module',exact:true}).click();
-    for(let i=0;i<2;i++)await page.getByRole('button',{name:'Complete lesson',exact:true}).click();
-    await page.getByRole('button',{name:'Start the quiz',exact:true}).click();
+    await page.getByTestId('module-next-step').click();
+    for(let i=0;i<2;i++){
+      await page.getByRole('button',{name:'Complete lesson',exact:true}).click();
+      await page.getByTestId('module-next-step').click();
+    }
     for(let i=0;i<10;i++){
       await page.getByRole('button',{name:i<7?'0':'1',exact:true}).click();
       await page.getByRole('button',{name:i===9?'Finish quiz':'Next question',exact:true}).click();
@@ -42,8 +44,11 @@ const web = process.env.ELAKAR_WEB_URL || 'http://localhost:8081';
     console.log('PASS browser rejects payment after 7/10');
     await page.getByRole('button',{name:'বাংলায় দেখুন',exact:true}).click();
     await page.getByRole('button',{name:'পাঠ পর্যালোচনা করুন',exact:true}).click();
-    for(let i=0;i<2;i++)await page.getByRole('button',{name:'পাঠ শেষ করুন',exact:true}).click();
-    await page.getByRole('button',{name:'কুইজ শুরু করুন',exact:true}).click();
+    await page.getByTestId('module-next-step').click();
+    for(let i=0;i<2;i++){
+      await page.getByRole('button',{name:'পাঠ শেষ করুন',exact:true}).click();
+      await page.getByTestId('module-next-step').click();
+    }
     const output=path.resolve(__dirname,'../.local/ui-checks');
     fs.mkdirSync(output,{recursive:true});
     await page.screenshot({path:path.join(output,'quiz-bn-fixture.png')});
@@ -53,7 +58,12 @@ const web = process.env.ELAKAR_WEB_URL || 'http://localhost:8081';
     }
     await page.getByText('৮/১০',{exact:true}).waitFor();
     console.log('PASS Bengali lesson-review retry and 8/10 result');
+    await page.getByRole('button',{name:'সম্পন্ন',exact:true}).click();
+    await page.getByText('অগ্রগতি (১০০%)',{exact:true}).waitFor();
+    console.log('PASS legacy successful result retains 100% module despite review-counter reset');
+    await page.getByTestId('module-next-step').click();
     await page.getByRole('button',{name:'পরে করব',exact:true}).click();
+    await page.getByRole('button',{name:'পেছনে যান',exact:true}).click();
     await page.waitForURL('**/profile');
     await page.getByRole('button',{name:/অসম্পূর্ণ ব্যাজ অর্জন শেষ করুন/}).click();
     await page.getByText('৮/১০',{exact:true}).waitFor();

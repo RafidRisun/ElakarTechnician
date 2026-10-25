@@ -1,48 +1,111 @@
-import { useEffect, useRef, useState } from 'react';
-import { View } from 'react-native';
-import { Image } from 'expo-image';
-import { usePreventRemove } from 'expo-router';
-import tw from 'twrnc';
-import { AppText, Button, Header, Screen } from '@/components/app-ui';
-import { errorCode, ErrorNotice } from '@/components/feedback';
-import { SignupGuard, SignupProgress } from '@/components/signup-step';
-import { useI18n } from '@/context/i18n-context';
-import { useSignup } from '@/context/signup-context';
-import { pickProfilePhoto } from '@/lib/profile-photo';
+import { AppText, Button, Header, Screen } from "@/components/app-ui";
+import { errorCode, ErrorNotice } from "@/components/feedback";
+import { SignupGuard, SignupProgress } from "@/components/signup-step";
+import { useI18n } from "@/context/i18n-context";
+import { useSignup } from "@/context/signup-context";
+import { pickProfilePhoto } from "@/lib/profile-photo";
+import { Image } from "expo-image";
+import { usePreventRemove } from "expo-router";
+import { useEffect, useRef, useState } from "react";
+import { View } from "react-native";
+import tw from "twrnc";
 
 export default function PhotoStep() {
-  return <SignupGuard step={4}><PhotoContent /></SignupGuard>;
+  return (
+    <SignupGuard step={4}>
+      <PhotoContent />
+    </SignupGuard>
+  );
 }
 function PhotoContent() {
-  const { draft, update, accountCreated, saving: busy, error: saveError, clearError, finish } = useSignup();
+  const {
+    draft,
+    update,
+    accountCreated,
+    saving: busy,
+    error: saveError,
+    clearError,
+    finish,
+  } = useSignup();
   const { t } = useI18n();
   const [error, setError] = useState<string | null>(null);
   const mounted = useRef(true);
-  useEffect(() => { mounted.current = true; return () => { mounted.current = false; }; }, []);
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+    };
+  }, []);
   usePreventRemove(busy, () => {});
   const choose = async () => {
     if (busy) return;
-    setError(null); clearError();
+    setError(null);
+    clearError();
     try {
       const photo = await pickProfilePhoto();
       if (photo && mounted.current) update({ photo });
-    } catch (e) { if (mounted.current) setError(errorCode(e)); }
+    } catch (e) {
+      if (mounted.current) setError(errorCode(e));
+    }
   };
-  return <Screen scroll>
-    <SignupProgress step={5} />
-    <Header title={t('signupPhotoTitle')} subtitle={t('signupPhotoHelp')} />
-    <View style={tw`items-center mb-6`}>
-      {draft.photo ? <Image testID="signup-photo-preview" source={{ uri: draft.photo.uri }} accessibilityLabel={t('signupPhotoPreview')} style={tw`w-48 h-48`} contentFit="cover" /> :
-        <View style={tw`w-48 h-48 bg-gray-100 items-center justify-center`}><AppText style={tw`text-5xl text-gray-400`}>{draft.name.trim().charAt(0)}</AppText></View>}
-    </View>
-    <View style={tw`gap-3`}>
-      <Button label={t('addPhoto')} onPress={() => void choose()} disabled={busy} variant="secondary" />
-      <AppText style={tw`text-xs text-gray-500`}>{t('photoHint')}</AppText>
-      {accountCreated && <AppText style={tw`text-sm text-gray-700 leading-6`}>{t('signupPhotoRetry')}</AppText>}
-      <ErrorNotice code={error ?? saveError} />
-      <Button label={busy ? t('loading') : t(accountCreated ? 'retry' : 'createProfile')} onPress={() => { setError(null); void finish(false); }} disabled={busy || !draft.photo} />
-      <Button label={t('signupSkip')} onPress={() => { setError(null); void finish(true); }} disabled={busy} variant="secondary" />
-    </View>
-    <AppText style={tw`text-xs text-gray-500 leading-5 mt-5`}>{t('accountNotice')}</AppText>
-  </Screen>;
+  return (
+    <Screen scroll>
+      <SignupProgress step={5} />
+      <Header title={t("signupPhotoTitle")} subtitle={t("signupPhotoHelp")} />
+      <View style={tw`items-center mb-6`}>
+        {draft.photo ? (
+          <Image
+            testID="signup-photo-preview"
+            source={{ uri: draft.photo.uri }}
+            accessibilityLabel={t("signupPhotoPreview")}
+            style={tw`w-48 h-48`}
+            contentFit="cover"
+          />
+        ) : (
+          <View style={tw`w-48 h-48 bg-gray-100 items-center justify-center`}>
+            <AppText style={tw`text-5xl text-gray-400`}>
+              {draft.name.trim().charAt(0)}
+            </AppText>
+          </View>
+        )}
+      </View>
+      <View style={tw`gap-3`}>
+        <Button
+          label={t("addPhoto")}
+          onPress={() => void choose()}
+          disabled={busy}
+          variant="secondary"
+        />
+        <AppText style={tw`text-xs text-gray-500`}>{t("photoHint")}</AppText>
+        {accountCreated && (
+          <AppText style={tw`text-sm text-gray-700 leading-6`}>
+            {t("signupPhotoRetry")}
+          </AppText>
+        )}
+        <ErrorNotice code={error ?? saveError} />
+        <Button
+          label={
+            busy ? t("loading") : t(accountCreated ? "retry" : "createProfile")
+          }
+          onPress={() => {
+            setError(null);
+            void finish(false);
+          }}
+          disabled={busy || !draft.photo}
+        />
+        <Button
+          label={t("signupSkip")}
+          onPress={() => {
+            setError(null);
+            void finish(true);
+          }}
+          disabled={busy}
+          variant="secondary"
+        />
+      </View>
+      <AppText style={tw`text-xs text-gray-500 leading-5 mt-5`}>
+        {t("accountNotice")}
+      </AppText>
+    </Screen>
+  );
 }

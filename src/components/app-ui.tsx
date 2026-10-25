@@ -192,7 +192,10 @@ export function Header({
   );
 }
 
-export function TopNavigation({ showBack = true }: { showBack?: boolean }) {
+export function TopNavigation({ showBack = true, onBack }: {
+  showBack?: boolean;
+  onBack?: () => void;
+}) {
   const router = useRouter();
   const { t } = useI18n();
 
@@ -203,9 +206,9 @@ export function TopNavigation({ showBack = true }: { showBack?: boolean }) {
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={t("back")}
-            onPress={() =>
+            onPress={onBack ?? (() =>
               router.canGoBack() ? router.back() : router.replace("/choose")
-            }
+            )}
             hitSlop={12}
             style={({ pressed }) => [
               tw`w-10 h-10 items-center justify-center -ml-2 `,

@@ -1,5 +1,5 @@
 import { Button, Screen } from "@/components/app-ui";
-import { PendingBadgePayments } from '@/components/pending-badge-payments';
+import { PendingBadgePayments } from "@/components/pending-badge-payments";
 import {
   ProfileFeedback,
   ProfileVerification,
@@ -15,7 +15,7 @@ import { View } from "react-native";
 import tw from "twrnc";
 
 export default function ProfileOverviewScreen() {
-  const { profile, busy, edit, logout } = useProfileFlow();
+  const { profile, busy, logout } = useProfileFlow();
   const { t } = useI18n();
   const router = useRouter();
   return (
@@ -26,12 +26,6 @@ export default function ProfileOverviewScreen() {
           label={t("viewFullProfile")}
           disabled={busy}
           onPress={() => router.push("/profile/details")}
-        />
-        <Button
-          label={t("editProfile")}
-          disabled={busy}
-          variant="secondary"
-          onPress={edit}
         />
       </View>
       <ProfileFeedback />

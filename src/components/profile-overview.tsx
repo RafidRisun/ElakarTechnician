@@ -130,6 +130,10 @@ function ProfileBadgeCard({
           <View style={tw`flex-row items-center justify-end gap-2`}>
             <Text style={[tw`text-xs font-semibold`, { color: colors.urmi }]}>{t("earned")}</Text>
             <Text accessible={false} style={[tw`text-2xl`, { color: colors.urmi }]}>✦</Text>
+            <Pressable accessibilityRole="button" accessibilityLabel={t("viewModule")} disabled={disabled}
+              onPress={onUnlock} style={tw`px-3 py-2 border border-gray-400`}>
+              <Text style={[tw`text-sm`, { color: colors.urmi }]}>{t("viewModule")}</Text>
+            </Pressable>
           </View>
         ) : (
           <Pressable

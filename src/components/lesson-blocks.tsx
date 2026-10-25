@@ -1,32 +1,119 @@
-import { AppText, HeadingText } from '@/components/app-ui';
-import { useI18n } from '@/context/i18n-context';
-import { API_URL, LessonBlock } from '@/lib/api';
-import { Image, ScrollView, View } from 'react-native';
-import tw from 'twrnc';
+import { AppText, HeadingText } from "@/components/app-ui";
+import { useI18n } from "@/context/i18n-context";
+import { API_URL, LessonBlock } from "@/lib/api";
+import { Image, ScrollView, View } from "react-native";
+import tw from "twrnc";
 
 export function LessonBlocks({ blocks }: { blocks: LessonBlock[] }) {
   const { language } = useI18n();
-  const bn = language === 'bn';
-  return <View style={tw`gap-5`}>
-    {blocks.map((block, index) => {
-      switch (block.type) {
-        case 'heading': return <HeadingText key={index} accessibilityRole="header" aria-level={block.level} style={[tw`font-bold`, block.level === 2 ? tw`text-2xl leading-9` : tw`text-xl leading-8`]}>{bn ? block.textBn : block.text}</HeadingText>;
-        case 'paragraph': return <AppText key={index} style={tw`text-lg leading-8 text-gray-700`}>{bn ? block.textBn : block.text}</AppText>;
-        case 'list': return <View key={index} style={tw`gap-2`}>{(bn ? block.itemsBn : block.items).map((item, n) => <View key={n} style={tw`flex-row gap-3`}><AppText style={tw`text-lg leading-8`}>•</AppText><AppText style={tw`text-lg leading-8 flex-1 text-gray-700`}>{item}</AppText></View>)}</View>;
-        case 'table': {
-          const headers = bn ? block.headersBn : block.headers;
-          const rows = bn ? block.rowsBn : block.rows;
-          return <ScrollView key={index} horizontal showsHorizontalScrollIndicator testID="lesson-table" style={tw`border border-gray-200`}>
-            <View>{[headers, ...rows].map((row, r) => <View key={r} style={[tw`flex-row`, r === 0 ? tw`bg-teal-50` : tw`border-t border-gray-200`]}>{row.map((cell, c) => <AppText key={c} style={[tw`p-3 text-base leading-7 text-gray-700`, { width: 180 }, r === 0 && tw`font-bold`]}>{cell}</AppText>)}</View>)}</View>
-          </ScrollView>;
+  const bn = language === "bn";
+  return (
+    <View style={tw`gap-5`}>
+      {blocks.map((block, index) => {
+        switch (block.type) {
+          case "heading":
+            return (
+              <HeadingText
+                key={index}
+                accessibilityRole="header"
+                aria-level={block.level}
+                style={[
+                  tw`font-bold`,
+                  block.level === 2
+                    ? tw`text-2xl leading-9`
+                    : tw`text-xl leading-8`,
+                ]}
+              >
+                {bn ? block.textBn : block.text}
+              </HeadingText>
+            );
+          case "paragraph":
+            return (
+              <AppText key={index} style={tw`text-lg leading-8 text-gray-700`}>
+                {bn ? block.textBn : block.text}
+              </AppText>
+            );
+          case "list":
+            return (
+              <View key={index} style={tw`gap-2`}>
+                {(bn ? block.itemsBn : block.items).map((item, n) => (
+                  <View key={n} style={tw`flex-row gap-3`}>
+                    <AppText style={tw`text-lg leading-8`}>•</AppText>
+                    <AppText style={tw`text-lg leading-8 flex-1 text-gray-700`}>
+                      {item}
+                    </AppText>
+                  </View>
+                ))}
+              </View>
+            );
+          case "table": {
+            const headers = bn ? block.headersBn : block.headers;
+            const rows = bn ? block.rowsBn : block.rows;
+            return (
+              <ScrollView
+                key={index}
+                horizontal
+                showsHorizontalScrollIndicator
+                testID="lesson-table"
+                style={tw`border border-gray-200`}
+              >
+                <View>
+                  {[headers, ...rows].map((row, r) => (
+                    <View
+                      key={r}
+                      style={[
+                        tw`flex-row`,
+                        r === 0 ? tw`bg-teal-50` : tw`border-t border-gray-200`,
+                      ]}
+                    >
+                      {row.map((cell, c) => (
+                        <AppText
+                          key={c}
+                          style={[
+                            tw`p-3 text-base leading-7 text-gray-700`,
+                            { width: 180 },
+                            r === 0 && tw`font-bold`,
+                          ]}
+                        >
+                          {cell}
+                        </AppText>
+                      ))}
+                    </View>
+                  ))}
+                </View>
+              </ScrollView>
+            );
+          }
+          case "image": {
+            // Keep content on the API's validated static-asset namespace.
+            if (
+              !/^\/course-assets\/[a-zA-Z0-9][a-zA-Z0-9_-]*\.png$/.test(
+                block.src,
+              ) ||
+              !(block.width > 0 && block.height > 0)
+            )
+              return null;
+            const alt = bn ? block.altBn : block.alt;
+            return (
+              <View key={index} style={tw`gap-2`}>
+                <Image
+                  accessible
+                  accessibilityLabel={alt}
+                  source={{ uri: API_URL + block.src }}
+                  resizeMode="contain"
+                  style={{
+                    width: "100%",
+                    aspectRatio: block.width / block.height,
+                  }}
+                />
+                <AppText style={tw`text-sm leading-6 text-gray-500`}>
+                  {alt}
+                </AppText>
+              </View>
+            );
+          }
         }
-        case 'image': {
-          // Keep content on the API's validated static-asset namespace.
-          if (!/^\/course-assets\/[a-zA-Z0-9][a-zA-Z0-9_-]*\.png$/.test(block.src) || !(block.width > 0 && block.height > 0)) return null;
-          const alt = bn ? block.altBn : block.alt;
-          return <View key={index} style={tw`gap-2`}><Image accessible accessibilityLabel={alt} source={{ uri: API_URL + block.src }} resizeMode="contain" style={{ width: '100%', aspectRatio: block.width / block.height }} /><AppText style={tw`text-sm leading-6 text-gray-500`}>{alt}</AppText></View>;
-        }
-      }
-    })}
-  </View>;
+      })}
+    </View>
+  );
 }

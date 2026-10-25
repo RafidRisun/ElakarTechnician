@@ -1,38 +1,77 @@
-import { AppText as Text, Button, Header, InfoRow, Screen } from "@/components/app-ui";
+import {
+  Stack,
+  useIsFocused,
+  useLocalSearchParams,
+  useRouter,
+} from "expo-router";
+import tw from "twrnc";
+
+import {
+  Button,
+  Screen,
+  AppText as Text,
+  TopNavigation,
+} from "@/components/app-ui";
 import {
   EmptyCourse,
   ErrorNotice,
   Loading,
   SessionGate,
 } from "@/components/feedback";
+import { ModuleProgress } from "@/components/module-progress";
 import { useApp } from "@/context/app-context";
 import { useI18n } from "@/context/i18n-context";
-import { badgeDetails } from "@/data/app-data";
+import { useApiResource } from "@/hooks/use-api-resource";
 import { useCourse } from "@/hooks/use-course";
-import { useLocalSearchParams, useRouter } from "expo-router";
-import { View } from "react-native";
-import tw from "twrnc";
+import { useModuleNavigation } from "@/hooks/use-module-navigation";
+import { Attempt } from "@/lib/api";
+import { courseProgress, moduleProgress } from "@/lib/course-progress";
 
 export default function BadgeIntroScreen() {
   const { badge } = useLocalSearchParams<{ badge?: string }>();
-  const { profile } = useApp();
-  const { t, language, formatNumber } = useI18n();
+  const { profile, refresh } = useApp();
+  const { t, formatNumber } = useI18n();
   const router = useRouter();
+  const focused = useIsFocused();
+  const back = useModuleNavigation(badge, true);
   const { course, loading, error, reload } = useCourse(badge);
+  const pending = useApiResource<Attempt[]>(
+    focused && profile ? "/me/pending-badges" : null,
+    profile?.id,
+  );
   if (!profile) return <SessionGate />;
-  const detail =
-    badge === "safety" || badge === "fundamental" ? badgeDetails[badge] : null;
+  const earned =
+    (badge === "safety" || badge === "fundamental") &&
+    profile.badges.includes(badge);
+  const payment = pending.data?.find((attempt) => attempt.badge === badge);
+  const progress = course && moduleProgress(course, earned || !!payment);
+  const nextStep = course && courseProgress(course);
+  const needsPayment = progress?.finished && !earned;
+  const retry = () => {
+    reload();
+    pending.reload();
+    void refresh();
+  };
+  const proceed = () => {
+    if (!course || !progress) return;
+    if (progress.finished) {
+      if (earned) back();
+      else if (payment)
+        router.push({
+          pathname: "/badge-complete",
+          params: { attempt: payment.id, badge, payment: "1" },
+        });
+      return;
+    }
+    router.push({
+      pathname: nextStep?.quizDue ? "/quiz" : "/lessons",
+      params: { badge },
+    });
+  };
   return (
-    <Screen scroll>
-      <Header
-        title={
-          detail
-            ? language === "bn"
-              ? detail.titleBn
-              : detail.title
-            : t("yourBadges")
-        }
-        subtitle={t("learningRules")}
+    <Screen scroll contentStyle={[tw`pb-5`, { maxWidth: 404 }]}>
+      <Stack.Screen
+        options={{ header: () => <TopNavigation onBack={back} /> }}
       />
       {loading ? (
         <Loading />
@@ -43,38 +82,45 @@ export default function BadgeIntroScreen() {
           <ErrorNotice code={error} />
           <Button label={t("retry")} onPress={reload} />
         </>
-      ) : (
-        course && (
-          <>
-            <InfoRow
-              icon="▤"
-              title={t("lessonCount", {
-                count: formatNumber(course.lessonCount),
-              })}
-              detail={language === "bn" ? course.titleBn : course.title}
-            />
-            <InfoRow
-              icon="✓"
-              title={t("courseQuizCount", {
-                groups: formatNumber(course.schemaVersion === 2 ? course.quizzes?.length ?? 0 : 1),
-                questions: formatNumber(course.questionCount ?? course.questions.length),
-              })}
-              detail={t("learningRules")}
-            />
-            <View style={tw`bg-amber-50 p-5 my-6`}>
-              <Text style={tw`text-amber-900 leading-6`}>
-                {t("demoPaymentNotice")}
-              </Text>
-            </View>
-            <Button
-              label={t("studyModule")}
-              onPress={() =>
-                router.push({ pathname: "/lessons", params: { badge } })
-              }
-            />
-          </>
-        )
-      )}
+      ) : course && course.lessons.length ? (
+        <>
+          {needsPayment &&
+            (pending.error || (!pending.loading && !payment)) && (
+              <>
+                {pending.error ? (
+                  <ErrorNotice code={pending.error} />
+                ) : (
+                  <Text style={tw`text-gray-600 my-3`}>
+                    {t("moduleAwardUnavailable")}
+                  </Text>
+                )}
+                <Button
+                  label={t("retry")}
+                  onPress={retry}
+                  variant="secondary"
+                />
+              </>
+            )}
+          <ModuleProgress
+            course={course}
+            earned={earned}
+            legacyQuizPassed={earned || !!payment}
+            label={
+              needsPayment && pending.loading
+                ? t("loading")
+                : progress?.finished
+                  ? t(earned ? "moduleDone" : "modulePayment")
+                  : nextStep?.quizDue
+                    ? t("moduleStartQuiz", { number: formatNumber(nextStep.quiz ? (course.quizzes ?? []).findIndex(quiz => quiz.id === nextStep.quiz?.id) + 1 : 1) })
+                    : t("moduleStartLesson", { number: formatNumber((nextStep?.lessonIndex ?? 0) + 1) })
+            }
+            disabled={!!needsPayment && (pending.loading || !payment)}
+            onContinue={proceed}
+          />
+        </>
+      ) : course ? (
+        <EmptyCourse />
+      ) : null}
     </Screen>
   );
 }

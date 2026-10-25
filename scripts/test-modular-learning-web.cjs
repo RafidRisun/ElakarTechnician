@@ -28,13 +28,14 @@ async function setup(course = fixture(), url='/quiz?badge=fundamental', language
   const page=await context.newPage(); page.setDefaultTimeout(8000);
   const state={course,posts:[],attempts:{},errors:[],postError:null,pending:null,payments:0};
   const profile={id:'learning-provider',name:'Learning Fixture',phone:'01712345678',service:'Electrician',area:'Fixture',latitude:23.81,longitude:90.41,photoUrl:null,demoVerified:true,badges:[]};
+  state.profile=profile;
   page.on('pageerror',e=>state.errors.push(e.message));
   await context.route('**/course-assets/browser-fixture.png',route=>route.fulfill({body:Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAIAAAABCAYAAAD0In+KAAAADklEQVQIHWP4z8DwH4QBAA/+A/2BZ8rPAAAAAElFTkSuQmCC','base64'),contentType:'image/png'}));
   await context.route('**/api/**',async route=>{
     const request=route.request(), p=new URL(request.url()).pathname.replace('/api','');
     if(p==='/me')return route.fulfill({json:profile});
-    if(p==='/me/pending-badges')return route.fulfill({json:Object.values(state.attempts).filter(a=>a.passed&&a.qualifiesBadge&&!a.paid)});
-    if(p==='/courses/fundamental'&&request.method()==='GET')return state.getError ? route.fulfill({status:state.getError==='session_expired'?401:503,json:{code:state.getError}}) : route.fulfill({json:state.course});
+    if(p==='/me/pending-badges')return state.pendingGetError ? route.fulfill({status:503,json:{code:state.pendingGetError}}) : route.fulfill({json:Object.values(state.attempts).filter(a=>a.passed&&(a.qualifiesBadge??true)&&!a.paid)});
+    if(p==='/courses/'+state.course.badge&&request.method()==='GET')return state.getError ? route.fulfill({status:state.getError==='session_expired'?401:503,json:{code:state.getError}}) : route.fulfill({json:state.course});
     if(request.method()==='POST'){
       state.posts.push({path:p,body:request.postDataJSON(),search:new URL(request.url()).search});
       if(state.pending)await state.pending;
@@ -45,7 +46,7 @@ async function setup(course = fixture(), url='/quiz?badge=fundamental', language
         const total=group?.questions.length||10;
         const score=request.postDataJSON().answers.filter(a=>a===0).length;
         const passed=score>=Math.ceil(total*.8);
-        const a={id:'attempt-'+state.posts.length,badge:'fundamental',score,total,quizId:group?.id||null,passed,paid:false,priceBdt:200,qualifiesBadge:group?group.id==='last':true};
+        const a={id:'attempt-'+state.posts.length,badge:state.course.badge,score,total,quizId:group?.id||null,passed,paid:false,priceBdt:200,qualifiesBadge:group?group.id==='last':true};
         if(group&&passed)state.course.passedQuizIds.push(group.id);
         if(!passed)state.course.completed=group?state.course.lessons.findIndex(l=>l.id===group.lessonIds[0]):0;
         state.attempts[a.id]=a;return route.fulfill({json:a});
@@ -81,56 +82,7 @@ async function answer(page,c,total,correct=total,duplicate=false){
   }
 }
 async function journey(language){
-  const c=copy[language],{page,context,state}=await setup(fixture(),'/badge-intro?badge=fundamental',language);
-  try{
-    await page.getByText(language==='en'?'3 quizzes · 20 questions in total':'৩টি কুইজ · মোট ২০টি প্রশ্ন',{exact:true}).waitFor();
-    check(true,language+': intro derives quiz count and question total');
-    await button(page,language==='en'?'Study module':'শেখার মডিউল').click();
-    await page.getByText(language==='en'?'Read this fixture carefully.':'এই পরীক্ষার পাঠটি মনোযোগ দিয়ে পড়ুন।',{exact:true}).waitFor();
-    await page.getByRole('heading',{name:language==='en'?'Read the diagram':'চিত্রটি পড়ুন',level:2}).waitFor();
-    await page.getByRole('heading',{name:language==='en'?'Before starting':'শুরু করার আগে',level:3}).waitFor();
-    await page.getByText(language==='en'?'Second step':'দ্বিতীয় ধাপ',{exact:true}).waitFor();
-    const image=page.getByRole('img',{name:language==='en'?'Fixture diagram':'পরীক্ষার চিত্র',exact:true});await image.waitFor();
-    const geometry=await image.boundingBox();check(Math.abs(geometry.width/geometry.height-2)<.01,language+': image keeps source aspect ratio and accessible translated alt');
-    const table=page.getByTestId('lesson-table');
-    check(await table.evaluate(el=>el.scrollWidth>el.clientWidth),language+': wide table scrolls inside narrow reader');
-    const cells=await table.getByText(language==='en'?'Component':'উপাদান',{exact:true}).boundingBox();
-    const row=await table.getByText(language==='en'?'Switch':'সুইচ',{exact:true}).boundingBox();check(cells.x===row.x&&cells.width===row.width,language+': table headers align with row cells');
-    check(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),language+': rich content fits phone viewport');
-    await page.screenshot({path:path.join(output,'reader-'+language+'-mobile.png'),fullPage:true});
-    await button(page,c.complete).click();await button(page,c.start).click();
-    await button(page,c.zero).click();await button(page,c.language).click();
-    check(await button(page,language==='en'?copy.bn.next:copy.en.next).isEnabled(),language+': language toggle preserves selected answer');
-    await button(page,language==='en'?'ইংরেজিতে দেখুন':'বাংলায় দেখুন').click();
-    await answer(page,c,5,3);
-    await page.getByText(language==='en'?'3/5':'৩/৫',{exact:true}).waitFor();await page.getByText(c.failed,{exact:true}).waitFor();
-    check(await button(page,c.pay).count()===0,language+': failed group shows actual score and no payment');
-    await button(page,c.review).click();await button(page,c.complete).click();await button(page,c.start).click();
-    await answer(page,c,5,4,true);
-    await page.getByText(language==='en'?'4/5':'৪/৫',{exact:true}).waitFor();
-    check(state.posts.filter(p=>p.path.endsWith('/quizzes/first')).length===2,language+': rapid duplicate finish sends one request per attempt');
-    check(await button(page,c.pay).count()===0,language+': early pass cannot offer payment');
-    await button(page,c.continue).click();
-    await button(page,c.complete).click();await page.getByText(language==='en'?'Lesson 3 of 4':'পাঠ ৩ / ৪',{exact:true}).waitFor();
-    check(await button(page,c.start).count()===0,language+': first combined lesson does not prematurely unlock quiz');
-    await button(page,c.complete).click();await button(page,c.start).waitFor();
-    const postCount=state.posts.length;await page.reload();
-    if(language==='en')await button(page,'ইংরেজিতে দেখুন').click();
-    await button(page,c.start).click();await page.getByText(language==='en'?'Question 1 of 10':'প্রশ্ন ১ / ১০',{exact:true}).waitFor();
-    check(state.posts.length===postCount,language+': resumed boundary starts quiz without repeating reviewed lesson POST');
-    check(await button(page,c.next).isDisabled(),language+': new quiz starts without earlier group answers');
-    await page.screenshot({path:path.join(output,'combined-quiz-'+language+'-mobile.png')});
-    await answer(page,c,10,8);await button(page,c.continue).click();
-    await button(page,c.complete).click();await button(page,c.start).click();await answer(page,c,5,4);
-    await button(page,c.pay).waitFor();check(state.posts.every(p=>!p.path.includes('/courses/')||(p.path.includes('/lessons/')?p.search==='?revision=revision-one':p.body.revision==='revision-one')),language+': all modular review and quiz requests send exact revision');
-    await button(page,c.later).click();await page.waitForURL('**/profile');
-    await page.getByRole('button',{name:language==='en'?/Complete pending badge/:/অসম্পূর্ণ ব্যাজ অর্জন শেষ করুন/}).click();
-    await button(page,c.pay).click();await page.getByText(language==='en'?'Badge earned':'ব্যাজ অর্জিত হয়েছে',{exact:true}).waitFor();
-    check(state.payments===1,language+': final qualifying attempt resumes from profile and awards once');
-    await page.goto(web+'/quiz?badge=fundamental');if(language==='en')await button(page,'ইংরেজিতে দেখুন').click();await button(page,c.profile).waitFor();
-    check(await button(page,c.finish).count()===0,language+': direct link after all passed offers profile');
-    check(!state.errors.length,language+': no browser runtime errors');
-  }finally{await context.close();}
+  await require('./test-module-progress-web.cjs').journey(language);
 }
 async function recovery(language){
   const c=copy[language],course=fixture();course.completed=1;
@@ -144,9 +96,9 @@ async function recovery(language){
     check(await button(page,c.next).isDisabled(),language+': reload fetches current revision with cleared choices');
     state.postError='review_lessons';await answer(page,c,5);await button(page,c.review).waitFor();
     check(await button(page,c.finish).count()===0,language+': server review prerequisite replaces quiz with review navigation');
-    state.postError=null;state.course.completed=0;await button(page,c.review).click();await button(page,c.complete).waitFor();
+    state.postError=null;state.course.completed=0;await button(page,c.review).click();await page.getByTestId('module-next-step').click();await button(page,c.complete).waitFor();
     state.postError='content_changed';await button(page,c.complete).click();await button(page,c.reload).waitFor();
-    state.course.revision='revision-three';state.postError=null;await button(page,c.reload).click();await button(page,c.complete).click();await button(page,c.start).click();
+    state.course.revision='revision-three';state.postError=null;await button(page,c.reload).click();await button(page,c.complete).click();await page.getByTestId('module-next-step').click();
     state.postError='session_expired';await answer(page,c,5);await button(page,language==='en'?'Sign in':'সাইন ইন').waitFor();
     check(await button(page,c.finish).count()===0,language+': expired quiz submission removes authenticated form');
   }finally{await context.close();}
@@ -162,14 +114,14 @@ async function realJourney(){
   await context.route('**/api/**',async route=>{const u=new URL(route.request().url());const response=await route.fetch({url:base+u.pathname.slice('/api'.length)+u.search,headers:{...route.request().headers(),Authorization:'Bearer '+account.token,'X-Elakar-Client':'native'}});await route.fulfill({response});});
   try{
     await page.goto(web+'/lessons?badge=fundamental');await button(page,'ইংরেজিতে দেখুন').click();
-    await button(page,copy.en.complete).click();await button(page,copy.en.start).click();await answer(page,copy.en,5,3);
+    await button(page,copy.en.complete).click();await page.getByTestId('module-next-step').click();await answer(page,copy.en,5,3);
     await page.getByText('3/5',{exact:true}).waitFor();check(await button(page,copy.en.pay).count()===0,'real API: 3/5 group failure cannot pay');
-    await button(page,copy.en.review).click();await button(page,copy.en.complete).click();await button(page,copy.en.start).click();await answer(page,copy.en,5,4,true);
-    await button(page,copy.en.continue).click();check(await button(page,copy.en.pay).count()===0,'real API: 4/5 intermediate pass continues lessons');
-    await button(page,copy.en.complete).click();await page.getByText('Lesson 3 of 4',{exact:true}).waitFor();await button(page,copy.en.complete).click();await button(page,copy.en.start).click();
+    await button(page,copy.en.review).click();await page.getByTestId('module-next-step').click();await button(page,copy.en.complete).click();await page.getByTestId('module-next-step').click();await answer(page,copy.en,5,4,true);
+    await button(page,'Done').click();await page.getByTestId('module-next-step').click();check(await button(page,copy.en.pay).count()===0,'real API: 4/5 intermediate pass continues lessons');
+    await button(page,copy.en.complete).click();await page.getByTestId('module-next-step').click();await page.getByText('Lesson 3 of 4',{exact:true}).waitFor();await button(page,copy.en.complete).click();await page.getByTestId('module-next-step').click();
     await page.getByText('Question 1 of 10',{exact:true}).waitFor();await button(page,'বাংলায় দেখুন').click();await answer(page,copy.bn,10,8);
-    await page.getByText('৮/১০',{exact:true}).waitFor();await button(page,copy.bn.continue).click();await button(page,copy.bn.complete).click();await button(page,copy.bn.start).click();await answer(page,copy.bn,5,4);
-    await button(page,copy.bn.later).click();await page.getByRole('button',{name:/অসম্পূর্ণ ব্যাজ অর্জন শেষ করুন/}).click();await button(page,copy.bn.pay).click();await page.getByText('ব্যাজ অর্জিত হয়েছে',{exact:true}).waitFor();
+    await page.getByText('৮/১০',{exact:true}).waitFor();await button(page,'সম্পন্ন').click();await page.getByTestId('module-next-step').click();await button(page,copy.bn.complete).click();await page.getByTestId('module-next-step').click();await answer(page,copy.bn,5,4);
+    await button(page,'সম্পন্ন').click();await page.getByTestId('module-next-step').click();await button(page,copy.bn.later).click();await button(page,'পেছনে যান').click();await page.getByRole('button',{name:/অসম্পূর্ণ ব্যাজ অর্জন শেষ করুন/}).click();await button(page,copy.bn.pay).click();await page.getByText('ব্যাজ অর্জিত হয়েছে',{exact:true}).waitFor();
     const profile=await(await fetch(base+'/me',{headers:{Authorization:'Bearer '+account.token}})).json();
     check(profile.badges.length===1&&profile.badges[0]==='fundamental','real API: combined group, final qualifying pass, profile recovery and persisted simulated award');
     await page.screenshot({path:path.join(output,'real-api-award-bn-mobile.png')});check(!errors.length,'real API: no browser runtime errors');
@@ -179,7 +131,7 @@ async function legacyDefaults(){
   const {page,context,state}=await setup(fixture(),'/profile');
   try{
     state.attempts.old={id:'old',badge:'fundamental',score:8,passed:true,paid:false,priceBdt:200};
-    await page.goto(web+'/badge-complete?attempt=old');await button(page,'ইংরেজিতে দেখুন').click();await page.getByText('8/10',{exact:true}).waitFor();
+    await page.goto(web+'/badge-complete?attempt=old&badge=fundamental&payment=1');await button(page,'ইংরেজিতে দেখুন').click();await page.getByText('8/10',{exact:true}).waitFor();
     await button(page,copy.en.pay).waitFor();check(true,'legacy pending attempts without total or qualifiesBadge retain ten-question eligible fallback');
     await button(page,copy.en.pay).evaluate(el=>{el.click();el.click();});await page.getByText('Badge earned',{exact:true}).waitFor();check(state.payments===1,'payment uses synchronous duplicate request lock');
   }finally{await context.close();}
@@ -199,12 +151,12 @@ async function loadingRecovery(language){
 async function abandonedSubmit(){
   const course=fixture();course.completed=1;const {page,context,state}=await setup(course,'/profile');
   try{
-    await page.getByTestId('profile-badge-fundamental').getByRole('button',{name:'Unlock',exact:true}).click();await button(page,'Study module').click();await button(page,copy.en.start).click();
+    await page.getByTestId('profile-badge-fundamental').getByRole('button',{name:'Unlock',exact:true}).click();await page.getByTestId('module-next-step').click();
     let release;state.pending=new Promise(resolve=>{release=resolve;});
     const submitted=page.waitForRequest(request=>request.url().endsWith('/quizzes/first')&&request.method()==='POST');
-    await answer(page,copy.en,5);await submitted;await page.goBack();await page.waitForURL('**/lessons?badge=fundamental');
+    await answer(page,copy.en,5);await submitted;await page.goBack();await page.waitForURL('**/badge-intro?badge=fundamental');
     release();state.pending=null;await page.waitForTimeout(300);
-    check(new URL(page.url()).pathname==='/lessons','abandoned quiz response cannot navigate back into its result');
+    check(new URL(page.url()).pathname==='/badge-intro','abandoned quiz response cannot navigate back into its result');
     check(!state.errors.length,'abandoned request has no runtime errors');
   }finally{await context.close();}
 }
@@ -231,6 +183,7 @@ async function rapidNavigation(){
   }
   if(failures.length)throw new Error(failures.join('\n'));
 }
-(async()=>{fs.mkdirSync(output,{recursive:true});browser=await chromium.launch({headless:true,channel:process.env.ELAKAR_BROWSER_CHANNEL||'chrome'});if(process.env.ELAKAR_NAVIGATION_ONLY)await rapidNavigation();else if(process.env.ELAKAR_REAL_API_URL)await realJourney();else {await initialRegressions();if(!process.env.ELAKAR_RED_ONLY){for(const language of ['en','bn']){await journey(language);await recovery(language);await loadingRecovery(language);}await legacyDefaults();await abandonedSubmit();await rapidNavigation();}}console.log(checks+' modular browser checks passed');})().catch(e=>{console.error(e);process.exitCode=1;}).finally(async()=>{if(browser)await browser.close();});
+if(require.main===module)(async()=>{fs.mkdirSync(output,{recursive:true});browser=await chromium.launch({headless:true,channel:process.env.ELAKAR_BROWSER_CHANNEL||'chrome'});if(process.env.ELAKAR_NAVIGATION_ONLY)await rapidNavigation();else if(process.env.ELAKAR_REAL_API_URL)await realJourney();else {await initialRegressions();if(!process.env.ELAKAR_RED_ONLY){for(const language of ['en','bn']){await journey(language);await recovery(language);await loadingRecovery(language);}await legacyDefaults();await abandonedSubmit();await rapidNavigation();}}console.log(checks+' modular browser checks passed');})().catch(e=>{console.error(e);process.exitCode=1;}).finally(async()=>{if(browser)await browser.close();});
+module.exports={fixture,setup,answer,copy,button,setBrowser:value=>{browser=value;},rapidNavigation,loadingRecovery};
 
 

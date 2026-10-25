@@ -1,0 +1,147 @@
+{
+  "exercises": [
+    {
+      "title": "Write the authoritative nearby-provider query",
+      "prompt": "Return public providers for one canonical service within exactly 500 metres. Order by badge count, distance and a deterministic ID. Include one extra row for pagination.",
+      "code": "SELECT p.id, p.name, p.service, p.phone, p.area, p.photo_url,\n  ARRAY(SELECT b.badge FROM earned_badges b\n        WHERE b.provider_id = p.id ORDER BY b.badge) AS badges\nFROM providers p\nWHERE p.demo_verified AND p.service = $1\n  AND ST_DWithin(\n    p.location,\n    ST_SetSRID(ST_MakePoint($2, $3), 4326)::geography,\n    500\n  )\nORDER BY\n  (SELECT count(*) FROM earned_badges b\n   WHERE b.provider_id = p.id) DESC,\n  ST_Distance(p.location,\n    ST_SetSRID(ST_MakePoint($2, $3), 4326)::geography),\n  p.id\nLIMIT 21 OFFSET $4;",
+      "answer": "Bind service, longitude, latitude and page*20 in that order. Return only the first 20 and derive hasMore from the extra row. Parameters protect values; the geography cast gives metre semantics. Do not return p.* or exact coordinates. This mirrors the current query. A future optimized aggregate or cursor must preserve badge-first ordering and the fixed radius."
+    },
+    {
+      "title": "Prove ownership when reading an attempt",
+      "prompt": "The route contains an arbitrary attempt UUID. Show the condition that prevents one signed-in provider reading another provider's attempt.",
+      "code": "SELECT id, badge, score, total, quiz_id,\n       qualifies_badge, paid_at IS NOT NULL AS paid\nFROM quiz_attempts\nWHERE id = $1 AND provider_id = $2;",
+      "answer": "Bind $2 from the authenticated session, never from a client body. Return 404 when no row matches. UUID unpredictability is not the access check. Apply the same ownership rule when paying, and test with two real accounts. An initial ownership check followed by an unrelated unscoped write is weaker than keeping ownership in the locked write path."
+    },
+    {
+      "title": "Find the latest pending award candidate per badge",
+      "prompt": "Select unpaid final passing attempts for badges this provider does not already own, choosing the latest eligible attempt for each badge.",
+      "code": "SELECT DISTINCT ON (q.badge)\n  q.id, q.badge, q.score, q.total, q.created_at\nFROM quiz_attempts q\nWHERE q.provider_id = $1\n  AND q.score * 100 >= q.total * 80\n  AND q.qualifies_badge AND q.paid_at IS NULL\n  AND NOT EXISTS (\n    SELECT 1 FROM earned_badges b\n    WHERE b.provider_id = q.provider_id AND b.badge = q.badge\n  )\nORDER BY q.badge, q.created_at DESC, q.id DESC;",
+      "answer": "DISTINCT ON is PostgreSQL-specific and depends on the ordering to select the desired row. The final ID tiebreaker handles equal timestamps. The query intentionally does not require the currently loaded content revision: previously recorded qualifying attempts remain eligible. It excludes intermediate passes even if their scores are perfect."
+    },
+    {
+      "title": "Explain a safe simulated-award transaction",
+      "prompt": "Sketch the transaction and identify which facts must be read and checked before inserting an award.",
+      "code": "BEGIN;\nSELECT id FROM providers WHERE id = $provider FOR UPDATE;\nSELECT badge, score, total, qualifies_badge\nFROM quiz_attempts\nWHERE id = $attempt AND provider_id = $provider\nFOR UPDATE;\n-- Server: reject missing, failing or nonqualifying attempt.\nINSERT INTO earned_badges(provider_id, badge, attempt_id)\nVALUES ($provider, $validated_badge, $attempt)\nON CONFLICT (provider_id, badge) DO NOTHING;\nUPDATE quiz_attempts\nSET paid_at = COALESCE(paid_at, now())\nWHERE id = $attempt;\nCOMMIT;",
+      "answer": "The named placeholders are explanatory pseudocode; the application uses Npgsql positional parameters. Keep the lock order consistent and validate server-read facts inside the transaction. The composite award key prevents duplicate ownership. This only simulates payment; it is not a correct replacement for a real gateway order/callback/reconciliation protocol. On failure, roll back and dispose resources."
+    },
+    {
+      "title": "Inspect query performance without guessing",
+      "prompt": "How would you evaluate a proposed index or search-query rewrite?",
+      "code": "-- Use representative synthetic data in a test database.\nEXPLAIN (ANALYZE, BUFFERS)\nSELECT p.id\nFROM providers p\nWHERE p.demo_verified AND p.service = 'Electrician'\n  AND ST_DWithin(\n    p.location,\n    ST_SetSRID(ST_MakePoint(90.4125, 23.8103), 4326)::geography,\n    500\n  );",
+      "answer": "ANALYZE executes the query; use appropriate non-production data and understand the command before running it. Read estimates versus actual rows, index/bitmap/sequence scan choices, buffers and timing. Then evaluate the complete ranked/paginated query, not just this simplified spatial filter. A tiny table may reasonably get a sequential scan. Compare equivalent semantics and repeat under representative workload rather than assert that the presence of an index proves speed."
+    },
+    {
+      "title": "Design an additive schema change",
+      "prompt": "Suppose the owner approves an optional provider availability field. What migration and rollout would you propose?",
+      "code": "-- Proposed example only; this migration is not implemented.\nALTER TABLE providers\n  ADD COLUMN availability text;\nALTER TABLE providers\n  ADD CONSTRAINT providers_availability_check\n  CHECK (availability IS NULL OR\n         availability IN ('available', 'unavailable'));",
+      "answer": "First define what null means for old accounts, whether status expires, and how search treats each state. Add an authenticated owner-only update and explicit public projection if approved. Test legacy rows and both languages. Do not silently infer availability from session presence. Add a new numbered migration rather than edit 001, and assess locking/backfill needs for a large live table. The shown SQL is a design exercise, not a repository change."
+    },
+    {
+      "title": "Validate location route parameters",
+      "prompt": "Write a pure TypeScript parser that rejects blank, missing, non-finite and out-of-range values without rejecting valid zero coordinates.",
+      "code": "type Point = { latitude: number; longitude: number };\nfunction parsePoint(lat?: string, lon?: string): Point | null {\n  if (typeof lat !== 'string' || typeof lon !== 'string' ||\n      !lat.trim() || !lon.trim()) return null;\n  const latitude = Number(lat);\n  const longitude = Number(lon);\n  if (!Number.isFinite(latitude) || !Number.isFinite(longitude) ||\n      Math.abs(latitude) > 90 || Math.abs(longitude) > 180)\n    return null;\n  return { latitude, longitude };\n}",
+      "answer": "Checking truthiness of numeric latitude would wrongly reject zero. Number('') would produce zero, so reject blank text before conversion. Shape validation still does not prove a user is physically at the selected point. Mirror the constraints on the server. Test '0', boundaries, whitespace, 'NaN', 'Infinity' and values just outside the allowed range. This parser intentionally follows the current Number conversion semantics."
+    },
+    {
+      "title": "Preserve a date-only value from a local picker",
+      "prompt": "Format a selected local day as ISO without converting it to UTC and accidentally changing the day.",
+      "code": "function pickerIso(date: Date): string {\n  const year = String(date.getFullYear()).padStart(4, '0');\n  const month = String(date.getMonth() + 1).padStart(2, '0');\n  const day = String(date.getDate()).padStart(2, '0');\n  return `${year}-${month}-${day}`;\n}\nfunction localPickerDate(y: number, m: number, d: number): Date {\n  const date = new Date(0);\n  date.setFullYear(y, m - 1, d);\n  date.setHours(12, 0, 0, 0);\n  return date;\n}",
+      "answer": "Use local calendar getters for the picker value; do not call toISOString().slice(0,10) on an arbitrary local picker Date. setFullYear preserves years 1-99, unlike numeric constructor shortcuts. These helpers assume a validated day and do not themselves reject impossible dates or future values. Keep strict round-trip validation and the shared UTC-today policy, and test several time zones."
+    },
+    {
+      "title": "Guard a request from double presses",
+      "prompt": "Show why a synchronous ref and a rendered busy state serve different purposes in React.",
+      "code": "const lock = useRef(false);\nconst [busy, setBusy] = useState(false);\nasync function save() {\n  if (lock.current) return;\n  lock.current = true;\n  setBusy(true);\n  try {\n    await performSave();\n  } finally {\n    lock.current = false;\n    setBusy(false);\n  }\n}",
+      "answer": "The ref blocks a second event before React has committed the busy render. State makes the disabled/loading UI visible. Production code also needs error handling, lifecycle/account guards and coherent request ownership, as the flow contexts demonstrate. This client guard is not server idempotency. A second tab, retry or manipulated client can still issue another request, so database invariants remain necessary."
+    },
+    {
+      "title": "Stop stale search results from becoming selectable",
+      "prompt": "Describe an implementation for query A finishing after query B without overwriting the current results.",
+      "code": "// Sketch: request identity changes on each explicit submission.\nuseEffect(() => {\n  if (!request) return;\n  const controller = new AbortController();\n  fetchResults(request, controller.signal).then(data => {\n    if (!controller.signal.aborted)\n      setResult({ request, data });\n  }).catch(handleCurrentFailure);\n  return () => controller.abort();\n}, [request]);\nconst current = result?.request === request ? result.data : null;",
+      "answer": "Store the request identity beside its result and expose only matching results. Abort obsolete work and scope errors too; handleCurrentFailure must ignore canceled/outdated requests. The current place-suggestion hook follows this pattern. Keep explicit submission separate from typing, preserve the language captured at submission and let the same query be retried using a new request identity."
+    },
+    {
+      "title": "Propose durable registration idempotency",
+      "prompt": "The server commits registration but the response is lost. Design a future protocol that can recover without creating another account.",
+      "code": "Proposed state:\n  idempotency_key -> request_fingerprint, status, result_reference\n\nProtocol:\n  1. Client generates one key for a logical registration.\n  2. Server atomically claims key and inserts the account.\n  3. Same key + same request returns the known result/recovery path.\n  4. Same key + different request returns a conflict.\n  5. Define expiry, secret handling and session issuance explicitly.",
+      "answer": "Do not store raw passwords in an idempotency log or return credentials to anyone who guesses a key. Define how a fingerprint handles secrets, how concurrent requests coordinate, and how a repeated result can safely establish or recover authentication. A unique phone constraint alone detects duplicates but does not replay the original successful operation. This is proposed design; the current implementation documents sign-in recovery instead."
+    },
+    {
+      "title": "Build a meaningful learning/payment test matrix",
+      "prompt": "Give inputs, expected outcomes and database assertions that would catch a superficially working but unsafe implementation.",
+      "code": "Case                         Expected\nSkip group / missing review  409; no new pass\nStale/missing revision       409 content_changed\n3/5, 7/10                    fail; current group reset\n4/5, 8/10                    pass; earlier groups preserved\nConcurrent repeated pass    same successful attempt ID\nIntermediate pass payment   409; zero awards\nForeign attempt read/pay    404; no foreign mutation\nConcurrent final payment    one provider/badge award\nRefresh after final pass    pending candidate still resumable\nNew content revision       new progress; old award retained",
+      "answer": "Run these against an isolated real PostGIS database/API with controlled courses, and inspect rows as well as HTTP status. Include both five- and ten-question groups, combined lessons and two accounts. Add browser assertions for translated recovery and partial saves separately. A suite that only walks the happy path with all correct answers cannot establish order, ownership, revision or concurrency guarantees."
+    }
+  ],
+  "debugging": [
+    ["App loads on phone; every API call fails", "Open API health on the phone, check current PC LAN IP and API bind/firewall, then inspect EXPO_PUBLIC_API_URL and restart Expo after changes. localhost on the phone points to the phone."],
+    ["Web login works; refresh looks signed out", "Check actual cookie storage/sending: origin, site topology, Path=/api, Secure scheme and credentials. Compare the profile request's response with account restoration state. Never paste cookie/token values into logs."],
+    ["Map loads but technician list is empty", "Treat tiles, geocoding and provider search separately. Verify a matching demo-verified provider exists within 500 metres of the selected search point. Inspect canonical service and stored point."],
+    ["Changing pin shows an old area", "Inspect request/result identity across coordinates, language and retry. Invalidate immediately when selection changes and abort the old lookup. Save only a matching area with the original selected pin."],
+    ["Back during Save lets another screen submit", "Move the write lock/request state above the screen lifecycle, disable flow-wide writes, and ensure focused guards route correctly. Native removal prevention alone does not cover browser history."],
+    ["Profile details saved but photo did not", "Recognize two separate writes. Reflect committed details, disclose partial success, preserve the photo for retry and avoid claiming Cancel rolls the first write back."],
+    ["A 4/5 quiz passes but payment fails", "Inspect qualifiesBadge and course group completion, not just percentage. Intermediate successes are not payable. If it is the final attempt, verify ownership and demo mode."],
+    ["Lesson/quiz suddenly returns content_changed", "Compare the loaded revision to the current catalog hash. Refetch and scope new progress; do not disable revision checks or submit guessed answers against a new version."],
+    ["Provider at a plausible location is far away", "Check lon/lat order in ST_MakePoint, GeoJSON and Leaflet, then SRID and geometry/geography units. Valid numeric ranges alone may not reveal swapped Bangladesh-like coordinates."],
+    ["A new long lesson opens halfway down", "Check scroll-container identity against the derived lesson index. Remount on lesson change while preserving scroll when only the same lesson becomes quiz-ready."],
+    ["Duplicate requests create strange award results", "Separate attempt history, paid timestamps and unique badge ownership. Inspect locks and composite constraints in the deployed schema. A single UI icon is not sufficient evidence of correct persistence."],
+    ["An old test count conflicts with the current source", "Identify the date, source version, suite and environment. Treat recorded results as historical, rerun only relevant checks and report fresh evidence separately. Do not sum overlapping suites into a misleading total."]
+  ],
+  "sources": [
+    ["S01", "docs/product.md", "Confirmed scope; superseded decisions; public/private rules; simulation boundaries"],
+    ["S02", "docs/architecture.md", "Current system structure, platform behavior, persistence and operational limitations"],
+    ["S03", "docs/api.md", "Request/response contracts, error codes, auth transport and grouped learning"],
+    ["S04", "docs/current-plan.md", "Historical verification records, outstanding native/hosting work and dated issues"],
+    ["S05", "README.md", "Local prerequisites, LAN/device workflow, commands and current demo limitations"],
+    ["S06", "package.json", "Declared dependency versions, engine ranges and runnable scripts"],
+    ["S07", "app.json", "Static web output, plugins/permissions, typed routes and compiler flag"],
+    ["S08", "tsconfig.json", "Strict TypeScript and source path aliases"],
+    ["S09", "compose.yaml", "Optional PostgreSQL/PostGIS Docker setup; not evidence of an executed deployment"],
+    ["S10", "backend/ElakarTechnician.Api/Program.cs", "DI, middleware, CORS, rate/body limits, discovery/config/health routes"],
+    ["S11", "backend/ElakarTechnician.Api/Models.cs", "DTOs, phone/coordinate/password/private-detail validation"],
+    ["S12", "backend/ElakarTechnician.Api/Database.cs", "Parameterized SQL, migrations, public/private projection and spatial ranking"],
+    ["S13", "backend/ElakarTechnician.Api/SessionService.cs", "Token generation/hash, cookie settings, expiry, authentication and revocation"],
+    ["S14", "backend/ElakarTechnician.Api/AuthEndpoints.cs", "Registration/login, owner profile/photo writes and verification simulation"],
+    ["S15", "backend/ElakarTechnician.Api/LearningEndpoints.cs", "Progress locks, scoring, repeat passes, pending attempts and unique awards"],
+    ["S16", "backend/ElakarTechnician.Api/CourseCatalog.cs", "Content models, revision hashing, validator and ICourseCatalog selection"],
+    ["S17", "backend/ElakarTechnician.Api/Sql/001_initial.sql", "Core tables, geography/indexes, ownership references and award uniqueness"],
+    ["S18", "backend/ElakarTechnician.Api/Sql/002_provider_details.sql", "Nullable additive private-detail migration"],
+    ["S19", "backend/ElakarTechnician.Api/Sql/003_modular_courses.sql", "Quiz totals, final eligibility and unique group-pass records"],
+    ["S20", "backend/ElakarTechnician.Api/Geocoder.cs", "Nominatim proxy, 24-hour cache, semaphore, timing and cancellation"],
+    ["S21", "backend/ElakarTechnician.Api/PlaceSuggestions.cs", "Photon parsing, language rules, malformed-data rejection and coordination"],
+    ["S22", "backend/ElakarTechnician.Api/wwwroot/map.js", "Shared Leaflet selection, bridge messages, circle, tiles and attribution"],
+    ["S23", "src/lib/api.ts", "Typed client, timeout/abort, transport, session version and public data types"],
+    ["S24", "src/context/app-context.tsx", "Account restoration, generation guards, login/logout and profile cache"],
+    ["S25", "src/context/signup-context.tsx", "In-memory draft, final request lock, account-created recovery and credential clearing"],
+    ["S26", "src/context/profile-context.tsx", "Flow-wide draft/photo ownership, partial save, cancel and navigation"],
+    ["S27", "src/hooks/use-api-resource.ts", "Path/account/reload-scoped resource results and cancellation"],
+    ["S28", "src/hooks/use-location-area.ts", "350 ms coalescing, pin/language/retry identities and matching area"],
+    ["S29", "src/hooks/use-place-suggestions.ts", "Explicit submitted requests and stale-result protection"],
+    ["S30", "src/lib/private-details.ts", "Bengali digits, strict date-only validation, early years and timezone-safe helpers"],
+    ["S31", "src/lib/profile-photo.ts", "Cross-platform picker order, preview bytes/type limits and upload helper"],
+    ["S32", "src/components/map-frame.web.tsx", "Iframe source/origin/message checks and hydration-safe browser access"],
+    ["S33", "src/components/map-frame.tsx", "Native WebView message parsing and navigation restriction"],
+    ["S34", "src/context/i18n-context.tsx", "Bengali default, interpolation, toggle and locale number formatting"],
+    ["S35", "src/components/app-ui.tsx", "Shared UI, text/input typography and layout/safe-area behavior"],
+    ["S36", "src/lib/course-progress.ts", "Derived lesson/group/quiz state"],
+    ["S37", "src/app/lessons.tsx", "Lesson rendering, review mutation and scroll identity"],
+    ["S38", "src/app/quiz.tsx", "Answer selection, bounded navigation and authoritative submission"],
+    ["S39", "src/app/badge-complete.tsx", "Attempt-state display, final-only payment action and recovery"],
+    ["S40", "src/app/mechanics.tsx", "Public result rendering, pagination deduplication and tel action"],
+    ["S41", "scripts/test-api.py", "Disposable real PostGIS/API fixtures, radius/ownership/auth tests and fake upstream"],
+    ["S42", "scripts/test-modular-courses-api.py", "Concurrent group pass/award tests, revision/order and ownership checks"],
+    ["S43", "docs/course-sources.md", "Source coverage and reviewed editorial/safety/answer-meaning decisions"],
+    ["S44", "backend/ElakarTechnician.Api/Content/courses.json", "Inspected five-course content and independently computed counts"],
+    ["S45", "src/app/_layout.tsx", "Fonts, splash lifecycle, root contexts and custom Stack header"],
+    ["S46", "src/components/birth-date-picker.android.tsx", "Explicit early-year-safe Android date adapter"],
+    ["S47", "src/hooks/use-client-ready.ts", "Static-web versus client snapshot behavior"]
+  ],
+  "web_sources": [
+    ["Expo SDK 58 versioned reference", "https://docs.expo.dev/versions/v58.0.0/", "Checked 25 October 2026. Version compatibility background; repository manifests define this checkout."],
+    ["Expo SDK 58 SecureStore", "https://docs.expo.dev/versions/v58.0.0/sdk/securestore/", "Checked 25 October 2026. Native secure key/value storage background; actual use is in src/lib/api.ts."],
+    ["PostGIS ST_DWithin", "https://postgis.net/docs/ST_DWithin.html", "Checked 25 October 2026. Confirms geography metre units and index-aware distance filtering."],
+    ["Npgsql basic usage", "https://www.npgsql.org/doc/basic-usage.html", "Checked 25 October 2026. Background on data sources, pooling and parameterized SQL."],
+    ["PostgreSQL 18 explicit locking", "https://www.postgresql.org/docs/18/explicit-locking.html", "Checked 25 October 2026. Background for row/advisory locks; concrete lock order is from endpoint code."],
+    ["OSMF public Nominatim usage policy", "https://operations.osmfoundation.org/policies/nominatim/", "Checked 25 October 2026. Per-application traffic restrictions, identification, caching and no autocomplete; recheck before deployment."]
+  ]
+}

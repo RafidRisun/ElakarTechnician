@@ -1,8 +1,8 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState } from "react";
 
-import { api, Point } from '@/lib/api';
-import { errorCode } from '@/components/feedback';
-import { Language } from '@/i18n/translations';
+import { errorCode } from "@/components/feedback";
+import { Language } from "@/i18n/translations";
+import { api, Point } from "@/lib/api";
 
 export type PlaceSuggestion = Point & { name: string };
 export type PlaceSearchRequest = { query: string; language: Language };
@@ -20,13 +20,20 @@ export function usePlaceSuggestions(request: PlaceSearchRequest | null) {
     if (!active || !request) return;
     const controller = new AbortController();
     void api<PlaceSuggestion[]>(
-      '/places/suggest?q=' + encodeURIComponent(request.query.trim()) + '&language=' + request.language,
+      "/places/suggest?q=" +
+        encodeURIComponent(request.query.trim()) +
+        "&language=" +
+        request.language,
       { signal: controller.signal },
-    ).then((places) => {
-      if (!controller.signal.aborted) setResult({ request, places, error: null });
-    }).catch((error) => {
-      if (!controller.signal.aborted) setResult({ request, places: [], error: errorCode(error) });
-    });
+    )
+      .then((places) => {
+        if (!controller.signal.aborted)
+          setResult({ request, places, error: null });
+      })
+      .catch((error) => {
+        if (!controller.signal.aborted)
+          setResult({ request, places: [], error: errorCode(error) });
+      });
     return () => controller.abort();
   }, [active, request]);
 

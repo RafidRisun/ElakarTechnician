@@ -2,7 +2,7 @@
 
 Status: Demo, bilingual modular learning and all five courses implemented locally. Physical-device validation and hosting remain open.
 
-Last updated: 2026-10-24.
+Last updated: 2026-10-25.
 
 ## Document conventions
 
@@ -54,6 +54,10 @@ The public app name is **Elakar Technician**. Refine the current visual design. 
 **Technician wording — confirmed 2026-10-24:** Use technician/technicians instead of mechanic/mechanics in visible English text and টেকনিশিয়ান instead of মেকানিক in Bengali, including service-category labels and dynamically displayed saved services. The owner noted mechanic often implies car repair. Canonical API/database category keys, route filenames, scheme and repository identifiers remain stable; no data migration is required for display copy.
 
 **Portfolio viewer — proposed:** Be able to understand and try the key flow with clearly identified demo data. Hosting and demonstration setup remain open.
+
+**Module progress — confirmed 2026-10-25:** Each Safety/Fundamental module shows its actual lesson and quiz counts, completed/pending checklists and a green percentage bar following the owner's supplied reference. Progress weights each reviewed lesson and passed quiz group equally; a combined quiz counts once. Continue opens the next required lesson or quiz. Lesson completion and a passed quiz's Done action return to the module; Back after a quiz returns there too. Failure shows the existing group reread reset while keeping earlier passes. At 100%, Continue opens the existing qualifying badge-payment simulation; earned badges remain accessible through View module. Preserve Bengali-first/English support and future catalog/admin integration.
+
+**Module controls — confirmed 2026-10-26:** Remove the app logo from the module top bar, retaining Back and the language toggle. Replace its generic Continue button with the next step's number: Start Lesson N or Start Quiz N, translated into Bengali with localized digits. Combined groups retain one quiz number. At completion the action names badge unlocking, or Done for an earned badge. This refines the earlier reference-based module design.
 
 ## Current implementation
 

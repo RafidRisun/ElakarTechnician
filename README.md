@@ -8,6 +8,20 @@ Services: Electrician, Fridge Mechanic, AC Mechanic, and TV Mechanic. Maps use O
 
 **Five courses are published in English and Bengali:** Common Safety plus Electrician, Refrigerator, AC and TV fundamentals, with 22 lessons, 17 quiz groups, 140 questions and 21 original diagrams. The learning system supports explicit combined lesson groups, saved progress and server scoring. See [course authoring](docs/course-content.md) and [source coverage/corrections](docs/course-sources.md).
 
+## Start with the Windows launcher
+
+Double-click **Start Elakar Technician.exe** in this project folder. Keep it beside `package.json`. The window starts/reuses the persistent local database, builds and runs the backend, starts Expo Go and shows the QR code. It detects the PC's current LAN address automatically. Connect your phone to the same network and use Expo Go SDK 58 with the same Expo account as the CLI.
+
+Keep the launcher window open, or minimize it. **Stop** or closing the window stops only API/Expo processes started by that launcher; already-running servers and the database stay running. Opening the executable again focuses the existing window. Startup failures are shown in the window with a log under `.local/launcher/logs`.
+
+The launcher uses Windows' installed .NET Framework and the project's existing dependencies; this checkout still needs supported Node, .NET 10 SDK, Python and the local PostgreSQL/PostGIS prerequisites below. It uses the existing npm dependencies and does not erase accounts. Rebuild the executable from its source with:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File tools/Launcher/build.ps1
+```
+
+Close the launcher before rebuilding. The generated executable is Git-ignored. `tools/Launcher/test.ps1` runs its contract checks; adding `-Integration` checks real startup/bundling and stops only the test's newly started API/Expo processes. Existing servers/data are preserved.
+
 ## Start on this Windows computer
 
 Requirements: .NET 10 SDK, Node 24 LTS (or a version supported by `package.json`: `^22.13.0 || ^24.3.0 || >=26.0.0`), Python 3.10+, and PostgreSQL 18 binaries.
@@ -134,7 +148,7 @@ Official references: [Expo SDK 58 requirements](https://docs.expo.dev/versions/v
 4. The profile overview has separate **View Full Profile** and **Edit Profile** screens. Full Profile is read-only. In Edit Profile, **Change Location** opens the signup-style full-screen map; confirm the pin to return its area/location to the draft. Selecting a JPEG/PNG photo previews it. **Save changes** saves details and uploads the selected photo; Cancel discards unsaved changes. If details save but upload fails, the editor explains the partial save and keeps the photo for retry.
 5. Sign out. Choose the same service, then use the full-screen map: enter at least three characters and press the inline **Search** button (or keyboard Search), use current location, or tap a point within 500 m. Tap **Search [Category]** (for example, **Search Electrician**) to open results; no separate pin confirmation is needed for customers.
 6. Use the call button. A desktop browser needs a calling application; the number is also displayed.
-7. Profile badge cards open courses directly. Review Common Safety in order and pass each quiz with at least 80% (4/5). Only completion of all quiz groups enables the labelled badge-payment simulation. Failure requires rereading the current group; earlier passes remain saved. An unfinished simulated badge payment resumes from profile. Unpublished courses show a coming-soon state.
+7. Profile badge cards open a module progress screen showing completed lessons/quizzes. Start Lesson N or Start Quiz N names and opens the next required step; completing a lesson or choosing Done after a quiz returns to the module. Quiz Back also returns there. Review Common Safety in order and pass each quiz with at least 80% (4/5). At 100%, Unlock your badge opens the labelled badge-payment simulation. Failure requires rereading the current group; earlier passes remain saved. An unfinished simulated badge payment resumes from profile. Earned badges offer View module. Unpublished courses show a coming-soon state.
 
 No fake listings or earned badges are inserted automatically. Tests clean up their fixtures.
 
@@ -199,7 +213,7 @@ Web tests require the API on 5080, Expo on 8081, and Chrome. They use a fresh Pl
 
 The legacy learning-browser suite uses a temporary API/catalog and exercises failure, review, passing and simulated payment. It leaves the published course file unchanged. For modular UI checks, serve a web export on `http://localhost:8082` built with `EXPO_PUBLIC_API_URL=http://localhost:5101`, then run `node scripts/test-modular-learning-web.cjs`. `python scripts/test-modular-learning-fixture.py` runs its real grouped-quiz journey against a disposable PostGIS database/API; set `ELAKAR_TEST_API_DLL` for an isolated build and use supported Node on PATH (or `ELAKAR_NODE`). It removes only its own test database and fixture file.
 
-With that same preview running, `python scripts/test-trade-publication.py` checks the actual published trade catalog in both languages. Each trade gets its own disposable database/API to respect the existing request limits. It checks original image loading/geometry, combined boundaries, long-lesson scroll reset, failed-group review and reload/resume, source question scoring, final-only eligibility and one simulated badge award. `ELAKAR_TEST_API_DLL` and `ELAKAR_NODE` can select an isolated build and supported Node. Main accounts/catalog remain untouched; screenshots are saved under `.local/ui-checks/trade-publication`. These browser checks do not replace physical Expo Go testing.
+With that same preview running, `node scripts/test-module-progress.cjs` checks progress derivation and `node scripts/test-module-progress-web.cjs` checks bilingual module layout, Done/Back history, combined groups, revision/auth/retry states and payment recovery. `python scripts/test-trade-publication.py` checks the actual published trade catalog in both languages; pass `common-safety` to check the shared Safety module. Each course gets its own disposable database/API to respect the existing request limits. It checks original image loading/geometry, combined boundaries, module progress after each step, failed-group review and reload/resume, source question scoring, final-only eligibility and one simulated badge award. `ELAKAR_TEST_API_DLL` and `ELAKAR_NODE` can select an isolated build and supported Node. Main accounts/catalog remain untouched; screenshots are saved under `.local/ui-checks/trade-publication` and `.local/module-progress/ui`. These browser checks do not replace physical Expo Go testing.
 
 `test:fonts` checks actual rendered font faces in Chrome, repeated Bengali/English switching, English titles/body/buttons/inputs, and profile typography. It uses isolated API fixtures without account writes. Like the other browser checks, `ELAKAR_WEB_URL` can point at a local static Expo web export preview.
 

@@ -1,6 +1,12 @@
-import { createContext, PropsWithChildren, useContext, useMemo, useState } from 'react';
+import {
+  createContext,
+  PropsWithChildren,
+  useContext,
+  useMemo,
+  useState,
+} from "react";
 
-import { Language, TranslationKey, translations } from '@/i18n/translations';
+import { Language, TranslationKey, translations } from "@/i18n/translations";
 
 type TranslationValues = Record<string, string | number>;
 
@@ -15,15 +21,19 @@ type I18nContextValue = {
 const I18nContext = createContext<I18nContextValue | null>(null);
 
 export function I18nProvider({ children }: PropsWithChildren) {
-  const [language, setLanguage] = useState<Language>('bn');
+  const [language, setLanguage] = useState<Language>("bn");
 
   const value = useMemo<I18nContextValue>(
     () => ({
       language,
       setLanguage,
-      toggleLanguage: () => setLanguage((current) => (current === 'bn' ? 'en' : 'bn')),
+      toggleLanguage: () =>
+        setLanguage((current) => (current === "bn" ? "en" : "bn")),
       formatNumber: (number, options) =>
-        new Intl.NumberFormat(language === 'bn' ? 'bn-BD' : 'en-US', options).format(number),
+        new Intl.NumberFormat(
+          language === "bn" ? "bn-BD" : "en-US",
+          options,
+        ).format(number),
       t: (key, values) => {
         let result = translations[language][key];
         Object.entries(values ?? {}).forEach(([name, replacement]) => {
@@ -40,6 +50,6 @@ export function I18nProvider({ children }: PropsWithChildren) {
 
 export function useI18n() {
   const value = useContext(I18nContext);
-  if (!value) throw new Error('useI18n must be used inside I18nProvider');
+  if (!value) throw new Error("useI18n must be used inside I18nProvider");
   return value;
 }

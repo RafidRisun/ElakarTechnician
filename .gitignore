@@ -51,3 +51,6 @@ backend/ElakarTechnician.Api/wwwroot/uploads/
 .env
 
 dist-native/
+
+# Locally built Windows development launcher
+/Start Elakar Technician.exe

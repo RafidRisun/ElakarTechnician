@@ -1,44 +1,110 @@
-import { Pressable, View } from 'react-native';
-import tw from 'twrnc';
-import { useI18n } from '@/context/i18n-context';
-import { PrivateDetailsDraft } from '@/lib/private-details';
-import { AppText, colors, Field } from './app-ui';
-import BirthDateField from './birth-date-field';
+import { useI18n } from "@/context/i18n-context";
+import { PrivateDetailsDraft } from "@/lib/private-details";
+import { Pressable, View } from "react-native";
+import tw from "twrnc";
+import { AppText, colors, Field } from "./app-ui";
+import BirthDateField from "./birth-date-field";
 
-export function PrivateDetailsForm({ value, onChange, disabled = false }: {
-  value: PrivateDetailsDraft; onChange: (value: Partial<PrivateDetailsDraft>) => void; disabled?: boolean;
+export function PrivateDetailsForm({
+  value,
+  onChange,
+  disabled = false,
+}: {
+  value: PrivateDetailsDraft;
+  onChange: (value: Partial<PrivateDetailsDraft>) => void;
+  disabled?: boolean;
 }) {
   const { t } = useI18n();
-  return <View>
-    <AppText style={tw`text-xs text-gray-500 leading-5 mb-4`}>{t('privateDetailsHelp')}</AppText>
-    <Field label={t('presentAddress')} value={value.presentAddress} onChangeText={presentAddress => onChange({ presentAddress })} multiline maxLength={500} editable={!disabled} />
-    <Field label={t('permanentAddress')} value={value.permanentAddress} onChangeText={permanentAddress => onChange({ permanentAddress })} multiline maxLength={500} editable={!disabled} />
-    <Field label={t('optionalWorkshopAddress')} value={value.workshopAddress} onChangeText={workshopAddress => onChange({ workshopAddress })} multiline maxLength={500} editable={!disabled} />
-    <AppText style={tw`text-sm font-medium text-gray-700 mb-2`}>{t('gender')}</AppText>
-    <View style={tw`flex-row flex-wrap mb-3`}>
-      {(['male', 'female', 'other'] as const).map(gender => <Pressable key={gender}
-        accessibilityRole="button" accessibilityState={{ selected: value.gender === gender, disabled }} disabled={disabled}
-        onPress={() => onChange({ gender })}
-        style={[tw`border px-4 py-3 mr-2 mb-2`, value.gender === gender ? { borderColor: colors.urmi, backgroundColor: colors.urmi } : tw`border-gray-200 bg-white`, disabled && tw`opacity-50`]}>
-        <AppText style={[tw`text-sm`, value.gender === gender ? tw`text-white` : tw`text-gray-700`]}>{t(gender)}</AppText>
-      </Pressable>)}
+  return (
+    <View>
+      <AppText style={tw`text-xs text-gray-500 leading-5 mb-4`}>
+        {t("privateDetailsHelp")}
+      </AppText>
+      <Field
+        label={t("presentAddress")}
+        value={value.presentAddress}
+        onChangeText={(presentAddress) => onChange({ presentAddress })}
+        multiline
+        maxLength={500}
+        editable={!disabled}
+      />
+      <Field
+        label={t("permanentAddress")}
+        value={value.permanentAddress}
+        onChangeText={(permanentAddress) => onChange({ permanentAddress })}
+        multiline
+        maxLength={500}
+        editable={!disabled}
+      />
+      <Field
+        label={t("optionalWorkshopAddress")}
+        value={value.workshopAddress}
+        onChangeText={(workshopAddress) => onChange({ workshopAddress })}
+        multiline
+        maxLength={500}
+        editable={!disabled}
+      />
+      <AppText style={tw`text-sm font-medium text-gray-700 mb-2`}>
+        {t("gender")}
+      </AppText>
+      <View style={tw`flex-row flex-wrap mb-3`}>
+        {(["male", "female", "other"] as const).map((gender) => (
+          <Pressable
+            key={gender}
+            accessibilityRole="button"
+            accessibilityState={{ selected: value.gender === gender, disabled }}
+            disabled={disabled}
+            onPress={() => onChange({ gender })}
+            style={[
+              tw`border px-4 py-3 mr-2 mb-2`,
+              value.gender === gender
+                ? { borderColor: colors.urmi, backgroundColor: colors.urmi }
+                : tw`border-gray-200 bg-white`,
+              disabled && tw`opacity-50`,
+            ]}
+          >
+            <AppText
+              style={[
+                tw`text-sm`,
+                value.gender === gender ? tw`text-white` : tw`text-gray-700`,
+              ]}
+            >
+              {t(gender)}
+            </AppText>
+          </Pressable>
+        ))}
+      </View>
+      <BirthDateField
+        value={value.dateOfBirth}
+        onChange={(dateOfBirth) => onChange({ dateOfBirth })}
+        disabled={disabled}
+      />
+      <AppText style={tw`text-xs text-gray-500 mb-4`}>
+        {t("birthDateHelp")}
+      </AppText>
     </View>
-    <BirthDateField value={value.dateOfBirth} onChange={dateOfBirth => onChange({ dateOfBirth })} disabled={disabled} />
-    <AppText style={tw`text-xs text-gray-500 mb-4`}>{t('birthDateHelp')}</AppText>
-  </View>;
+  );
 }
 
 export function PrivateDetailsRead({ value }: { value: PrivateDetailsDraft }) {
   const { t } = useI18n();
   const items = [
-    [t('presentAddress'), value.presentAddress], [t('permanentAddress'), value.permanentAddress],
-    [t('workshopAddress'), value.workshopAddress], [t('gender'), value.gender ? t(value.gender) : ''],
-    [t('dateOfBirth'), value.dateOfBirth],
+    [t("presentAddress"), value.presentAddress],
+    [t("permanentAddress"), value.permanentAddress],
+    [t("workshopAddress"), value.workshopAddress],
+    [t("gender"), value.gender ? t(value.gender) : ""],
+    [t("dateOfBirth"), value.dateOfBirth],
   ];
-  return <View style={tw`gap-3 mt-4`}>
-    {items.map(([label, text]) => <View key={label}>
-      <AppText style={tw`text-xs text-gray-500 mb-1`}>{label}</AppText>
-      <AppText selectable style={tw`text-sm text-gray-800`}>{text || t('notProvided')}</AppText>
-    </View>)}
-  </View>;
+  return (
+    <View style={tw`gap-3 mt-4`}>
+      {items.map(([label, text]) => (
+        <View key={label}>
+          <AppText style={tw`text-xs text-gray-500 mb-1`}>{label}</AppText>
+          <AppText selectable style={tw`text-sm text-gray-800`}>
+            {text || t("notProvided")}
+          </AppText>
+        </View>
+      ))}
+    </View>
+  );
 }
