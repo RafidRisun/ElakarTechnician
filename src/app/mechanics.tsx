@@ -6,12 +6,12 @@ import {
   AppText as Text,
 } from "@/components/app-ui";
 import { errorCode, ErrorNotice, Loading } from "@/components/feedback";
+import { ProviderCard } from "@/components/provider-card";
 import { useI18n } from "@/context/i18n-context";
-import { badgeDetails, categories, categoryLabel } from "@/data/app-data";
+import { categories, categoryLabel } from "@/data/app-data";
 import { useClientReady } from "@/hooks/use-client-ready";
-import { api, photoUri, Point, PublicProvider } from "@/lib/api";
+import { api, Point, PublicProvider } from "@/lib/api";
 import { pointFromParams } from "@/lib/location";
-import { Image } from "expo-image";
 import { Redirect, useLocalSearchParams, useRouter } from "expo-router";
 import { useEffect, useMemo, useState } from "react";
 import { Linking, View } from "react-native";
@@ -172,63 +172,9 @@ function MechanicsResults({
       )}
       <View style={tw`gap-4 mt-5`}>
         {results?.items.map((provider) => (
-          <View key={provider.id} style={tw`border border-gray-200 p-5`}>
-            <View style={tw`flex-row gap-4`}>
-              {provider.photoUrl ? (
-                <Image
-                  source={{ uri: photoUri(provider.photoUrl) }}
-                  style={tw`w-20 h-20`}
-                  contentFit="cover"
-                  accessibilityLabel={provider.name}
-                />
-              ) : (
-                <View
-                  style={tw`w-20 h-20 bg-gray-100 items-center justify-center`}
-                >
-                  <Text style={tw`text-2xl text-gray-600`}>
-                    {provider.name.slice(0, 1)}
-                  </Text>
-                </View>
-              )}
-              <View style={tw`flex-1 gap-2`}>
-                <HeadingText style={tw`text-xl font-bold`}>
-                  {provider.name}
-                </HeadingText>
-                <Text style={tw`text-gray-600`}>{provider.area}</Text>
-                <Text style={tw`text-xs text-gray-500`}>
-                  {categoryLabel(provider.service, language)}
-                </Text>
-              </View>
-            </View>
-            <View style={tw`flex-row flex-wrap gap-2 my-4`}>
-              {provider.badges.length ? (
-                provider.badges.map((badge) => (
-                  <Text
-                    key={badge}
-                    style={tw`text-xs bg-teal-50 text-teal-800 px-3 py-2`}
-                  >
-                    ✓{" "}
-                    {language === "bn"
-                      ? badgeDetails[badge].labelBn
-                      : badgeDetails[badge].label}
-                  </Text>
-                ))
-              ) : (
-                <Text style={tw`text-xs text-gray-400`}>{t("noBadges")}</Text>
-              )}
-            </View>
-            <Text selectable style={tw`text-gray-700 mb-3`}>
-              {provider.phone}
-            </Text>
-            <Button
-              label={t("callPerson", { name: provider.name })}
-              onPress={() => {
-                void Linking.openURL("tel:" + provider.phone).catch(() =>
-                  setError("call_unavailable"),
-                );
-              }}
-            />
-          </View>
+          <ProviderCard key={provider.id} provider={provider} onCall={() => {
+            void Linking.openURL("tel:" + provider.phone).catch(() => setError("call_unavailable"));
+          }} />
         ))}
       </View>
       {(busy || (!results && !error)) && <Loading />}

@@ -1,6 +1,6 @@
 # Elakar Technician architecture
 
-Updated 2026-10-25. The Expo SDK 58 / React Native 0.88 / React 19.3 application is connected to a .NET 10 API and PostgreSQL/PostGIS. Hosting remains undecided.
+Updated 2026-10-26. The Expo SDK 58 / React Native 0.88 / React 19.3 application is connected to a .NET 10 API and PostgreSQL/PostGIS. Hosting remains undecided.
 
 ## Structure
 
@@ -100,6 +100,8 @@ Visible service names come from `categories[].labelEn`/`nameBn` through `categor
 Locations use geography(Point,4326) with a GiST index. Provider forms retain GPS/explicit place search and a confirmed, adjustable saved pin. Customers go from `/hire` to `/location`, with a map filling the viewport beneath fixed navigation, a floating white search/GPS panel, and one bottom Search [Category] action. The route passes a localized `continueLabel` to `LocationPicker` using the `findCategory` translation and existing category names. Choosing a suggestion, GPS point, or map pin immediately selects the customer point; no separate confirmation is needed. The action opens `/mechanics` with validated coordinates. Back/change-location retains the pin. Merely opening the default map viewport does not select a location.
 
 ST_DWithin enforces exactly 500 metres. Service and simulated verification filter the query. Ordering is distinct earned badges descending, geographic distance ascending, then ID. Pages contain 20 records. Longitude is the first ST_MakePoint argument. No online-presence condition is used.
+
+`ProviderCard` renders each `/mechanics` result using only `PublicProvider` fields. Its reference-based horizontal layout has a cover photo/initial fallback, provider name, public area/phone icon rows, existing colour/grey `BadgeArtwork` and an Urmi Call button. Cards have a fixed height of 196 px on phones and 240 px at widths of 600 px or more. A reserved two-line area slot uses native `numberOfLines`/tail ellipsis while retaining the full area as its accessible label. Single-line name/phone and a non-wrapping footer keep Call visible within that height. Only the 4 px Urmi bottom divider remains, matching the service-card border. The visible Call label is localized; its accessible label includes the provider's name. The screen retains `Linking.openURL("tel:" + provider.phone)` and the existing error notice, request/loading/retry and pagination behavior. The card's navy name uses the existing local heading fonts without changing shared typography. No API, search, private-address rule or dependency changed.
 
 Nominatim searches addresses, not the provider database. Explicit profile-form place searches and signup's selected-coordinate reverse lookups issue requests; typing alone does not. Reverse lookups use neighborhood-level zoom 14 and may return the nearest mapped area rather than an exact address. Results are cached for 24 hours; one singleton serializes request starts at least 1.1 seconds apart. Coordination is per API instance; hosting multiple instances requires shared coordination or a different service.
 

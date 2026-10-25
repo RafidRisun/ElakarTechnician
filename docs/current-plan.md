@@ -1,5 +1,13 @@
 # Current plan: Elakar Technician portfolio demo
 
+## Completed: provider list card reference (2026-10-26)
+
+Owner refinement: fixed card heights (196 px phones/240 px wider screens), two-line location ellipsis with full accessible area text, Urmi Call button and a service-style 4 px Urmi bottom border only. Reserved location space and a single-row badge/Call footer keep the button visible with long content. TypeScript, lint, web export and 96 bilingual browser checks pass, including identical heights for short/long content, two-line truncation, border/button colour, footer bounds and the existing call/pagination/photo behavior. Updated screenshots/logs are under `.local/provider-card/refinement-*` and `.local/provider-card/card-*.png`; physical-phone rendering remains unverified. This supersedes the dark-button/outer-border styling below.
+
+The owner supplied a horizontal provider-card reference. `ProviderCard` now presents the actual provider photo/name/public area/phone, two existing badge artworks and a dark Call action, with colour/grey earned states and initial fallback for missing/failed photos. The list's search, ranking, pagination and dial/error behavior stay connected to the existing API. Bengali-first/English support and private-address boundaries remain.
+
+TypeScript, lint and web export pass. All 56 browser checks pass at 320, 390, 686 and 1280 px in both languages, covering reference layout, long text, badges, photo fallback, pagination and the exact `tel:` navigation request. Phone-size and reference-width screenshots were inspected. The live Expo58 iOS bundle includes the new card and LAN API, excluding the temporary test API. Logs/screenshots are under `.local/provider-card`. Physical-phone rendering and external dialer launch remain unverified.
+
 ## Module control refinement (2026-10-26)
 
 The owner removed the app logo from the module top bar and requested a named next step instead of Continue. The module now uses Start Lesson N / Start Quiz N from the existing server-progress boundary, with Bengali text/digits and combined quiz numbering preserved. At 100% it uses Unlock your badge, or Done for an earned badge. The shared header's unused logo option is removed; Back/language controls and the badge artwork remain.

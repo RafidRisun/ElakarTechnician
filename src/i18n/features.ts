@@ -13,10 +13,13 @@ export const featureEn = {
   moduleCompleted: "Completed",
   modulePending: "Pending",
   moduleProgressHelp: "Continue your progress to 100% to unlock the badge!",
-  moduleCompleteHelp: "All lessons and quizzes complete! Continue to unlock your badge.",
-  moduleEarnedHelp: "All lessons and quizzes complete. Your badge is on your profile!",
+  moduleCompleteHelp:
+    "All lessons and quizzes complete! Continue to unlock your badge.",
+  moduleEarnedHelp:
+    "All lessons and quizzes complete. Your badge is on your profile!",
   moduleReviewHelp: "Complete the current lessons and quizzes to reach 100%.",
-  moduleAwardUnavailable: "Your badge status could not be confirmed. Refresh to try again.",
+  moduleAwardUnavailable:
+    "Your badge status could not be confirmed. Refresh to try again.",
   moduleStartLesson: "Start Lesson {number}",
   moduleStartQuiz: "Start Quiz {number}",
   moduleDone: "Done",
@@ -25,7 +28,8 @@ export const featureEn = {
   presentAddress: "Present address",
   permanentAddress: "Permanent address",
   optionalWorkshopAddress: "Workshop address (optional)",
-  privateDetailsHelp: "These details are private. Customers only see your approximate area.",
+  privateDetailsHelp:
+    "These details are private. Customers only see your approximate area.",
   birthDateHelp: "Choose your date of birth. Future dates are unavailable.",
   chooseBirthDate: "Choose a date",
   confirmDate: "Confirm date",
@@ -35,13 +39,17 @@ export const featureEn = {
   signupProgress: "Step {step} of {total}",
   signupServiceHelp: "Choose the service you want to provide.",
   signupLocationContinue: "Confirm location and continue",
-  signupPinSelected: "Location selected. Move the pin to adjust your service location.",
+  signupPinSelected:
+    "Location selected. Move the pin to adjust your service location.",
   signupAreaLoading: "Finding your area…",
-  signupAreaUnavailable: "Could not find an area for this location. Try again or choose another pin.",
+  signupAreaUnavailable:
+    "Could not find an area for this location. Try again or choose another pin.",
   signupPhotoTitle: "Add a profile photo",
-  signupPhotoHelp: "Help nearby customers recognize you. You can skip this and add a photo later.",
+  signupPhotoHelp:
+    "Help nearby customers recognize you. You can skip this and add a photo later.",
   signupPhotoPreview: "Selected profile photo",
-  signupPhotoRetry: "Your account is created. Retry the photo upload or skip to your profile.",
+  signupPhotoRetry:
+    "Your account is created. Retry the photo upload or skip to your profile.",
   signupSkip: "Skip",
   loading: "Loading…",
   retry: "Try again",
@@ -94,8 +102,10 @@ export const featureEn = {
   profileHidden: "Complete simulated verification to appear in nearby search.",
   editProfile: "Edit Profile",
   fullProfileTitle: "Full Profile",
-  profilePhotoSaveHelp: "Your selected photo is a preview. Save changes to update your profile and photo.",
-  profilePhotoPartial: "Your profile details were saved, but the photo could not be saved. Try saving again.",
+  profilePhotoSaveHelp:
+    "Your selected photo is a preview. Save changes to update your profile and photo.",
+  profilePhotoPartial:
+    "Your profile details were saved, but the photo could not be saved. Try saving again.",
   profileChangeLocation: "Change Location",
   profileLocationContinue: "Use this location",
   addPhoto: "Choose profile photo",
@@ -118,12 +128,17 @@ export const featureEn = {
   learningRules:
     "Review lessons in order and pass each lesson group's quiz with at least 80%. After all groups pass, simulate a BDT 200 bKash payment per badge.",
   courseQuizCount: "{groups} quizzes · {questions} questions in total",
-  groupQuizContext: "Next quiz: {title} · covers {count} lessons. Pass it before continuing.",
-  quizReviewRequired: "Review this quiz group's lessons in order before starting the quiz.",
-  groupFailedDetail: "At least 80% is needed. Review this quiz group's lessons before another attempt.",
+  groupQuizContext:
+    "Next quiz: {title} · covers {count} lessons. Pass it before continuing.",
+  quizReviewRequired:
+    "Review this quiz group's lessons in order before starting the quiz.",
+  groupFailedDetail:
+    "At least 80% is needed. Review this quiz group's lessons before another attempt.",
   continueLearning: "Continue lessons",
-  groupPassedDetail: "Quiz passed! Return to the module to see your progress and continue.",
-  courseCompleted: "All course quizzes are passed. Return to your profile to view your badge or complete a pending simulated payment.",
+  groupPassedDetail:
+    "Quiz passed! Return to the module to see your progress and continue.",
+  courseCompleted:
+    "All course quizzes are passed. Return to your profile to view your badge or complete a pending simulated payment.",
   reloadCourse: "Reload course",
   lessonCount: "{count} lessons",
   reviewLessons: "Review lessons",
@@ -159,8 +174,10 @@ export const featureBn: Record<keyof typeof featureEn, string> = {
   moduleProgressHelp: "ব্যাজ অর্জন করতে আপনার অগ্রগতি ১০০% পর্যন্ত নিয়ে যান!",
   moduleCompleteHelp: "সব পাঠ ও কুইজ সম্পন্ন! ব্যাজ অর্জন করতে এগিয়ে যান।",
   moduleEarnedHelp: "সব পাঠ ও কুইজ সম্পন্ন। আপনার ব্যাজ প্রোফাইলে দেখা যাচ্ছে!",
-  moduleReviewHelp: "১০০% অগ্রগতিতে পৌঁছাতে বর্তমান পাঠ ও কুইজগুলো সম্পন্ন করুন।",
-  moduleAwardUnavailable: "ব্যাজের অবস্থা নিশ্চিত করা যায়নি। আবার লোড করে চেষ্টা করুন।",
+  moduleReviewHelp:
+    "১০০% অগ্রগতিতে পৌঁছাতে বর্তমান পাঠ ও কুইজগুলো সম্পন্ন করুন।",
+  moduleAwardUnavailable:
+    "ব্যাজের অবস্থা নিশ্চিত করা যায়নি। আবার লোড করে চেষ্টা করুন।",
   moduleStartLesson: "পাঠ {number} শুরু করুন",
   moduleStartQuiz: "কুইজ {number} শুরু করুন",
   moduleDone: "সম্পন্ন",
@@ -169,7 +186,8 @@ export const featureBn: Record<keyof typeof featureEn, string> = {
   presentAddress: "বর্তমান ঠিকানা",
   permanentAddress: "স্থায়ী ঠিকানা",
   optionalWorkshopAddress: "ওয়ার্কশপের ঠিকানা (ঐচ্ছিক)",
-  privateDetailsHelp: "এই তথ্য ব্যক্তিগত থাকবে। গ্রাহক শুধু আপনার আনুমানিক এলাকা দেখবেন।",
+  privateDetailsHelp:
+    "এই তথ্য ব্যক্তিগত থাকবে। গ্রাহক শুধু আপনার আনুমানিক এলাকা দেখবেন।",
   birthDateHelp: "আপনার জন্মতারিখ বেছে নিন। ভবিষ্যতের তারিখ বাছাই করা যাবে না।",
   chooseBirthDate: "তারিখ বেছে নিন",
   confirmDate: "তারিখ নিশ্চিত করুন",
@@ -181,11 +199,14 @@ export const featureBn: Record<keyof typeof featureEn, string> = {
   signupLocationContinue: "অবস্থান নিশ্চিত করে এগিয়ে যান",
   signupPinSelected: "অবস্থান বেছে নেওয়া হয়েছে। সেবার অবস্থান বদলাতে পিন সরান।",
   signupAreaLoading: "আপনার এলাকা খোঁজা হচ্ছে…",
-  signupAreaUnavailable: "এই অবস্থানের এলাকা পাওয়া যায়নি। আবার চেষ্টা করুন অথবা অন্য জায়গায় পিন বসান।",
+  signupAreaUnavailable:
+    "এই অবস্থানের এলাকা পাওয়া যায়নি। আবার চেষ্টা করুন অথবা অন্য জায়গায় পিন বসান।",
   signupPhotoTitle: "প্রোফাইলের ছবি যোগ করুন",
-  signupPhotoHelp: "কাছাকাছি গ্রাহকদের আপনাকে চিনতে সাহায্য করুন। চাইলে এখন এড়িয়ে গিয়ে পরে ছবি যোগ করতে পারেন।",
+  signupPhotoHelp:
+    "কাছাকাছি গ্রাহকদের আপনাকে চিনতে সাহায্য করুন। চাইলে এখন এড়িয়ে গিয়ে পরে ছবি যোগ করতে পারেন।",
   signupPhotoPreview: "প্রোফাইলের জন্য নির্বাচিত ছবি",
-  signupPhotoRetry: "আপনার অ্যাকাউন্ট তৈরি হয়েছে। ছবি আপলোড আবার চেষ্টা করুন অথবা এড়িয়ে গিয়ে প্রোফাইলে যান।",
+  signupPhotoRetry:
+    "আপনার অ্যাকাউন্ট তৈরি হয়েছে। ছবি আপলোড আবার চেষ্টা করুন অথবা এড়িয়ে গিয়ে প্রোফাইলে যান।",
   signupSkip: "এড়িয়ে যান",
   loading: "লোড হচ্ছে…",
   retry: "আবার চেষ্টা করুন",
@@ -221,8 +242,7 @@ export const featureBn: Record<keyof typeof featureEn, string> = {
   nearbyOrder:
     "বেশি অর্জিত ব্যাজ আগে, এরপর কাছের জন। অফলাইন থাকলেও প্রোফাইল পাওয়া যায়।",
   noProviders: "৫০০ মিটারের মধ্যে কাউকে পাওয়া যায়নি",
-  noProvidersDetail:
-    "অন্য সেবা বা নতুন লোকেশন বেছে নিয়ে আবার চেষ্টা করুন।",
+  noProvidersDetail: "অন্য সেবা বা নতুন লোকেশন বেছে নিয়ে আবার চেষ্টা করুন।",
   findNearby: "টেকনিশিয়ান খুঁজুন",
   findCategory: "{category} খুঁজুন",
   changeLocation: "অনুসন্ধানের অবস্থান বদলান",
@@ -237,8 +257,10 @@ export const featureBn: Record<keyof typeof featureEn, string> = {
   profileHidden: "অনুসন্ধানে আসতে ফোন যাচাইয়ের অনুকরণ সম্পন্ন করুন।",
   editProfile: "প্রোফাইল সম্পাদনা",
   fullProfileTitle: "পুরো প্রোফাইল",
-  profilePhotoSaveHelp: "বেছে নেওয়া ছবিটি শুধু প্রিভিউ। প্রোফাইল ও ছবি আপডেট করতে পরিবর্তন সংরক্ষণ করুন।",
-  profilePhotoPartial: "প্রোফাইলের তথ্য সংরক্ষিত হয়েছে, কিন্তু ছবিটি সংরক্ষণ করা যায়নি। আবার সংরক্ষণ করার চেষ্টা করুন।",
+  profilePhotoSaveHelp:
+    "বেছে নেওয়া ছবিটি শুধু প্রিভিউ। প্রোফাইল ও ছবি আপডেট করতে পরিবর্তন সংরক্ষণ করুন।",
+  profilePhotoPartial:
+    "প্রোফাইলের তথ্য সংরক্ষিত হয়েছে, কিন্তু ছবিটি সংরক্ষণ করা যায়নি। আবার সংরক্ষণ করার চেষ্টা করুন।",
   profileChangeLocation: "অবস্থান পরিবর্তন করুন",
   profileLocationContinue: "এই অবস্থান ব্যবহার করুন",
   addPhoto: "প্রোফাইলের ছবি বেছে নিন",
@@ -261,12 +283,17 @@ export const featureBn: Record<keyof typeof featureEn, string> = {
   learningRules:
     "ক্রম অনুযায়ী পাঠ পড়ুন এবং প্রতিটি পাঠগুচ্ছের কুইজে অন্তত ৮০% নম্বর পান। সব কুইজ পাস করার পর প্রতি ব্যাজে ২০০ টাকার বিকাশ পেমেন্টের অনুকরণ সম্পন্ন করুন।",
   courseQuizCount: "{groups}টি কুইজ · মোট {questions}টি প্রশ্ন",
-  groupQuizContext: "পরের কুইজ: {title} · {count}টি পাঠ নিয়ে। এগোতে এই কুইজ পাস করুন।",
-  quizReviewRequired: "কুইজ শুরু করার আগে এই পাঠগুচ্ছের পাঠগুলো ক্রম অনুযায়ী পড়ুন।",
-  groupFailedDetail: "অন্তত ৮০% নম্বর প্রয়োজন। আবার চেষ্টা করার আগে এই কুইজের পাঠগুলো পড়ুন।",
+  groupQuizContext:
+    "পরের কুইজ: {title} · {count}টি পাঠ নিয়ে। এগোতে এই কুইজ পাস করুন।",
+  quizReviewRequired:
+    "কুইজ শুরু করার আগে এই পাঠগুচ্ছের পাঠগুলো ক্রম অনুযায়ী পড়ুন।",
+  groupFailedDetail:
+    "অন্তত ৮০% নম্বর প্রয়োজন। আবার চেষ্টা করার আগে এই কুইজের পাঠগুলো পড়ুন।",
   continueLearning: "পরের পাঠ পড়ুন",
-  groupPassedDetail: "কুইজে উত্তীর্ণ হয়েছেন! অগ্রগতি দেখতে ও এগিয়ে যেতে মডিউলে ফিরুন।",
-  courseCompleted: "কোর্সের সব কুইজ পাস করেছেন। ব্যাজ দেখতে বা অসম্পূর্ণ পেমেন্টের অনুকরণ শেষ করতে প্রোফাইলে ফিরুন।",
+  groupPassedDetail:
+    "কুইজে উত্তীর্ণ হয়েছেন! অগ্রগতি দেখতে ও এগিয়ে যেতে মডিউলে ফিরুন।",
+  courseCompleted:
+    "কোর্সের সব কুইজ পাস করেছেন। ব্যাজ দেখতে বা অসম্পূর্ণ পেমেন্টের অনুকরণ শেষ করতে প্রোফাইলে ফিরুন।",
   reloadCourse: "কোর্স আবার লোড করুন",
   lessonCount: "{count}টি পাঠ",
   reviewLessons: "পাঠ পর্যালোচনা করুন",
@@ -286,11 +313,23 @@ export const featureBn: Record<keyof typeof featureEn, string> = {
   mapAttribution: "জায়গা অনুসন্ধান: Nominatim · © OpenStreetMap contributors",
 };
 export const errorMessages: Record<string, [string, string]> = {
-  invalid_present_address: ["Enter a present address of 2–500 characters.", "২–৫০০ অক্ষরে বর্তমান ঠিকানা লিখুন।"],
-  invalid_permanent_address: ["Enter a permanent address of 2–500 characters.", "২–৫০০ অক্ষরে স্থায়ী ঠিকানা লিখুন।"],
-  invalid_workshop_address: ["Leave workshop address empty or use 2–500 characters.", "ওয়ার্কশপের ঠিকানা খালি রাখুন অথবা ২–৫০০ অক্ষরে লিখুন।"],
+  invalid_present_address: [
+    "Enter a present address of 2–500 characters.",
+    "২–৫০০ অক্ষরে বর্তমান ঠিকানা লিখুন।",
+  ],
+  invalid_permanent_address: [
+    "Enter a permanent address of 2–500 characters.",
+    "২–৫০০ অক্ষরে স্থায়ী ঠিকানা লিখুন।",
+  ],
+  invalid_workshop_address: [
+    "Leave workshop address empty or use 2–500 characters.",
+    "ওয়ার্কশপের ঠিকানা খালি রাখুন অথবা ২–৫০০ অক্ষরে লিখুন।",
+  ],
   invalid_gender: ["Choose your gender.", "আপনার লিঙ্গ বেছে নিন।"],
-  invalid_date_of_birth: ["Enter a valid date of birth in DD/MM/YYYY that is not in the future.", "দিন/মাস/বছর অনুযায়ী সঠিক জন্মতারিখ লিখুন। ভবিষ্যতের তারিখ দেওয়া যাবে না।"],
+  invalid_date_of_birth: [
+    "Enter a valid date of birth in DD/MM/YYYY that is not in the future.",
+    "দিন/মাস/বছর অনুযায়ী সঠিক জন্মতারিখ লিখুন। ভবিষ্যতের তারিখ দেওয়া যাবে না।",
+  ],
   photo_permission: [
     "Allow photo access to choose a picture.",
     "ছবি বেছে নিতে ছবির অনুমতি দিন।",
@@ -342,8 +381,14 @@ export const errorMessages: Record<string, [string, string]> = {
     "Review the required lessons before taking this quiz.",
     "এই কুইজ দেওয়ার আগে প্রয়োজনীয় পাঠগুলো পড়ুন।",
   ],
-  content_changed: ["The course has changed. Reload it to continue with the current lessons and questions.", "কোর্স পরিবর্তিত হয়েছে। বর্তমান পাঠ ও প্রশ্ন নিয়ে এগোতে কোর্স আবার লোড করুন।"],
-  quiz_group_required: ["Reload the course to open the next lesson group's quiz.", "পরের পাঠগুচ্ছের কুইজ খুলতে কোর্স আবার লোড করুন।"],
+  content_changed: [
+    "The course has changed. Reload it to continue with the current lessons and questions.",
+    "কোর্স পরিবর্তিত হয়েছে। বর্তমান পাঠ ও প্রশ্ন নিয়ে এগোতে কোর্স আবার লোড করুন।",
+  ],
+  quiz_group_required: [
+    "Reload the course to open the next lesson group's quiz.",
+    "পরের পাঠগুচ্ছের কুইজ খুলতে কোর্স আবার লোড করুন।",
+  ],
   quiz_not_passed: [
     "Pass all required quizzes with at least 80% first.",
     "আগে প্রয়োজনীয় সব কুইজে অন্তত ৮০% পেয়ে পাস করুন।",
