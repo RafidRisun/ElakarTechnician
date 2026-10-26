@@ -39,7 +39,7 @@ public static class LearningEndpoints
         });
         api.MapGet("/courses/{badge}",async(string badge,HttpContext ctx,Database db,ICourseCatalog catalog)=>{
             var id=SessionService.Current(ctx);
-            var c=catalog.Get(badge,(await db.Profile(id)).Service);
+            var c=await catalog.Get(badge,(await db.Profile(id)).Service);
             var progress=await db.Scalar<int>("SELECT completed FROM lesson_progress WHERE provider_id=$1 AND course_key=$2",id,c.Key);
             await using var connection=await db.Source.OpenConnectionAsync();
             var passes=await Passes(connection,id,c);
@@ -52,7 +52,7 @@ public static class LearningEndpoints
                 passPercent=80,passScore=8,priceBdt=200};
         });
         api.MapPost("/courses/{badge}/lessons/{index:int}",async(string badge,int index,string? revision,HttpContext ctx,Database db,ICourseCatalog catalog)=>{
-            var id=SessionService.Current(ctx);var c=catalog.Get(badge,(await db.Profile(id)).Service);
+            var id=SessionService.Current(ctx);var c=await catalog.Get(badge,(await db.Profile(id)).Service);
             Revision(c,revision);
             if(index<0 || index>=c.Lessons.Length)throw new ApiError(400,"invalid_request");
             await using var connection=await db.Source.OpenConnectionAsync();
@@ -72,7 +72,7 @@ public static class LearningEndpoints
             await tx.CommitAsync();return new {completed=next};
         });
         api.MapPost("/courses/{badge}/quizzes/{quizId}",async(string badge,string quizId,AnswersRequest request,HttpContext ctx,Database db,ICourseCatalog catalog)=>{
-            var id=SessionService.Current(ctx);var c=catalog.Get(badge,(await db.Profile(id)).Service);
+            var id=SessionService.Current(ctx);var c=await catalog.Get(badge,(await db.Profile(id)).Service);
             Revision(c,request.Revision);
             var quiz=c.SchemaVersion==2?c.Quizzes!.FirstOrDefault(q=>q.Id==quizId):null;
             if(quiz is null)throw new ApiError(404,"not_found");
@@ -113,7 +113,7 @@ public static class LearningEndpoints
             return Results.Ok(new LearningAttempt(attempt,badge,score,passed,false,200,total,quizId,qualifies));
         });
         api.MapPost("/courses/{badge}/quiz",async(string badge,AnswersRequest request,HttpContext ctx,Database db,ICourseCatalog catalog)=>{
-            var id=SessionService.Current(ctx);var c=catalog.Get(badge,(await db.Profile(id)).Service);
+            var id=SessionService.Current(ctx);var c=await catalog.Get(badge,(await db.Profile(id)).Service);
             if(c.SchemaVersion!=1)throw new ApiError(409,"quiz_group_required");
             if(request.Answers is null || request.Answers.Length!=10 || request.Answers.Any(a=>a is <0 or >3))
                 throw new ApiError(400,"answer_all");

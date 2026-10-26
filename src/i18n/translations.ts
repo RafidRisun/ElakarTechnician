@@ -1,7 +1,9 @@
 import { featureBn, featureEn } from './features';
+import { adminBn, adminEn } from './admin';
 export type Language = 'bn' | 'en';
 
 const en = {
+  ...adminEn,
   ...featureEn,
   back: 'Go back',
   brand: 'Elakar Technician',
@@ -113,6 +115,7 @@ const en = {
 export type TranslationKey = keyof typeof en;
 
 const bn: Record<TranslationKey, string> = {
+  ...adminBn,
   ...featureBn,
   back: 'পেছনে যান',
   brand: 'এলাকার টেকনিশিয়ান',

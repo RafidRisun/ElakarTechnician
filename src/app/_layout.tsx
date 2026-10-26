@@ -32,7 +32,7 @@ export default function RootLayout() {
           screenOptions={({ route }) => ({
             animation: "slide_from_right",
             contentStyle: { backgroundColor: "#ffffff" },
-            headerShown: route.name !== "index",
+            headerShown: route.name !== "index" && route.name !== "admin",
             headerTransparent: false,
             header: () => <TopNavigation showBack={route.name !== "choose"} />,
           })}

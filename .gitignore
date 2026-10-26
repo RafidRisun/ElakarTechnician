@@ -54,3 +54,6 @@ dist-native/
 
 # Locally built Windows development launcher
 /Start Elakar Technician.exe
+
+# Runtime curriculum images uploaded through the admin dashboard
+backend/ElakarTechnician.Api/wwwroot/course-assets/admin-*.png

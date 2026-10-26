@@ -17,8 +17,8 @@ public sealed record Course(string Badge, string Service, string Title, string T
 }
 public interface ICourseCatalog
 {
-    Course[] Courses { get; }
-    Course Get(string badge, string service);
+    Task<Course[]> All();
+    Task<Course> Get(string badge, string service);
 }
 public sealed partial class CourseCatalog : ICourseCatalog
 {
@@ -79,11 +79,12 @@ public sealed partial class CourseCatalog : ICourseCatalog
             if(!valid) throw new InvalidDataException("Invalid course content. See docs/course-content.md.");
         }
     }
-    public Course Get(string badge,string service)
+    public Task<Course[]> All() => Task.FromResult(Courses);
+    public Task<Course> Get(string badge,string service)
     {
         Rules.Badge(badge);
-        return Courses.FirstOrDefault(c=>c.Badge==badge && c.Service==service)
+        return Task.FromResult(Courses.FirstOrDefault(c=>c.Badge==badge && c.Service==service)
             ?? Courses.FirstOrDefault(c=>c.Badge==badge && c.Service=="all")
-            ?? throw new ApiError(404,"content_not_ready");
+            ?? throw new ApiError(404,"content_not_ready"));
     }
 }

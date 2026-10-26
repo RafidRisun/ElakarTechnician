@@ -176,7 +176,11 @@ try:
     check(req('/attempts/' + old_attempt, token=foreign)['qualifiesBadge'], 'legacy attempt defaults retain eligibility')
     stop()
     changed = copy.deepcopy(course); changed['lessons'][0]['blocks'][1]['text'] = 'Updated safe lesson.'
-    content.write_text(json.dumps([changed]), encoding='utf-8'); start()
+    content.write_text(json.dumps([changed]), encoding='utf-8')
+    # Explicit replacement of only the catalog fixture in this disposable DB.
+    # Real publication/revision behavior is covered by test-course-admin.py.
+    sql('TRUNCATE courses CASCADE; DELETE FROM course_catalog_imports')
+    start()
     updated = req('/courses/fundamental', token=token)
     check(updated['revision'] != rev and updated['completed'] == 0 and updated['passedQuizIds'] == [], 'changed revision starts separate learning progress')
     req(f'/courses/fundamental/lessons/0?revision={rev}', {}, token, 409)

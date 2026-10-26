@@ -263,6 +263,9 @@ try:
     question = {"questionText": "Fixture: choose zero", "questionBn": "পরীক্ষা: শূন্য বাছুন", "options": ["0", "1", "2", "3"], "optionsBn": ["০", "১", "২", "৩"], "answer": 0}
     content.write_text(json.dumps([{"badge": badge, "service": "all", "title": "Test fixture only", "titleBn": "শুধু পরীক্ষার উপকরণ",
         "lessons": [lesson, lesson], "questions": [question.copy() for _ in range(10)]} for badge in ("fundamental", "safety")]), encoding="utf-8")
+    # Only this disposable DB changes bootstrap catalogs mid-test. Normal restarts
+    # never reread JSON after the database's one-time import marker is recorded.
+    sql("TRUNCATE courses CASCADE; DELETE FROM course_catalog_imports")
     start()
     course = get("/courses/fundamental", far["token"])
     check(all("answer" not in q for q in course["questions"]), "quiz answers are not sent to clients")
@@ -303,6 +306,7 @@ try:
     stop()
     shipping = json.loads((api_dir / "Content/courses.json").read_text(encoding="utf-8-sig"))
     content.write_text(json.dumps(shipping, ensure_ascii=False), encoding="utf-8")
+    sql("TRUNCATE courses CASCADE; DELETE FROM course_catalog_imports")
     start()
     check(get("/health")["courseCount"] == len(shipping), "published shipping catalog validates and loads its actual course count")
     print(f"\n{checks} integration checks passed against PostgreSQL/PostGIS.", flush=True)

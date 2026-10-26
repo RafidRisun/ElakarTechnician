@@ -1,8 +1,10 @@
-# Author bilingual course content
+# Maintain bilingual course content
 
-The backend [catalog](../backend/ElakarTechnician.Api/Content/courses.json) publishes five complete bilingual courses: shared Common Safety and Electrician, Refrigerator, AC and TV fundamentals. Together they contain 22 lessons, 17 explicitly grouped quizzes, 140 questions and 21 original trade diagrams. Common Safety is an awareness module, not a qualification for electrical or refrigerant work. See [source coverage and corrections](course-sources.md) and the [trade editorial audit](course-trade-audit.md).
+The initial [catalog archive](../backend/ElakarTechnician.Api/Content/courses.json) contains five complete bilingual courses: shared Common Safety and Electrician, Refrigerator, AC and TV fundamentals. That original release has 22 lessons, 17 explicitly grouped quizzes, 140 questions and 21 original trade diagrams. Common Safety is an awareness module, not a qualification for electrical or refrigerant work. See [source coverage and corrections](course-sources.md) and the [trade editorial audit](course-trade-audit.md).
 
-The runtime reads validated schema2 JSON through `ICourseCatalog`. A later database/admin publisher can replace the file provider without moving curriculum into screens. There is no admin interface in this release.
+The runtime now reads published courses from PostgreSQL through `ICourseCatalog`. Use the separate [Course Studio admin dashboard](admin-dashboard.md) at `/admin` to add/edit lessons, rich blocks, images and quizzes, save drafts, preview both languages and publish. The existing catalog is imported once with identical revision keys and retained as an archive/bootstrap input; ordinary maintenance requires no JSON editing.
+
+The sections below document the archival/bootstrap format and developer fixture validators. Editing the archive after its first import does not overwrite live database content.
 
 ## Create a draft outside the published catalog
 
@@ -76,7 +78,7 @@ npm run content:validate
 
 The Node publication check requires the released Common Safety module, validates every schema2 course's bilingual fields, option counts, ordered coverage and referenced asset files, and binds the 15 released safety answer choices to reviewed bilingual outcomes. It permits additional complete courses. The trade release check additionally binds the four published trade courses to the source lesson/group/question coverage and reviewed diagram hashes in `docs/course-publication-manifest.json`; update that manifest deliberately when a later source revision changes coverage or illustrations. Update those outcome checks and the source audit deliberately if changing a safety question. Automated checks cannot establish semantic translation quality or safety: editorial review remains required. The backend command independently validates the runtime schema, IDs and groups. Legacy schema1 fixtures remain supported by the backend, but new published courses use schema2.
 
-Restart the API after publication; the file is loaded and validated at startup. Reload/reopen the course in the app. Its revision is a content hash: changed content starts separate lesson/group progress, and stale screen submissions must reload. Existing earned badges and eligible pending attempts remain saved. Never reset accounts or progress as a publication shortcut.
+The file is read only for the database's first transactional import (including an empty import); a marker prevents subsequent restarts from overwriting edits. Publish live changes through Course Studio. They take effect immediately without restarting the API. Reload/reopen a learner course to fetch its published revision. Revisions are content hashes: changed content starts separate lesson/group progress, and stale submissions must reload. Existing earned badges and eligible pending attempts remain saved. Never reset accounts or progress as a publication shortcut.
 
 ## Check the learner flow
 

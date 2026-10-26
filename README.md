@@ -10,6 +10,8 @@ Services: Electrician, Fridge Mechanic, AC Mechanic, and TV Mechanic. Maps use O
 
 ## Start with the Windows launcher
 
+Lessons and quizzes are maintained in the separate **[Course Studio admin dashboard](docs/admin-dashboard.md)** at the launcher's LAN web address plus `/admin` (currently `http://192.168.68.105:8081/admin`). Use that hostname on the PC too, so it matches the configured API for browser cookies. The live catalog and drafts are in PostgreSQL. The original JSON is imported once with unchanged revision hashes; later edits use bilingual forms, image uploads, preview, Save draft and Publish. Run `npm run admin:create -- admin` once to create a separate admin account; its initial credentials are written only to ignored `.local/admin-first-login.txt`, and the first login requires changing the password. Provider logins cannot administer courses.
+
 Double-click **Start Elakar Technician.exe** in this project folder. Keep it beside `package.json`. The window starts/reuses the persistent local database, builds and runs the backend, starts Expo Go and shows the QR code. It detects the PC's current LAN address automatically. Connect your phone to the same network and use Expo Go SDK 58 with the same Expo account as the CLI.
 
 Keep the launcher window open, or minimize it. **Stop** or closing the window stops only API/Expo processes started by that launcher; already-running servers and the database stay running. Opening the executable again focuses the existing window. Startup failures are shown in the window with a log under `.local/launcher/logs`.
