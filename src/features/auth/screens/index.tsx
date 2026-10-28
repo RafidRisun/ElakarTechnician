@@ -106,6 +106,7 @@ function Credentials() {
       {mode === "signup" && (
         <Field
           label={t("fullName")}
+          icon="name"
           value={draft.name}
           onChangeText={(name) => update({ name })}
           maxLength={100}
@@ -115,6 +116,7 @@ function Credentials() {
       )}
       <Field
         label={t("phoneNumber")}
+        icon="phone"
         placeholder="01XXXXXXXXX"
         value={draft.phone}
         onChangeText={(phone) => update({ phone })}
@@ -125,6 +127,7 @@ function Credentials() {
       />
       <Field
         label={t("password")}
+        icon="password"
         placeholder={t("passwordHint")}
         value={draft.password}
         onChangeText={(password) => update({ password })}
@@ -137,6 +140,7 @@ function Credentials() {
       {mode === "signup" && (
         <Field
           label={t("confirmPassword")}
+          icon="confirmPassword"
           value={draft.confirmPassword}
           onChangeText={(confirmPassword) => update({ confirmPassword })}
           secureTextEntry

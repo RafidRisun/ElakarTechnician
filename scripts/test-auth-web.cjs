@@ -14,7 +14,7 @@ let browser, checks = 0;
 const check = (value, label) => { assert.ok(value, label); checks++; console.log('PASS ' + label); };
 const copy = {
   en: { signup: 'Sign up', signin: 'Sign in', name: 'Full name', phone: 'Phone number', password: 'Password', confirm: 'Confirm password', next: 'Continue', area: 'Approximate area', gps: 'Use my current location', locationNext: 'Confirm location and continue', photo: 'Choose profile photo', skip: 'Skip', finish: 'Create profile', mismatch: 'Passwords do not match.', back: 'Go back', service: 'Electrician', step: 'Step 1 of 5' },
-  bn: { signup: 'সাইন আপ', signin: 'সাইন ইন', name: 'পুরো নাম', phone: 'ফোন নম্বর', password: 'পাসওয়ার্ড', confirm: 'পাসওয়ার্ড নিশ্চিত করুন', next: 'পরবর্তী', area: 'আনুমানিক এলাকা', gps: 'আমার বর্তমান লোকেশন ব্যবহার করুন', locationNext: 'লোকেশন নিশ্চিত করে এগিয়ে যান', photo: 'প্রোফাইলের ছবি বেছে নিন', skip: 'এড়িয়ে যান', finish: 'প্রোফাইল তৈরি করুন', mismatch: 'পাসওয়ার্ড দুটি মিলছে না।', back: 'পেছনে যান', service: 'ইলেকট্রিশিয়ান', step: 'ধাপ ১ / ৫' },
+  bn: { signup: 'সাইন আপ', signin: 'সাইন ইন', name: 'পুরো নাম', phone: 'ফোন নম্বর', password: 'পাসওয়ার্ড', confirm: 'পাসওয়ার্ড কনফার্ম করুন', next: 'পরবর্তী', area: 'আনুমানিক এলাকা', gps: 'আমার বর্তমান লোকেশন ব্যবহার করুন', locationNext: 'লোকেশন কনফার্ম করে এগিয়ে যান', photo: 'প্রোফাইলের ছবি বেছে নিন', skip: 'এড়িয়ে যান', finish: 'প্রোফাইল তৈরি করুন', mismatch: 'পাসওয়ার্ড দুটি মিলছে না।', back: 'পেছনে যান', service: 'ইলেকট্রিশিয়ান', step: 'ধাপ ১ / ৫' },
 };
 // Each context has independent signup state plus switches that delay/fail requests. This
 // makes stale lookup, duplicate-submit and partial-photo-save races reproducible without users.
@@ -143,8 +143,8 @@ async function areaCases(language) {
 
   await page.route('**/api/places/suggest?*', route => route.fulfill({ json: [{ name: 'Gazipur search result', latitude: 24.01, longitude: 90.41 }] }));
   state.areaName = 'Gazipur, '.repeat(30);
-  await page.getByLabel(language === 'bn' ? 'Search a place' : 'জায়গা খুঁজুন', { exact: true }).fill('Gazipur');
-  await button(language === 'bn' ? 'Search' : 'খুঁজুন').click();
+  await page.getByLabel(language === 'bn' ? 'Search a place' : 'জায়গা সার্চ করুন', { exact: true }).fill('Gazipur');
+  await button(language === 'bn' ? 'Search' : 'সার্চ করুন').click();
   await button('Gazipur search result').click(); await button(switched.locationNext).click({ trial: true });
   check(state.areaRequests.at(-1).latitude === '24.01' && (await page.getByTestId('signup-detected-area').textContent()).length <= 160, 'search-result selection resolves an area within API length limits');
   await button(switched.locationNext).click(); await page.waitForURL('**/auth/photo');

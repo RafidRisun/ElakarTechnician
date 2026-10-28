@@ -3,11 +3,12 @@
  * screens provide saved/preview data and navigation callbacks; this module sends no writes.
  */
 import { Image } from "expo-image";
-import { Pressable, View } from "react-native";
+import { Pressable, useWindowDimensions, View } from "react-native";
 import tw from "twrnc";
 
 import { AppText as Text, colors, HeadingText } from "@/components/app-ui";
 import BadgeArtwork from "@/components/badge-artwork";
+import ContactIcon from "@/components/contact-icon";
 import Card from "@/components/ui/Card";
 import { useI18n } from "@/context/i18n-context";
 import { badgeDetails, categories, categoryLabel } from "@/data/app-data";
@@ -23,7 +24,14 @@ export function ProfileSummary({
   profile: ProviderProfile;
   photoPreview?: string;
 }) {
-  const { t, formatNumber } = useI18n();
+  const { width } = useWindowDimensions();
+  const wide = width >= 600;
+  const narrow = width < 360;
+  const detailStyle = {
+    color: "#192F3D",
+    fontSize: wide ? 24 : narrow ? 12 : 14,
+    lineHeight: wide ? 28 : 22,
+  };
 
   return (
     <View testID="profile-summary" style={tw`flex-row items-start gap-4`}>
@@ -41,25 +49,56 @@ export function ProfileSummary({
           </Text>
         </View>
       )}
-      <View style={tw`flex-1 min-w-0 gap-2`}>
-        <HeadingText accessibilityRole="header" style={tw`text-xl font-bold`}>
+      <View style={tw`flex-1 min-w-0 gap-1`}>
+        <HeadingText
+          accessibilityRole="header"
+          style={[
+            tw`font-bold`,
+            { fontSize: wide ? 26 : 20, lineHeight: wide ? 32 : 27 },
+          ]}
+        >
           {profile.name}
         </HeadingText>
-        {profile.badges.length > 0 && (
-          <View testID="profile-earned-badges" style={tw`flex-row gap-2`}>
-            {badgeOrder
-              .filter((badge) => profile.badges.includes(badge))
-              .map((badge) => (
-                <BadgeArtwork key={badge} badge={badge} earned size={26} />
-              ))}
+        <View style={tw`flex-row items-start gap-2`}>
+          <View style={tw`pt-1`}>
+            <ContactIcon kind="area" size={wide ? 20 : 16} />
           </View>
-        )}
-        <Text style={tw`text-sm text-gray-600 leading-5`}>{profile.area}</Text>
-        <Text style={tw`text-xs text-gray-600 leading-5`}>
-          {profile.badges.length
-            ? t("badgeCount", { count: formatNumber(profile.badges.length) })
-            : t("noBadges")}
-        </Text>
+          <Text
+            testID="profile-summary-area"
+            numberOfLines={1}
+            ellipsizeMode="tail"
+            accessibilityLabel={profile.area}
+            style={[detailStyle, tw`flex-1 min-w-0`]}
+          >
+            {profile.area}
+          </Text>
+        </View>
+        <View style={tw`flex-row items-start gap-2`}>
+          <View style={tw`pt-1`}>
+            <ContactIcon kind="phone" size={wide ? 20 : 16} />
+          </View>
+          <Text
+            testID="profile-summary-phone"
+            selectable
+            numberOfLines={1}
+            style={[detailStyle, tw`flex-1 min-w-0`]}
+          >
+            {profile.phone}
+          </Text>
+        </View>
+        <View
+          testID="profile-summary-badges"
+          style={tw`flex-row items-center gap-2 pt-1`}
+        >
+          {(["fundamental", "safety"] as const).map((badge) => (
+            <BadgeArtwork
+              key={badge}
+              badge={badge}
+              earned={profile.badges.includes(badge)}
+              size={wide ? 48 : 36}
+            />
+          ))}
+        </View>
       </View>
     </View>
   );

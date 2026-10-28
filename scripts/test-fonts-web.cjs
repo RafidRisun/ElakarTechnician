@@ -53,7 +53,7 @@ async function run() {
   const button = name => page.getByRole('button', { name, exact: true });
   const text = name => page.getByText(name, { exact: true });
   await page.goto(web + '/choose');
-  const bengaliTitle = text('টেকনিশিয়ান খুঁজুন');
+  const bengaliTitle = text('টেকনিশিয়ান সার্চ করুন');
   check(await bengaliTitle.evaluate(el => getComputedStyle(el).fontFamily.includes('LiSubhaLetterpress')), 'Bengali headings keep Li Subha Letterpress');
   // Repeated language toggles catch stale inherited styles after a language round trip.
   for (let round = 0; round < 2; round++) {

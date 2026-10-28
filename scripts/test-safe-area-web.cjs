@@ -30,7 +30,7 @@ async function run() {
   for (const language of ['bn', 'en']) {
     if (language === 'en') await page.getByRole('button', { name: 'ইংরেজিতে দেখুন', exact: true }).click();
     const languageButton = page.getByRole('button', { name: language === 'bn' ? 'ইংরেজিতে দেখুন' : 'বাংলায় দেখুন', exact: true });
-    const label = language === 'bn' ? 'ইলেকট্রিশিয়ান খুঁজুন' : 'Search Electrician';
+    const label = language === 'bn' ? 'ইলেকট্রিশিয়ান সার্চ করুন' : 'Search Electrician';
     const navigation = await languageButton.boundingBox();
     const panel = await page.getByTestId('location-search-panel').boundingBox();
     const action = await page.getByRole('button', { name: label, exact: true }).boundingBox();

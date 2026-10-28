@@ -1,4 +1,25 @@
-# Current plan: Elakar Technician portfolio demo
+# Current plan: Elakar Technician
+
+## Active roadmap: controlled pilot readiness (2026-10-29)
+
+The owner selected a controlled pilot with real users, SMS verification/recovery without email, and hosting on their VPS. VPS details will be supplied later. The repository review and prioritized [pilot roadmap](pilot-roadmap.md) are complete; implementation of its workstreams has not started. The roadmap records current safeguards, missing features, affected modules, acceptance criteria, launch gates and the later scaling path. Its priorities and proposed thresholds remain recommendations; vendors, real payment price/terms, distribution, budget and date are open.
+
+- [x] Inspect representative frontend/backend/data/security/test/deployment paths and record the current state.
+- [x] Record owner decisions and distinguish them from proposed implementation choices.
+- [x] Collect a current read-only npm audit: 9 flagged dependency entries (4 high, 5 low), including transitive propagation through Expo tooling. No automatic fixes or suggested SDK downgrade applied.
+- [ ] Agree on SMS/recovery policy, provider evaluation and pilot budget; obtain VPS details when available.
+- [ ] Write and implement the focused identity/SMS/recovery plan, with demo-account migration and abuse tests.
+- [ ] Prepare VPS deployment/security, backups/monitoring, operations/privacy and CI/device validation.
+- [ ] Resolve bKash merchant/store classification and implement real payment reconciliation before charging.
+- [ ] Benchmark pilot capacity; centralize limits/media/jobs before adding API instances.
+
+Planning verification: source/configuration/document review, npm audit/dependency-path inspection, official-source checks, documentation link existence and whitespace. No application tests, penetration/load/device tests, real SMS/payment calls or VPS inspection/deployment were performed in this review. Earlier completion evidence below is historical. The new roadmap governs next-milestone priorities; older scope/checklist sections are retained as implementation history.
+
+## Completed: form and profile information icons (2026-10-29)
+
+Added a shared semantic icon map with React Icons Feather SVGs on web and matching native Feather glyphs loaded dynamically through expo-font for Expo Go. Optional shared field/button icons cover login, registration, private details, profile editing, map search/area confirmation and photo selection. All nine Full Profile information rows have icons, and existing contact icons use the same renderer. The two dependencies provide browser SVGs and native font rendering without putting DOM elements in native bundles.
+
+Verification passes: 180 browser checks in Bengali/English at 320, 390 and 1280 px, including decorative accessible SVGs, unchanged input heights/password masking, birthdate controls, saved values and no account/profile writes; frontend unit contracts; lint; TypeScript; touched-source formatting; and web/Android/iOS Hermes exports. Both native exports include the exact Feather font asset. Representative bilingual form/profile screenshots were inspected; evidence is under `.local/info-icons` and `.local/info-icons-export`. Initial restricted-sandbox transport/Hermes checks were rerun successfully outside the sandbox. The owned temporary preview was stopped. Physical Expo Go rendering remains unverified.
 
 ## Completed: provider Back navigation after login (2026-10-28)
 

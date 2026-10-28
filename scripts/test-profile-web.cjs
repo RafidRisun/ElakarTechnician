@@ -47,7 +47,7 @@ async function run() {
   await page.getByText(profile.name, { exact: true }).waitFor();
   check(await button(page, 'পুরো প্রোফাইল দেখুন').count() === 1, 'overview links to a separate Full Profile route');
   check(await button(page, 'প্রোফাইল সম্পাদনা').count() === 1, 'overview offers direct editing');
-  check(await page.getByTestId('profile-earned-badges').count() === 0, 'new provider never displays an unearned badge in the summary');
+  check(await page.getByTestId('profile-summary-badges').getByRole('img', { name: / · (Locked|লক করা)$/ }).count() === 2 && await page.getByTestId('profile-summary-badges').getByRole('img', { name: / · (Earned|অর্জিত)$/ }).count() === 0, 'new provider summary shows two locked badges without invented awards');
   check(await button(page, 'আনলক করুন').count() === 2, 'both badges start locked for a new provider');
   check(await page.getByText('Private present fixture', { exact: true }).count() === 0, 'overview never exposes private fields');
   await button(page, 'পুরো প্রোফাইল দেখুন').click();
@@ -68,9 +68,9 @@ async function run() {
   // Reload from a changed fixture response to verify earned/locked artwork and responsive layout.
   profile = { ...profile, photoUrl: '/uploads/profile-fixture.png', badges: ['safety'] };
   await page.reload();
-  await page.getByTestId('profile-earned-badges').waitFor();
+  await page.getByTestId('profile-summary-badges').waitFor();
   await page.waitForFunction(() => Array.from(document.querySelectorAll('img')).every(img => img.complete && img.naturalWidth > 0));
-  check(await page.getByTestId('profile-earned-badges').locator('img').count() === 1, 'only the earned safety badge is shown next to the name');
+  check(await page.getByTestId('profile-summary-badges').getByRole('img', { name: / · (Earned|অর্জিত)$/ }).count() === 1 && await page.getByTestId('profile-summary-badges').getByRole('img', { name: / · (Locked|লক করা)$/ }).count() === 1, 'summary distinguishes earned safety and locked fundamental badges');
   check(await page.getByTestId('profile-badge-safety').getByRole('button').count() === 0 && await button(page, 'আনলক করুন').count() === 1, 'earned badge cannot be unlocked again');
   const lockedColours = await page.getByTestId('profile-badge-fundamental').locator('img').evaluate(img => {
     const canvas = document.createElement('canvas');
@@ -142,7 +142,7 @@ async function run() {
     presentAddress: undefined, permanentAddress: null, workshopAddress: undefined, gender: null, dateOfBirth: null };
   await page.goto(web + '/profile');
   await button(page, 'পুরো প্রোফাইল দেখুন').waitFor();
-  check(await page.getByTestId('profile-earned-badges').locator('img').count() === 2 && await button(page, 'আনলক করুন').count() === 0, 'both earned badges show without unlock actions');
+  check(await page.getByTestId('profile-summary-badges').getByRole('img', { name: / · (Earned|অর্জিত)$/ }).count() === 2 && await button(page, 'আনলক করুন').count() === 0, 'both earned badges show without unlock actions');
   check(await page.getByTestId('profile-selected-service').getByText('এসি টেকনিশিয়ান', { exact: true }).count() === 1, 'selected service follows the real provider category');
   check(await button(page, 'ডেমো যাচাই সম্পন্ন করুন').isVisible(), 'unverified provider can still access simulated verification');
   await button(page, 'পুরো প্রোফাইল দেখুন').click();

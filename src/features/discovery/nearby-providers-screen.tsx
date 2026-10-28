@@ -2,8 +2,8 @@
  * Adapts the service/pin URL into guest search results, pagination and direct
  * phone contact. Invalid route input returns to service or map selection before loading.
  */
-import { useNearbyProviders } from "./use-nearby-providers";
 import {
+  AppText,
   Button,
   Header,
   HeadingText,
@@ -11,16 +11,17 @@ import {
   AppText as Text,
 } from "@/components/app-ui";
 import { ErrorNotice, Loading } from "@/components/feedback";
-import { ProviderCard } from "@/features/discovery/provider-card";
 import { useI18n } from "@/context/i18n-context";
 import { categories, categoryLabel } from "@/data/app-data";
-import { useClientReady } from "@/hooks/use-client-ready";
 import { Point } from "@/domain/location";
+import { ProviderCard } from "@/features/discovery/provider-card";
+import { useClientReady } from "@/hooks/use-client-ready";
 import { pointFromParams } from "@/lib/location";
 import { Redirect, useLocalSearchParams, useRouter } from "expo-router";
 import { useMemo, useState } from "react";
 import { Linking, View } from "react-native";
 import tw from "twrnc";
+import { useNearbyProviders } from "./use-nearby-providers";
 
 export default function MechanicsScreen() {
   const { category, latitude, longitude } = useLocalSearchParams<{
@@ -82,6 +83,9 @@ function MechanicsResults({
         title={categoryLabel(service.name, language)}
         subtitle={t("nearbyTitle")}
       />
+      <AppText style={tw`text-xs text-gray-500 mb-4`}>
+        {t("mechanicsAvailable", { count: results?.items.length ?? 0 })}
+      </AppText>
       <Button
         label={t("changeLocation")}
         variant="secondary"

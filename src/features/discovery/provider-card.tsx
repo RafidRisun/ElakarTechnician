@@ -9,34 +9,13 @@ import tw from "twrnc";
 
 import { colors, AppText as Text } from "@/components/app-ui";
 import BadgeArtwork from "@/components/badge-artwork";
+import ContactIcon from "@/components/contact-icon";
 import { fontFamilies } from "@/constants/fonts";
 import { useI18n } from "@/context/i18n-context";
 import { PublicProvider } from "@/features/discovery/provider-model";
 import { photoUri } from "@/lib/api";
 
 const ink = "#192F3D";
-const icons = {
-  area: '<path d="M5 21V3h14l-5 5 5 5H5"/>',
-  phone:
-    '<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.5c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.8 2.1Z"/>',
-};
-
-function DetailIcon({
-  kind,
-  size,
-}: {
-  kind: keyof typeof icons;
-  size: number;
-}) {
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="${ink}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${icons[kind]}</svg>`;
-  return (
-    <Image
-      source={{ uri: "data:image/svg+xml;utf8," + encodeURIComponent(svg) }}
-      style={{ width: size, height: size }}
-      accessible={false}
-    />
-  );
-}
 
 export function ProviderCard({
   provider,
@@ -122,7 +101,7 @@ export function ProviderCard({
           ]}
         >
           <View style={tw`pt-1`}>
-            <DetailIcon kind="area" size={wide ? 20 : 16} />
+            <ContactIcon kind="area" size={wide ? 20 : 16} />
           </View>
           <Text
             testID="provider-area"
@@ -136,7 +115,7 @@ export function ProviderCard({
         </View>
         <View style={tw`flex-row items-start gap-2`}>
           <View style={tw`pt-1`}>
-            <DetailIcon kind="phone" size={wide ? 20 : 16} />
+            <ContactIcon kind="phone" size={wide ? 20 : 16} />
           </View>
           <Text
             selectable

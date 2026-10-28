@@ -19,7 +19,7 @@ import {
   View,
 } from "react-native";
 import tw from "twrnc";
-import { AppText, Button, colors, HeadingText } from "./app-ui";
+import { AppText, Button, colors, FieldLabel, HeadingText } from "./app-ui";
 import NativeDateTimePicker from "./birth-date-picker";
 
 export type BirthDateFieldProps = {
@@ -70,9 +70,7 @@ function BirthDateControl({
   );
   return (
     <View style={tw`mb-4`}>
-      <AppText style={tw`text-sm font-medium text-gray-700 mb-2`}>
-        {t("dateOfBirth")}
-      </AppText>
+      <FieldLabel label={t("dateOfBirth")} icon="birthDate" />
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={t("dateOfBirth")}

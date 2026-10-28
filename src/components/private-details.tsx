@@ -6,8 +6,10 @@ import { useI18n } from "@/context/i18n-context";
 import { PrivateDetailsDraft } from "@/lib/private-details";
 import { Pressable, View } from "react-native";
 import tw from "twrnc";
-import { AppText, colors, Field } from "./app-ui";
+import { AppText, colors, Field, FieldLabel } from "./app-ui";
 import BirthDateField from "./birth-date-field";
+import InfoIcon from "./info-icon";
+import type { InfoIconName } from "./info-icon.types";
 
 export function PrivateDetailsForm({
   value,
@@ -28,6 +30,7 @@ export function PrivateDetailsForm({
       </AppText>
       <Field
         label={t("presentAddress")}
+        icon="presentAddress"
         value={value.presentAddress}
         onChangeText={(presentAddress) => onChange({ presentAddress })}
         multiline
@@ -36,6 +39,7 @@ export function PrivateDetailsForm({
       />
       <Field
         label={t("permanentAddress")}
+        icon="permanentAddress"
         value={value.permanentAddress}
         onChangeText={(permanentAddress) => onChange({ permanentAddress })}
         multiline
@@ -44,15 +48,14 @@ export function PrivateDetailsForm({
       />
       <Field
         label={t("optionalWorkshopAddress")}
+        icon="workshop"
         value={value.workshopAddress}
         onChangeText={(workshopAddress) => onChange({ workshopAddress })}
         multiline
         maxLength={500}
         editable={!disabled}
       />
-      <AppText style={tw`text-sm font-medium text-gray-700 mb-2`}>
-        {t("gender")}
-      </AppText>
+      <FieldLabel label={t("gender")} icon="gender" />
       <View style={tw`flex-row flex-wrap mb-3`}>
         {(["male", "female", "other"] as const).map((gender) => (
           <Pressable
@@ -95,21 +98,28 @@ export function PrivateDetailsForm({
 export function PrivateDetailsRead({ value }: { value: PrivateDetailsDraft }) {
   // Missing legacy values get translated placeholders instead of made-up details.
   const { t } = useI18n();
-  const items = [
-    [t("presentAddress"), value.presentAddress],
-    [t("permanentAddress"), value.permanentAddress],
-    [t("workshopAddress"), value.workshopAddress],
-    [t("gender"), value.gender ? t(value.gender) : ""],
-    [t("dateOfBirth"), value.dateOfBirth],
+  const items: [InfoIconName, string, string][] = [
+    ["presentAddress", t("presentAddress"), value.presentAddress],
+    ["permanentAddress", t("permanentAddress"), value.permanentAddress],
+    ["workshop", t("workshopAddress"), value.workshopAddress],
+    ["gender", t("gender"), value.gender ? t(value.gender) : ""],
+    ["birthDate", t("dateOfBirth"), value.dateOfBirth],
   ];
   return (
     <View style={tw`gap-3 mt-4`}>
-      {items.map(([label, text]) => (
-        <View key={label}>
-          <AppText style={tw`text-xs text-gray-500 mb-1`}>{label}</AppText>
-          <AppText selectable style={tw`text-sm text-gray-800`}>
-            {text || t("notProvided")}
-          </AppText>
+      {items.map(([icon, label, text]) => (
+        <View
+          key={icon}
+          testID={`profile-detail-${icon}`}
+          style={tw`flex-row items-start gap-3`}
+        >
+          <InfoIcon name={icon} size={15} color={colors.urmi} />
+          <View style={tw`flex-1 min-w-0`}>
+            <AppText style={tw`text-xs text-gray-500 mb-1`}>{label}</AppText>
+            <AppText selectable style={tw`text-sm text-gray-800`}>
+              {text || t("notProvided")}
+            </AppText>
+          </View>
         </View>
       ))}
     </View>

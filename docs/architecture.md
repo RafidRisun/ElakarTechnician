@@ -1,6 +1,8 @@
 # Elakar Technician architecture
 
-Updated 2026-10-28. The Expo SDK 58 / React Native 0.88 / React 19.3 application is connected to a .NET 10 API and PostgreSQL/PostGIS. Hosting remains undecided. The approved readability refactor groups behavior by feature and uses TanStack React Query v5 for server state.
+Updated 2026-10-29. The Expo SDK 58 / React Native 0.88 / React 19.3 application is connected to a .NET 10 API and PostgreSQL/PostGIS. The owner's VPS is selected for future hosting; deployment is not implemented. The approved readability refactor groups behavior by feature and uses TanStack React Query v5 for server state.
+
+Planning update 2026-10-29: the owner selected their VPS for a controlled real-user pilot, with SMS verification/recovery and no email. VPS OS/resources and deployment design remain open. The [pilot roadmap](pilot-roadmap.md) proposes production work; none of its hosting, SMS, payment or scaling components is described here as already implemented.
 
 ## Structure
 
@@ -86,6 +88,8 @@ Npgsql is the added backend package. Parameterized SQL makes spatial semantics a
 The root layout loads the local font assets with `useFonts`, including in Expo Go, before rendering the app. Bengali remains the default language. `HeadingText` retains Li Subha Letterpress for Bengali headings. In English, `AppText` uses Averia Serif Libre when the resolved text color is `colors.urmi`, choosing the bundled bold face for weights 600 and above (or `bold`), otherwise regular. The face itself carries its weight, so the style is normalized to `normal` to avoid native font substitution. Other English text and `AppTextInput` use Arial on iOS and an Arial-first web font stack; Android uses system `sans-serif` until a licensed Arial asset is supplied. Bengali body text keeps its existing system fallback. The language toggle specifies its label's language rather than the active page language.
 
 Use the shared text/input components for new app UI; React Native does not inherit font styles from a parent View. Averia files and their SIL Open Font License are stored in `assets/fonts/AveriaSerifLibre`. The embedded map sets its document language and applies an Arial-first stack to its own English hint/error text. External place/tile labels and browser/OS-owned controls retain their own typography.
+
+`InfoIcon` uses semantic field names shared by both platforms: `info-icon.web.tsx` imports Feather SVGs from `react-icons/fi`, while the native renderer uses `@react-native-vector-icons/feather` with dynamic `expo-font` loading for Expo Go. This keeps browser SVG elements out of native bundles. `FieldLabel`, optional button icons, Full Profile rows and existing contact-icon adapters use this renderer. Icons are decorative; translated input and action labels remain accessible.
 
 `AppTextInput` normalizes native vertical padding/alignment and removes forced line height, so the font's natural metrics position placeholders and typed text. Field height and explicit multiline padding still provide spacing; web styling and font selection are unchanged. The owner's reported iPhone baseline shift matches React Native's native line-height behavior; physical device confirmation remains required.
 

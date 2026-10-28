@@ -10,7 +10,7 @@ import {
 } from "@/lib/private-details";
 import { View } from "react-native";
 import tw from "twrnc";
-import { AppText } from "./app-ui";
+import { FieldLabel } from "./app-ui";
 import type { BirthDateFieldProps } from "./birth-date-field";
 
 export default function BirthDateField({
@@ -23,9 +23,7 @@ export default function BirthDateField({
   // localized calendar; adapters keep that browser detail out of the form draft.
   return (
     <View style={tw`mb-4`}>
-      <AppText style={tw`text-sm font-medium text-gray-700 mb-2`}>
-        {t("dateOfBirth")}
-      </AppText>
+      <FieldLabel label={t("dateOfBirth")} icon="birthDate" />
       <input
         type="date"
         aria-label={t("dateOfBirth")}

@@ -23,6 +23,8 @@ import tw from "twrnc";
 
 import { useI18n } from "@/context/i18n-context";
 import { fontFamilies } from "@/constants/fonts";
+import InfoIcon from "@/components/info-icon";
+import type { InfoIconName } from "@/components/info-icon.types";
 import { Language } from "@/i18n/translations";
 
 export const colors = {
@@ -282,11 +284,13 @@ export function LanguageToggle() {
 
 export function Button({
   label,
+  icon,
   onPress,
   variant = "primary",
   disabled = false,
 }: {
   label: string;
+  icon?: InfoIconName;
   onPress: () => void;
   variant?: "primary" | "secondary" | "text" | "danger";
   disabled?: boolean;
@@ -313,11 +317,23 @@ export function Button({
       onPress={onPress}
       style={({ pressed }) => [
         base,
+        icon && tw`flex-row gap-2`,
         background,
         pressed && tw`opacity-75`,
         disabled && tw`opacity-40`,
       ]}
     >
+      {icon && (
+        <InfoIcon
+          name={icon}
+          size={18}
+          color={
+            variant === "primary" || variant === "danger"
+              ? "#ffffff"
+              : "#111827"
+          }
+        />
+      )}
       <AppText style={[tw`text-base font-semibold`, labelStyle]}>
         {label}
       </AppText>
@@ -325,14 +341,33 @@ export function Button({
   );
 }
 
-export function Field({ label, ...props }: TextInputProps & { label: string }) {
+export function FieldLabel({
+  label,
+  icon,
+}: {
+  label: string;
+  icon?: InfoIconName;
+}) {
+  return (
+    <View testID="field-label" style={tw`flex-row items-center gap-2 mb-2`}>
+      {icon && <InfoIcon name={icon} size={16} color="#374151" />}
+      <AppText style={tw`flex-1 text-sm font-medium text-gray-700`}>
+        {label}
+      </AppText>
+    </View>
+  );
+}
+
+export function Field({
+  label,
+  icon,
+  ...props
+}: TextInputProps & { label: string; icon?: InfoIconName }) {
   // Forward native input props so forms control values, editability and limits;
   // this wrapper supplies a consistent visible/accessibility label and spacing.
   return (
     <View style={tw`mb-4`}>
-      <AppText style={tw`text-sm font-medium text-gray-700 mb-2`}>
-        {label}
-      </AppText>
+      <FieldLabel label={label} icon={icon} />
       <AppTextInput
         accessibilityLabel={label}
         placeholderTextColor="#A1A1AA"

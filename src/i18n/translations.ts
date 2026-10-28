@@ -1,8 +1,8 @@
 /**
  * Typed UI translation dictionary. Base strings are combined with feature/admin strings, and the language context performs placeholder substitution for callers.
  */
-import { featureBn, featureEn } from "./features";
 import { adminBn, adminEn } from "./admin";
+import { featureBn, featureEn } from "./features";
 export type Language = "bn" | "en";
 
 const en = {
@@ -134,9 +134,9 @@ const bn: Record<TranslationKey, string> = {
   onboardingNext: "পরবর্তী",
   workDetail: "সার্ভিস প্রদানকারী হিসেবে যোগ দিন",
   nearbySlogan: "আপনার এলাকার টেকনিশিয়ানকে খুঁজুন।",
-  hireSubtitle: "আজ কোন কাজে সাহায্য প্রয়োজন?",
+  hireSubtitle: "আজ কোন সার্ভিস প্রয়োজন?",
   guestNoAccount: "অ্যাকাউন্টের প্রয়োজন নেই। সরাসরি টেকনিশিয়ানকে কল করুন।",
-  mechanicsAvailable: "কাছাকাছি {count} জন টেকনিশিয়ান আছেন",
+  mechanicsAvailable: "আশেপাশে {count} জন টেকনিশিয়ান আছেন",
   jobs: "টি কাজ",
   fundamental: "মৌলিক দক্ষতা",
   safety: "নিরাপত্তা",

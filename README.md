@@ -267,7 +267,7 @@ Back up the database and wwwroot/uploads. The local demo uses public OSM tiles a
 
 Customer place searches start only on button/keyboard submission, are cached server-side for 24 hours, and use a separate coordinated Photon proxy. The [public Photon demo](https://github.com/komoot/photon) permits moderate usage, may throttle, and offers no availability guarantee. Select an appropriate host before public rollout. English requests use English labels; Bengali requests use local/default names when available. Both providers receive the place query, not provider account details.
 
-Deploy frontend/API under the same site over HTTPS with matching CORS and secure cookies. Turning demo mode off does not create real verification or payment integrations. Hosting, budget, deadline, and public distribution remain undecided; nothing is deployed.
+Deploy frontend/API under the same site over HTTPS with matching CORS and secure cookies. Turning demo mode off does not create real verification or payment integrations. The owner selected their VPS for a controlled real-user pilot, using SMS verification/recovery without email; VPS details, budget, deadline and distribution remain open. Nothing is deployed. See the [pilot roadmap](docs/pilot-roadmap.md) for gaps, delivery order and launch gates.
 
 ## Project guidance
 

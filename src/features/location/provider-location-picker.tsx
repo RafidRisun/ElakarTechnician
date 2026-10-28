@@ -2,7 +2,7 @@
  * Adds reverse-geocoded area confirmation to the shared full-screen map for
  * signup/profile flows. Continue requires an area resolved for the current pin/language.
  */
-import { AppText, Button } from "@/components/app-ui";
+import { AppText, Button, FieldLabel } from "@/components/app-ui";
 import LocationPicker from "@/features/location/location-picker";
 import { useI18n } from "@/context/i18n-context";
 import { useLocationArea } from "@/features/location/use-location-area";
@@ -39,9 +39,7 @@ export function ProviderLocationPicker({
           {panelContent}
           {value && (
             <>
-              <AppText style={tw`text-sm font-semibold text-gray-800`}>
-                {t("approximateArea")}
-              </AppText>
+              <FieldLabel label={t("approximateArea")} icon="area" />
               <AppText
                 testID="signup-detected-area"
                 accessibilityLiveRegion="polite"

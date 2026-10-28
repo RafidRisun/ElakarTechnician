@@ -79,6 +79,7 @@ function PhotoContent() {
       <View style={tw`gap-3`}>
         <Button
           label={t("addPhoto")}
+          icon="photo"
           onPress={() => void choose()}
           disabled={busy}
           variant="secondary"

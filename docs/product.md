@@ -1,6 +1,6 @@
 # Elakar Technician product brief
 
-Status: Demo, bilingual modular learning, five courses and database-backed course administration implemented locally. Physical-device validation and hosting remain open.
+Status: Demo, bilingual modular learning, five courses and database-backed course administration implemented locally. A controlled pilot with real users is the next selected target. Hosting will use the owner's VPS; sizing, deployment and physical-device validation remain open.
 
 Last updated: 2026-10-29.
 
@@ -17,7 +17,9 @@ The "Vibe code plan" PDF is background advice. Its examples, technology choices,
 
 **Readable architecture and React Query — approved 2026-10-28:** The owner requested refactoring the frontend and backend for human readability/clean structure and selected React Query for API integration and caching, then approved the [design](superpowers/specs/2026-10-27-readable-architecture-react-query-design.md) for both refactors. Feature modules, account-isolated in-memory caches and separate unsaved drafts preserve existing journeys/data. Offline persistence, additional form libraries, API code generation and production hosting are separate follow-ups.
 
-The next milestone is a polished portfolio/demo project targeting Android, iOS, and web.
+The implemented milestone was a polished portfolio/demo project targeting Android, iOS, and web.
+
+**Controlled pilot — confirmed for planning 2026-10-29:** The next target is a controlled pilot with real users. Keep phone/password accounts and use SMS for real phone verification and password recovery; do not add email. Deploy to the owner's VPS, whose OS/resources/existing applications will be supplied later. The owner requested a project-wide plan covering missing features, bKash payments, security, rate limiting, load balancing, scalability and code quality. See the [pilot roadmap](pilot-roadmap.md) for observed gaps, recommended phases and launch gates. Provider/SMS selection, commercial payment terms, distribution, budget and dates remain open; reviewing the roadmap does not itself approve deployment or live charging. Older demo-only exclusions below describe that implemented milestone and do not exclude these new planning topics.
 
 Customers find a nearby service provider and contact them directly by phone. Visible service categories are Electrician, Fridge Technician, AC Technician, and TV Technician. Their existing canonical API/database category keys remain unchanged.
 
@@ -35,7 +37,7 @@ The public app name is **Elakar Technician**. Refine the current visual design. 
 
 **Location UI — confirmed 2026-09-26:** The customer map fills the screen beneath the fixed navigation. A floating white panel holds the location heading, search input with an inline Search button, and Use my current location button. Searches run only on button/keyboard submission, never while typing. One bottom Search Technician action opens the results page. Customer pin selection requires no separate confirmation. Provider registration/editing still confirms its saved pin. App-owned UI uses sharp corners except for the subtly rounded language button (6 px radius) and circular map marker, with Bengali-first and English support preserved.
 
-**Location action label — confirmed 2026-10-24:** The bottom action now names the selected category: `Search [Category]` in English and `[Category] খুঁজুন` in Bengali, using the existing localized category names. Location selection requirements and results navigation are unchanged.
+**Location action label — confirmed 2026-10-24:** The bottom action now names the selected category: `Search [Category]` in English and `[Category] সার্চ করুন` in Bengali, using the existing localized category names. Location selection requirements and results navigation are unchanged.
 
 **Provider — confirmed in part:** Register with a service and a searchable location saved in the database. Location capture is GPS with a confirmed/adjusted map pin. Providers have real phone/password accounts. For the portfolio demo, completing a clearly labelled simulated phone-verification step makes a provider eligible for discovery. This does not prove real phone ownership. Password recovery is outside this milestone. The profile screen supports editing name, photo, approximate area, saved map location and the private details described below.
 
@@ -59,6 +61,10 @@ The public app name is **Elakar Technician**. Refine the current visual design. 
 
 **Location wording — confirmed 2026-10-29:** Use লোকেশন instead of অবস্থান throughout the Bengali interface and embedded map, including the natural form লোকেশনের. English text and location behavior remain unchanged.
 
+**Search wording — confirmed 2026-10-29:** Use সার্চ instead of অনুসন্ধান (or আনুসন্ধান) in Bengali interface copy, including সার্চে for অনুসন্ধানে and সার্চ করুন instead of খুঁজুন. English copy and search behavior remain unchanged.
+
+**Confirmation wording — confirmed 2026-10-29:** Use কনফার্ম instead of নিশ্চিত in Bengali interface copy, including date/password/location controls, status messages and the existing misspelling নিশ্ছিত. English text and validation behavior remain unchanged.
+
 **Portfolio viewer — proposed:** Be able to understand and try the key flow with clearly identified demo data. Hosting and demonstration setup remain open.
 
 **Module progress — confirmed 2026-10-25:** Each Safety/Fundamental module shows its actual lesson and quiz counts, completed/pending checklists and a green percentage bar following the owner's supplied reference. Progress weights each reviewed lesson and passed quiz group equally; a combined quiz counts once. Continue opens the next required lesson or quiz. Lesson completion and a passed quiz's Done action return to the module; Back after a quiz returns there too. Failure shows the existing group reread reset while keeping earlier passes. At 100%, Continue opens the existing qualifying badge-payment simulation; earned badges remain accessible through View module. Preserve Bengali-first/English support and future catalog/admin integration.
@@ -68,6 +74,10 @@ The public app name is **Elakar Technician**. Refine the current visual design. 
 **Provider list cards — confirmed 2026-10-26:** Follow the owner's supplied horizontal card reference: a rectangular provider photo on the left, dark serif provider name, flag-marked public area, phone row, two badge artworks and a Call button at the bottom right. The subsequent refinement uses fixed card heights, location text limited to one line with an ellipsis, an Urmi Call button and only an Urmi bottom border like the service cards. Earned badges use colour and unearned badges use grey, with localized accessible status labels. Missing/unavailable photos fall back to the provider's initial. Adapt the card to narrow phones, long names/areas and Bengali/English. Use actual public API fields; the area row does not expose private workshop/home addresses. Preserve existing discovery ordering, pagination and direct calling.
 
 **Provider card sizing — confirmed 2026-10-29:** Keep cards compact with a single-line area row, tighter vertical padding and fixed heights (currently 160 px on phones and 192 px on wider screens). Photos and initial placeholders span the full inner card height; photos preserve their proportions using cover cropping. Keep text padding inside the details column and enlarge badge artwork to 36 px on phones and 48 px on wider screens.
+
+**Profile summary contact styling — confirmed 2026-10-29:** Match provider cards with shared flag and phone icons, a single-line public area, a selectable phone number and both badge artworks beneath the contact rows. Earned badges use colour and locked badges use grey, with the same 36 px phone and 48 px wide-screen sizes. This supersedes the earned-only summary artwork and textual badge-count row; module actions remain in the existing badge cards.
+
+**Form and profile information icons — confirmed 2026-10-29:** Add consistent outline icons to login/registration field labels and every Full Profile information row, including private addresses, gender and birthdate. Shared controls also cover profile editing, map search/area confirmation and photo selection. Browser rendering uses React Icons Feather components; Expo Go uses matching dynamically loaded native Feather glyphs through one semantic icon component. Icons are decorative, with existing text labels and accessibility names retained.
 
 **Database courses and administration — confirmed 2026-10-26:** Move lessons/quizzes from the file catalog into PostgreSQL and maintain them through a dashboard without editing JSON. The owner chose a separate admin login. Course Studio provides paired English/Bengali lesson/rich-block/image/quiz forms, ordered lessons and combined quiz ranges, preview, private drafts and validated publication. Imported course revision keys and existing learner data are preserved; later changed publications use the established separate revision-progress behavior. Initial administrator credentials are created locally with a generated password, and the first login requires changing it. Providers cannot use their accounts to administer courses. The original JSON remains a one-time bootstrap/archive, superseding the earlier future-admin/file-runtime descriptions.
 
@@ -110,7 +120,7 @@ Answers are recorded here with their date. Unanswered choices remain open.
 | P10 | Payments/business | Simulated BDT 200 bKash payment per badge after passing, then award badge; no real charge | Confirmed 2026-09-10 |
 | P11 | Name/design/language | Elakar Technician; refine the current design. Existing Bengali/English support retained as the working convention | Name/design confirmed 2026-09-10 |
 | P12 | Backend | .NET 10 Web API with PostgreSQL/PostGIS | Confirmed 2026-09-10 |
-| P13 | Delivery | Owner has not decided date, hosting budget, or public web-demo access. Map/geocoding hosts and maintenance are also open | Explicitly undecided 2026-09-10 |
+| P13 | Delivery | Owner selected their VPS for the controlled pilot on 2026-10-29. VPS details, date, budget, access, map/geocoding hosts and maintenance remain open | Updated by P26/P28; deployment not implemented |
 | P14 | Demo success | Desired portfolio evidence, demo data, and how a reviewer will try the app | Open |
 | P15 | Recovery | Password recovery outside this milestone | Confirmed 2026-09-10 |
 | P16 | Ranking tie | Nearest provider first when earned badge counts tie | Confirmed 2026-09-10 |
@@ -123,6 +133,10 @@ Answers are recorded here with their date. Unanswered choices remain open.
 | P23 | Visible terminology | Technician/টেকনিশিয়ান throughout visible copy; preserve canonical category/API/URL keys | Confirmed 2026-10-24 |
 | P24 | Profile refinement | Hire service card, red Sign Out, full-screen Change Location, photo saved on Save, profile replaces badges page | Confirmed 2026-10-24; supersedes immediate photo upload in P21 |
 | P25 | Modular learning/content | Bilingual lessons and explicit quiz groups; 80% per group, ordered review and group-specific retry, all groups passed before final-only badge payment. Publish complete corrected Common Safety; trade courses now published from complete supplied PDF/image exports on 2026-10-25. Prepare content/publisher boundary; admin UI remains future scope | Confirmed 2026-10-24; supersedes empty catalog and single-final-quiz rules in P09/P17 |
+| P26 | Next delivery target | Controlled pilot with real users; preserve existing platforms and discovery rules | Confirmed for planning 2026-10-29 |
+| P27 | Pilot identity | No email; phone/password sign-in with SMS phone verification and password recovery. SMS supplier, budget and lost-phone recovery details remain open | Confirmed direction 2026-10-29; not yet implemented |
+| P28 | Pilot hosting | Owner's VPS; OS/resources/other applications will be supplied later. Deployment tooling, capacity and operations budget remain open | Confirmed direction 2026-10-29; not yet deployed |
+| P29 | Production payment planning | Evaluate real bKash badge payments, merchant onboarding, transaction/recovery/refund controls and native-store purchase classification. Real price and commercial terms remain open | Requested for planning 2026-10-29; simulation remains current behavior |
 
 ## Milestone acceptance criteria
 

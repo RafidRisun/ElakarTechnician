@@ -36,6 +36,7 @@ import {
 import { ErrorNotice } from "@/components/feedback";
 import { errorCode } from "@/lib/http/api-error";
 import MapFrame from "@/components/map-frame";
+import InfoIcon from "@/components/info-icon";
 
 type Place = Point & { name: string };
 export default function LocationPicker({
@@ -221,6 +222,9 @@ export default function LocationPicker({
               {t("selectLocation")}
             </HeadingText>
             <View style={tw`flex-row border border-gray-200 bg-white`}>
+              <View style={tw`self-center pl-3`}>
+                <InfoIcon name="search" size={18} color={colors.muted} />
+              </View>
               <TextInput
                 accessibilityLabel={t("searchPlace")}
                 placeholder={t("placeHint")}
@@ -370,6 +374,7 @@ export default function LocationPicker({
       />
       <Field
         label={t("searchPlace")}
+        icon="search"
         placeholder={t("placeHint")}
         value={query}
         onChangeText={setQuery}

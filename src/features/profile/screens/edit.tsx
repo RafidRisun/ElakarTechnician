@@ -46,6 +46,7 @@ export default function EditProfileScreen() {
       <View style={tw`gap-3 my-5`}>
         <Button
           label={t("addPhoto")}
+          icon="photo"
           disabled={busy}
           variant="secondary"
           onPress={() => void photo()}
@@ -55,6 +56,7 @@ export default function EditProfileScreen() {
       <ProfileFeedback />
       <Field
         label={t("fullName")}
+        icon="name"
         value={draft.name}
         onChangeText={(name) => update({ name })}
         maxLength={100}
@@ -62,6 +64,7 @@ export default function EditProfileScreen() {
       />
       <Field
         label={t("approximateArea")}
+        icon="area"
         value={draft.area}
         onChangeText={(area) => update({ area })}
         maxLength={160}
