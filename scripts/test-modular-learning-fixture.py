@@ -9,6 +9,8 @@ import time
 import urllib.request
 import uuid
 
+# Bridge an already running web app to a disposable real API/database. Requires local
+# PostgreSQL/PostGIS, a built API, Node/Playwright and the chosen browser to be installed.
 root = Path(__file__).resolve().parents[1]
 api_dir = root / 'backend/ElakarTechnician.Api'
 pgbin = root / '.local/pgsql/bin'
@@ -20,6 +22,7 @@ dll = os.environ.get('ELAKAR_TEST_API_DLL', str(api_dir / 'bin/Debug/net10.0/Ela
 node = os.environ.get('ELAKAR_NODE') or shutil.which('node')
 if not node:
     raise RuntimeError('Node is unavailable. Put a supported Node runtime on PATH or set ELAKAR_NODE.')
+# Tiny bilingual courses make ordered/combined-quiz assertions independent of shipping lessons.
 question = {'questionText': 'Choose a fixture option', 'questionBn': 'পরীক্ষার একটি উত্তর বাছুন',
             'options': ['0', '1', '2', '3'], 'optionsBn': ['০', '১', '২', '৩'], 'answer': 0}
 course = {'schemaVersion': 2, 'id': 'browser-fixture', 'badge': 'fundamental', 'service': 'Electrician',
@@ -29,6 +32,7 @@ course = {'schemaVersion': 2, 'id': 'browser-fixture', 'badge': 'fundamental', '
           'quizzes': [{'id': name, 'title': name, 'titleBn': 'পরীক্ষার কুইজ', 'lessonIds': ids,
                        'questions': [question for _ in range(total)]} for name, ids, total in
                       [('first', ['lesson-1'], 5), ('combined', ['lesson-2', 'lesson-3'], 10), ('last', ['lesson-4'], 5)]]}
+# Legacy mode uses the older whole-course quiz browser journey on its separate API port.
 legacy = '--legacy' in sys.argv
 port = 5099 if legacy else 5101
 if legacy:
@@ -37,6 +41,7 @@ if legacy:
               'questions': [question for _ in range(10)]}
 
 
+# Credentials stay in the child environment; SQL targets only explicitly named fixture databases.
 def sql(query, db='postgres'):
     subprocess.run([str(pgbin / 'psql.exe'), '-h', '127.0.0.1', '-p', '55432', '-U', 'elakar', '-d', db,
                     '-v', 'ON_ERROR_STOP=1', '-Atc', query], env=env, capture_output=True, check=True)
@@ -56,6 +61,7 @@ try:
             'Cors__Origins__0': os.environ.get('ELAKAR_WEB_URL', 'http://localhost:8082'),
             'ContentPath': str(content), 'Urls': f'http://127.0.0.1:{port}', 'Geocoding__Enabled': 'false'},
             stdout=log, stderr=log, creationflags=subprocess.CREATE_NO_WINDOW)
+        # Do not launch the browser test until this owned API has actually become healthy.
         for _ in range(150):
             if server.poll() is not None:
                 raise RuntimeError('Fixture API stopped; see browser-api.log')
@@ -66,9 +72,11 @@ try:
                 time.sleep(.1)
         else:
             raise TimeoutError('Fixture API startup')
+        # Forward the fixture address; the browser helper redirects app API requests there.
         subprocess.run([str(node), 'scripts/test-learning-web.cjs' if legacy else 'scripts/test-modular-learning-web.cjs'], cwd=root,
                        env={**os.environ, 'ELAKAR_WEB_URL': os.environ.get('ELAKAR_WEB_URL', 'http://localhost:8082'),
                             'ELAKAR_REAL_API_URL': f'http://127.0.0.1:{port}/api'}, check=True)
+# Even browser/assertion failures release the owned API, fresh database and temporary catalog.
 finally:
     if server:
         server.terminate()

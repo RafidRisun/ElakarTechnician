@@ -1,3 +1,6 @@
+// Full bilingual publication journey against the disposable API/database owned by
+// test-trade-publication.py. Requires the built API, web export and Playwright/browser.
+// Source answer keys are read only by this harness; public learner responses must omit them.
 const {chromium}=require('playwright');
 const fs=require('node:fs'),path=require('node:path');
 const root=path.resolve(__dirname,'..');
@@ -12,8 +15,11 @@ async function req(url,token,body){const response=await fetch(base+url,{method:b
 function hasAnswer(value){return value&&typeof value==='object'&&(Object.hasOwn(value,'answer')||Object.values(value).some(hasAnswer));}
 const digits=(n,bn)=>bn?String(n).replace(/\d/g,d=>'০১২৩৪৫৬৭৮৯'[d]):String(n);
 async function language(page,bn){const target=button(page,bn?'বাংলায় দেখুন':'ইংরেজিতে দেখুন');if(await target.count())await target.click();}
+// Validate the released catalog/assets, then follow every selected course's real reader,
+// quiz groups, persisted progress and final simulated badge payment in both languages.
 (async()=>{
   check(courses.length===4&&catalog.length===5,'all five released courses present');
+  // PNG headers prove served source-diagram dimensions before browser layout checks begin.
   for(const course of courses)for(const lesson of course.lessons)for(const block of lesson.blocks.filter(b=>b.type==='image')){
     const response=await fetch('http://localhost:5101'+block.src),png=Buffer.from(await response.arrayBuffer());
     check(response.status===200&&png.readUInt32BE(16)===block.width&&png.readUInt32BE(20)===block.height,course.id+' original diagram served at exact dimensions');
@@ -39,6 +45,7 @@ async function language(page,bn){const target=button(page,bn?'বাংলায়
       await page.getByTestId('profile-badge-'+badge).getByRole('button').click();
       await page.getByRole('progressbar').waitFor();
       await page.getByTestId('module-next-step').click();
+      // Complete all lessons in each group before its quiz; combined groups remain unsplit.
       for(const [groupIndex,quiz]of course.quizzes.entries()){
         for(const [within,id]of quiz.lessonIds.entries()){
           const lesson=course.lessons.find(l=>l.id===id);
@@ -66,6 +73,8 @@ async function language(page,bn){const target=button(page,bn?'বাংলায়
           }
         }
         await page.getByTestId('module-next-step').click();
+        // Intentionally fail the second English group, then reread only that group's lessons.
+        // Earlier passes must survive, and failed/intermediate attempts must not become payable.
         if(groupIndex===1&&!bn){
           for(const [index,q]of quiz.questions.entries()){
             await page.getByText(q.questionText,{exact:true}).waitFor();
@@ -95,6 +104,7 @@ async function language(page,bn){const target=button(page,bn?'বাংলায়
           }
           await page.getByTestId('module-next-step').click();
         }
+        // Choose reviewed source answers via the UI, then compare server totals/eligibility.
         for(const [index,q]of quiz.questions.entries()){
           await page.getByText(bn?q.questionBn:q.questionText,{exact:true}).waitFor();
           if(index===0)await page.screenshot({path:path.join(output,course.id+'-'+(bn?'bn':'en')+'-quiz-'+groupIndex+'.png')});

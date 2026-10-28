@@ -2,6 +2,8 @@
 const assert = require('node:assert/strict');
 const { execFileSync } = require('node:child_process');
 const path = require('node:path');
+// A separate Node process applies each TZ before Date is initialized; this checks conversion
+// helpers without a browser/native picker or any account writes.
 if (!process.env.ELAKAR_DATE_TEST_CHILD) {
   for (const tz of ['Asia/Dhaka', 'America/Los_Angeles', 'Pacific/Kiritimati']) {
     execFileSync(process.execPath, [__filename], { env: { ...process.env, TZ: tz, ELAKAR_DATE_TEST_CHILD: '1' }, stdio: 'inherit' });

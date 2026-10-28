@@ -1,3 +1,6 @@
+/**
+ * Guest service-category chooser. Visible labels are translated, while navigation passes the stable API service key to location selection.
+ */
 import { View } from "react-native";
 import tw from "twrnc";
 

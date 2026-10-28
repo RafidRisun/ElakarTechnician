@@ -8,6 +8,8 @@ using System.Net;
 using System.Net.Sockets;
 using ElakarLauncher;
 
+// Launcher contract checks use synthetic manifests/bundles and short-lived owned Node fixtures.
+// Requires Windows Framework and installed Expo dependencies; it does not start the real API.
 internal static class LauncherTests
 {
     private static int count;
@@ -21,6 +23,7 @@ internal static class LauncherTests
                 Check(LauncherCore.IsSupportedNode(version), "accept " + version);
             foreach (var version in new[] { "v20.19.0", "v22.12.0", "v23.9.0", "v24.2.9", "v25.0.0", "unknown" })
                 Check(!LauncherCore.IsSupportedNode(version), "reject " + version);
+            // Positive/negative bundle samples distinguish actual configuration from incidental text.
             const string api = "http://192.168.1.23:5080";
             Check(LauncherCore.HasCorrectApiConfiguration("var API_URL = exports.API_URL = (\"" + api + "\" || fallback).replace(/\\/$/, \"\");",api),"accept exact compiled API initializer");
             Check(!LauncherCore.HasCorrectApiConfiguration("var API_URL = exports.API_URL = (\"" + api + "1\" || fallback);",api),"reject a longer API port prefix");
@@ -39,6 +42,7 @@ internal static class LauncherTests
             Check(LauncherCore.IsElakarHealth("{\"status\":\"ok\",\"demo\":true,\"courseCount\":5}"), "recognize Elakar API health");
             foreach (var json in new[] { "{\"status\":\"ok\"}", "not json", "{\"status\":\"error\",\"demo\":true,\"courseCount\":5}", "{\"status\":\"ok\",\"demo\":true,\"courseCount\":-1}" })
                 Check(!LauncherCore.IsElakarHealth(json), "reject unrelated or malformed health");
+            // Identity checks prevent reusing a healthy but unrelated service or checkout.
             var root = Path.GetFullPath(args[0]);
             var manifest = new JavaScriptSerializer().Serialize(new { extra = new { expoClient = new { sdkVersion = "58.0.0", slug = "ElakarTechnician" }, expoGo = new { developer = new { projectRoot = root } } } });
             Check(LauncherCore.IsProjectManifest(manifest, root, "ElakarTechnician"), "recognize exact Expo project");
@@ -49,6 +53,7 @@ internal static class LauncherTests
             Check(LauncherCore.FindProjectRoot(Path.Combine(root, "tools", "Launcher")) == root, "find project from child folder");
             Check(LauncherCore.FindProjectRoot(Path.GetTempPath()) == null, "reject non-project directory");
             var node = args[1];
+            // Round-trip Windows argument edge cases before checking basic child shutdown.
             using (var processes = new OwnedProcesses())
             {
                 var inputs = new[] { "space in path", "C:\\Tail\\", "literal \"quote\"", "$(not-a-command)&value", "" };
@@ -61,6 +66,8 @@ internal static class LauncherTests
                 processes.Stop();
                 Check(child.WaitForExit(5000), "Stop terminates an owned child");
             }
+            // Create a separate sentinel process: stopping an owned worker tree must preserve it.
+            // The test itself owns the sentinel and removes it in finally, even on assertion failure.
             using (var unrelated = Process.Start(new ProcessStartInfo(node, "-e " + OwnedProcesses.Quote("setInterval(()=>{},1000)")) { UseShellExecute = false, CreateNoWindow = true }))
             {
                 try
@@ -83,6 +90,7 @@ internal static class LauncherTests
             }
             using (var owned = new OwnedProcesses())
             {
+                // Compare every rendered cell with the encoder output, including white border.
                 var qrPath = Path.Combine(root,".local","launcher-development","qr-test.json");
                 owned.Run(node,new[]{Path.Combine(root,"tools","Launcher","qr.cjs"),"exp://192.168.1.23:8081",qrPath},root,null,10000,CancellationToken.None);
                 var qr = new JavaScriptSerializer().Deserialize<QrData>(File.ReadAllText(qrPath));
@@ -96,6 +104,8 @@ internal static class LauncherTests
                     Check(same,"QR bitmap preserves every encoded module and polarity");
                 }
             }
+            // A loopback listener accepts but stalls a request so cancellation must abort I/O.
+            // Finally releases its thread/socket; elapsed time distinguishes abort from timeout.
             using (var cancellation = new CancellationTokenSource())
             using (var release = new ManualResetEvent(false))
             {

@@ -1,3 +1,7 @@
+/**
+ * Shared visual primitives used by all features: typography, safe-area containers, navigation, buttons and fields.
+ * These components render props and language preferences; feature screens/workflows own data fetching and business decisions.
+ */
 import { useRouter } from "expo-router";
 import { ComponentProps, PropsWithChildren, ReactNode } from "react";
 import {
@@ -40,10 +44,12 @@ function ScreenSafeArea({
   if (Platform.OS !== "web") {
     return <SafeAreaView {...props} style={style} edges={edges} />;
   }
-  const padding = Object.fromEntries(edges.map(edge => [
-    `padding${edge[0].toUpperCase()}${edge.slice(1)}`,
-    `env(safe-area-inset-${edge}, 0px)`,
-  ])) as unknown as ViewStyle;
+  const padding = Object.fromEntries(
+    edges.map((edge) => [
+      `padding${edge[0].toUpperCase()}${edge.slice(1)}`,
+      `env(safe-area-inset-${edge}, 0px)`,
+    ]),
+  ) as unknown as ViewStyle;
   return <View {...props} style={[style, padding]} />;
 }
 
@@ -64,6 +70,9 @@ export function AppText({
   const { language } = useI18n();
   const english = (textLanguage ?? language) === "en";
   const flattened = StyleSheet.flatten(style);
+  // Existing typography rules use Urmi blue to select the English heading face;
+  // other English text keeps the body-font fallback. Text does not inherit font
+  // styles from a parent View in React Native, so this shared wrapper applies them.
   const blue = flattened?.color === colors.urmi;
   const weight = flattened?.fontWeight;
   const bold = weight === "bold" || Number(weight) >= 600;
@@ -74,23 +83,31 @@ export function AppText({
       style={[
         english && englishBodyFont,
         style,
-        english && blue && {
-          fontFamily: bold ? fontFamilies.englishHeadingBold : fontFamilies.englishHeading,
-          // The bundled face carries its weight; avoid native font substitution.
-          fontWeight: "normal",
-        },
+        english &&
+          blue && {
+            fontFamily: bold
+              ? fontFamilies.englishHeadingBold
+              : fontFamilies.englishHeading,
+            // The bundled face carries its weight; avoid native font substitution.
+            fontWeight: "normal",
+          },
       ]}
     />
   );
 }
 
-export function AppTextInput({ style, ...props }: ComponentProps<typeof NativeTextInput>) {
+export function AppTextInput({
+  style,
+  ...props
+}: ComponentProps<typeof NativeTextInput>) {
   const { language } = useI18n();
   const inputStyle = [
     Platform.OS !== "web" && {
       paddingVertical: 0,
       includeFontPadding: false,
-      textAlignVertical: props.multiline ? "top" as const : "center" as const,
+      textAlignVertical: props.multiline
+        ? ("top" as const)
+        : ("center" as const),
     },
     language === "en" && englishBodyFont,
     style,
@@ -102,6 +119,7 @@ export function AppTextInput({ style, ...props }: ComponentProps<typeof NativeTe
 }
 
 export function HeadingText({ style, ...props }: TextProps) {
+  // Heading colour/font is shared across features; Bengali has its own local face.
   const { language } = useI18n();
 
   return (
@@ -128,6 +146,8 @@ export function Screen({
   keyboard = false,
   contentStyle,
 }: ScreenProps) {
+  // Keep responsive width/padding on the content itself. The outer safe-area
+  // container protects the device edges without changing a feature's inner layout.
   const content = scroll ? (
     <ScrollView
       keyboardShouldPersistTaps="handled"
@@ -192,12 +212,18 @@ export function Header({
   );
 }
 
-export function TopNavigation({ showBack = true, onBack }: {
+export function TopNavigation({
+  showBack = true,
+  onBack,
+}: {
   showBack?: boolean;
   onBack?: () => void;
 }) {
   const router = useRouter();
   const { t } = useI18n();
+
+  // Features such as learning can supply their own Back action. Otherwise use
+  // history when it exists, with /choose as the fallback for a fresh deep link.
 
   return (
     <ScreenSafeArea style={tw`bg-white`} edges={["top", "right", "left"]}>
@@ -206,9 +232,11 @@ export function TopNavigation({ showBack = true, onBack }: {
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={t("back")}
-            onPress={onBack ?? (() =>
-              router.canGoBack() ? router.back() : router.replace("/choose")
-            )}
+            onPress={
+              onBack ??
+              (() =>
+                router.canGoBack() ? router.back() : router.replace("/choose"))
+            }
             hitSlop={12}
             style={({ pressed }) => [
               tw`w-10 h-10 items-center justify-center -ml-2 `,
@@ -227,6 +255,8 @@ export function TopNavigation({ showBack = true, onBack }: {
 }
 
 export function LanguageToggle() {
+  // The button label names the destination language, so its text wrapper uses
+  // that language's typography rather than the current screen's language.
   const { language, t, toggleLanguage } = useI18n();
   return (
     <Pressable
@@ -262,13 +292,18 @@ export function Button({
   disabled?: boolean;
 }) {
   const base = tw`min-h-14 items-center justify-center px-5`;
+  // Disabled appearance/accessibility belongs here; synchronous duplicate-write
+  // locks belong to the feature workflow that starts the request.
   const background =
     variant === "primary" || variant === "danger"
-      ? { backgroundColor: variant === "danger" ? '#B91C1C' : colors.urmi }
+      ? { backgroundColor: variant === "danger" ? "#B91C1C" : colors.urmi }
       : variant === "secondary"
         ? tw`bg-white border border-gray-300`
         : tw`bg-transparent`;
-  const labelStyle = variant === "primary" || variant === "danger" ? tw`text-white` : tw`text-gray-900`;
+  const labelStyle =
+    variant === "primary" || variant === "danger"
+      ? tw`text-white`
+      : tw`text-gray-900`;
 
   return (
     <Pressable
@@ -283,15 +318,21 @@ export function Button({
         disabled && tw`opacity-40`,
       ]}
     >
-      <AppText style={[tw`text-base font-semibold`, labelStyle]}>{label}</AppText>
+      <AppText style={[tw`text-base font-semibold`, labelStyle]}>
+        {label}
+      </AppText>
     </Pressable>
   );
 }
 
 export function Field({ label, ...props }: TextInputProps & { label: string }) {
+  // Forward native input props so forms control values, editability and limits;
+  // this wrapper supplies a consistent visible/accessibility label and spacing.
   return (
     <View style={tw`mb-4`}>
-      <AppText style={tw`text-sm font-medium text-gray-700 mb-2`}>{label}</AppText>
+      <AppText style={tw`text-sm font-medium text-gray-700 mb-2`}>
+        {label}
+      </AppText>
       <AppTextInput
         accessibilityLabel={label}
         placeholderTextColor="#A1A1AA"
@@ -339,6 +380,7 @@ export function ChoiceChip({
 }
 
 export function ProgressBar({ progress }: { progress: number }) {
+  // Callers pass a fraction (for example 0.5), not an already multiplied percent.
   return (
     <View style={tw`h-2 bg-gray-100 overflow-hidden`}>
       <View
@@ -381,7 +423,9 @@ export function InfoRow({
         <HeadingText style={tw`text-base font-semibold text-gray-900`}>
           {title}
         </HeadingText>
-        <AppText style={tw`text-sm leading-5 text-gray-500 mt-1`}>{detail}</AppText>
+        <AppText style={tw`text-sm leading-5 text-gray-500 mt-1`}>
+          {detail}
+        </AppText>
       </View>
     </View>
   );

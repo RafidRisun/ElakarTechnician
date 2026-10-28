@@ -1,0 +1,62 @@
+/**
+ * Learner course/attempt response contracts, including legacy schema 1 and
+ * revision-scoped schema 2 groups. Questions expose choices without administrator answer keys.
+ */
+import type { BadgeType } from "@/domain/services";
+
+import type { LessonBlock } from "@/domain/lesson-block";
+export type CourseQuestion = {
+  questionText: string;
+  questionBn: string;
+  options: string[];
+  optionsBn: string[];
+};
+export type CourseQuiz = {
+  id: string;
+  title: string;
+  titleBn: string;
+  lessonIds: string[];
+  questions: CourseQuestion[];
+};
+export type Course = {
+  id?: string;
+  revision?: string;
+  schemaVersion?: number;
+  badge: BadgeType;
+  title: string;
+  titleBn: string;
+  completed: number;
+  lessonCount: number;
+  lessons: {
+    id?: string;
+    title: string;
+    titleBn: string;
+    body?: string;
+    bodyBn?: string;
+    blocks?: LessonBlock[];
+  }[];
+  questions: CourseQuestion[];
+  quizzes?: CourseQuiz[];
+  passedQuizIds?: string[];
+  passPercent?: number;
+  questionCount?: number;
+};
+export type Attempt = {
+  id: string;
+  badge: BadgeType;
+  score: number;
+  passed: boolean;
+  paid: boolean;
+  priceBdt: number;
+  total?: number;
+  quizId?: string | null;
+  qualifiesBadge?: boolean;
+};
+
+// Missing/schema1 version retains the original single final quiz contract.
+// Current publications return schema2 ordered groups and a revision token.
+export function isModularCourse(
+  course: Course,
+): course is Course & { schemaVersion: 2 } {
+  return course.schemaVersion === 2;
+}

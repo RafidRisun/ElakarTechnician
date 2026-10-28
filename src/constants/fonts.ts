@@ -1,3 +1,6 @@
+/**
+ * Local font names and assets loaded by the root layout. Keep these keys aligned with the fontFamily values used by shared text components.
+ */
 export const fontFamilies = {
   bengaliHeading: "LiSubhaLetterpress",
   englishHeading: "AveriaSerifLibre-Regular",

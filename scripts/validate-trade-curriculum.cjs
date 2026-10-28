@@ -1,4 +1,6 @@
 // Release coverage complements the generic bilingual/schema/asset validator.
+// Read-only release gate: compare catalog lesson/group/image coverage with the reviewed
+// publication manifest and original diagram hashes, then run the general content validator.
 const fs = require('node:fs');
 const path = require('node:path');
 const assert = require('node:assert/strict');
@@ -10,6 +12,7 @@ try {
   const courses = JSON.parse(fs.readFileSync(catalogPath, 'utf8'));
   const manifest = JSON.parse(fs.readFileSync(path.join(root, 'docs/course-publication-manifest.json'), 'utf8'));
   let lessons=0, groups=0, questions=0, images=0;
+  // Byte hashes catch repackaged/replaced diagrams even when paths and dimensions still match.
   for (const asset of manifest.assets) {
     const bytes=fs.readFileSync(path.join(root,'backend/ElakarTechnician.Api/wwwroot',asset.src));
     assert.equal(createHash('sha256').update(bytes).digest('hex'),asset.packagedSha256,`${asset.src}: reviewed original diagram bytes`);
@@ -27,6 +30,7 @@ try {
       images+=actual.length;
       assert.ok(lesson.blocks.some(b=>b.type==='paragraph')&&lesson.blocks.some(b=>b.type==='heading'),`${course.id}: complete readable lesson blocks`);
     }
+    // Source lesson ranges preserve intentional combined quizzes and supplied question counts.
     for(const [index,quiz]of course.quizzes.entries()){
       const required=expected.groups[index];
       assert.deepEqual(quiz.lessonIds,required.lessons.map(n=>course.lessons[n-1].id),`${course.id}: source combined group ${index+1}`);

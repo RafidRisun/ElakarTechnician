@@ -11,10 +11,13 @@ import urllib.request
 import uuid
 from concurrent.futures import ThreadPoolExecutor
 
+# Requires the local PostgreSQL/PostGIS cluster plus a built API DLL. The generated database,
+# catalog and owned API process isolate learning/migration/concurrency cases from demo records.
 root = Path(__file__).resolve().parents[1]
 api_dir = root / 'backend/ElakarTechnician.Api'
 pgbin = root / '.local/pgsql/bin'
 password = (root / '.local/db-password.txt').read_text().strip()
+database_port = os.environ.get('ELAKAR_TEST_DB_PORT', '55432')
 database = 'elakar_modular_test_' + uuid.uuid4().hex[:10]
 content = root / '.local' / (database + '.json')
 log_path = root / '.local/course-implementation/modular-api-test.log'
@@ -32,9 +35,10 @@ def check(value, label):
     print('PASS ' + label, flush=True)
 
 def sql(query, db=database):
-    return subprocess.run([str(pgbin / 'psql.exe'), '-h', '127.0.0.1', '-p', '55432', '-U', 'elakar', '-d', db,
+    return subprocess.run([str(pgbin / 'psql.exe'), '-h', '127.0.0.1', '-p', database_port, '-U', 'elakar', '-d', db,
         '-v', 'ON_ERROR_STOP=1', '-Atc', query], env=env, capture_output=True, text=True, check=True).stdout.strip()
 
+# Exercise real HTTP endpoints; known test failures still return parsed JSON for exact checks.
 def req(path, data=None, token=None, status=200):
     headers = {'Content-Type': 'application/json', 'X-Elakar-Client': 'native'}
     if token: headers['Authorization'] = 'Bearer ' + token
@@ -47,18 +51,20 @@ def req(path, data=None, token=None, status=200):
     assert response.status == status, f'{path}: expected {status}, got {response.status}: {body}'
     return body
 
+# Run the API's content validator against controlled mutations before starting a test server.
 def validate(courses, valid=True):
     content.write_text(json.dumps(courses, ensure_ascii=False), encoding='utf-8')
     result = subprocess.run(['dotnet', dll, '--validate-content'], cwd=api_dir,
         env={**env, 'ContentPath': str(content)}, capture_output=True, text=True)
     check((result.returncode == 0) == valid, 'catalog ' + ('accepts valid rich bilingual blocks' if valid else 'rejects malformed catalog'))
 
+# Own only this DLL process, route it to the fresh database, and wait for semantic health.
 def start():
     global server, log
     log_path.parent.mkdir(parents=True, exist_ok=True)
     log = log_path.open('a', encoding='utf-8')
     server = subprocess.Popen(['dotnet', dll], cwd=api_dir, env={**env,
-        'ConnectionStrings__Database': f'Host=127.0.0.1;Port=55432;Database={database};Username=elakar;Password={password}',
+        'ConnectionStrings__Database': f'Host=127.0.0.1;Port={database_port};Database={database};Username=elakar;Password={password}',
         'ContentPath': str(content), 'Urls': 'http://127.0.0.1:5109', 'Geocoding__Enabled': 'false'},
         stdout=log, stderr=log, creationflags=subprocess.CREATE_NO_WINDOW)
     for _ in range(100):
@@ -69,6 +75,7 @@ def start():
         time.sleep(.1)
     raise TimeoutError('API startup')
 
+# Preserve the fixture database across API restarts while releasing the process/log handles.
 def stop():
     global server, log
     if server: server.terminate(); server.wait(timeout=10); server = None
@@ -79,6 +86,8 @@ def account(n, service='Electrician'):
         'password':'Fixture-password!234', 'service':service, 'area':'Fixture area', 'latitude':23.8103, 'longitude':90.4125,
         'presentAddress':'Fixture present', 'permanentAddress':'Fixture permanent', 'gender':'other', 'dateOfBirth':'2000-01-01'}, status=201)
 
+# Synthetic zero-answer content covers every rich block and combined lesson group without
+# depending on the published curriculum's actual wording or private correct-answer indices.
 q = {'questionText':'Choose zero', 'questionBn':'শূন্য বাছুন', 'options':['0','1','2','3'], 'optionsBn':['০','১','২','৩'], 'answer':0}
 blocks = [
     {'type':'heading','text':'Heading','textBn':'শিরোনাম','level':2},
@@ -124,9 +133,15 @@ try:
     check(prior['id'] == prior_pending and prior['total'] == 10 and prior['qualifiesBadge'] and prior['quizId'] is None, 'pre-migration pending attempt receives compatible defaults')
     a, b = account(1), account(2)
     token, foreign = a['token'], b['token']
+    # Public learner projections must retain stable metadata while excluding all answer keys.
     c = req('/courses/fundamental', token=token)
     rev = c['revision']
     check(c['schemaVersion'] == 2 and c['id'] == 'fixture-fundamental' and c['questionCount'] == 20 and c['passPercent'] == 80, 'public modular metadata and totals')
+    check(set(c) == {'id','revision','schemaVersion','badge','title','titleBn','lessons','questions','quizzes','passedQuizIds',
+        'completed','lessonCount','questionCount','passPercent','passScore','priceBdt'}
+        and set(c['quizzes'][0]) == {'id','title','titleBn','lessonIds','questions'}
+        and set(c['quizzes'][0]['questions'][0]) == {'questionText','questionBn','options','optionsBn'},
+        'named modular learner contracts preserve exact fields and public answer allowlist')
     check(c['quizzes'][0]['lessonIds'] == ['lesson-1','lesson-2'] and c['lessons'][0]['blocks'] == blocks, 'combined grouping and all rich blocks survive projection')
     check('answer' not in json.dumps(c).lower(), 'no correct answers in public course projection')
     req('/courses/fundamental/lessons/0', {}, token, 409)
@@ -147,6 +162,8 @@ try:
     quiz('combined-1-2', [0]*5, revision='stale', status=409)
     quiz('combined-1-2', [0]*4, status=400)
     quiz('combined-1-2', [0]*4+[4], status=400)
+    # Fail/pass each boundary, including concurrent repeats, to establish server-authoritative
+    # scores, group-specific rereads and final-only payment eligibility.
     failed = quiz('combined-1-2', [0]*3+[1]*2)
     check(failed['score'] == 3 and failed['total'] == 5 and not failed['passed'] and not failed['qualifiesBadge'], '3/5 fails server score and cannot qualify')
     check(req('/courses/fundamental', token=token)['completed'] == 0, 'combined failure resets only its group start')
@@ -175,6 +192,7 @@ try:
     sql("INSERT INTO quiz_attempts(id,provider_id,badge,course_key,score) VALUES('" + old_attempt + "','" + b['profile']['id'] + "','safety','legacy',8)")
     check(req('/attempts/' + old_attempt, token=foreign)['qualifiesBadge'], 'legacy attempt defaults retain eligibility')
     stop()
+    # Restart with changed fixture content to separate revision progress from durable attempts.
     changed = copy.deepcopy(course); changed['lessons'][0]['blocks'][1]['text'] = 'Updated safe lesson.'
     content.write_text(json.dumps([changed]), encoding='utf-8')
     # Explicit replacement of only the catalog fixture in this disposable DB.
@@ -186,6 +204,7 @@ try:
     req(f'/courses/fundamental/lessons/0?revision={rev}', {}, token, 409)
     req('/courses/fundamental/quizzes/group-4', {'answers':[0]*5,'revision':rev}, token, 409)
     check(req('/me/pending-badges', token=token)[0]['id'] == final['id'], 'pending eligibility survives a catalog revision')
+    # Concurrent simulated confirmations must converge on one earned-badge row.
     with ThreadPoolExecutor(max_workers=4) as pool:
         paid = list(pool.map(lambda _: req('/attempts/' + final['id'] + '/pay-demo', {'confirmSimulation':True}, token), range(4)))
     check(all(p['badges'] == ['fundamental'] for p in paid) and sql("SELECT count(*) FROM earned_badges WHERE provider_id='" + a['profile']['id'] + "'") == '1', 'concurrent payment awards exactly one badge')
@@ -196,6 +215,7 @@ try:
     check(req('/attempts/' + final['id'], token=token)['paid'] and req('/me/pending-badges', token=token) == [], 'paid attempts retain payment and leave pending')
     check(sql("SELECT count(*) FROM quiz_group_passes WHERE provider_id='" + a['profile']['id'] + "'") == '3', 'exactly three revision-scoped pass rows persisted')
     print(f'\n{checks} modular integration checks passed.', flush=True)
+# Stop the owned API before terminating fixture connections and removing only its resources.
 finally:
     stop()
     if created:

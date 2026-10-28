@@ -1,4 +1,6 @@
 /* Called by test-course-admin.py --browser against its disposable API/database. */
+// Requires the served web app and Playwright/browser. Credentials arrive via environment
+// from the Python fixture owner; real draft/publish/image writes target its disposable database.
 const { chromium } = require('playwright');
 const fs = require('node:fs'), path = require('node:path'), assert = require('node:assert/strict'), ts = require('typescript');
 const work = path.resolve(__dirname, '../.local/course-admin');
@@ -13,6 +15,7 @@ const uploaded=[];let checks=0;
 const button=(page,name)=>page.getByRole('button',{name,exact:true});
 const check=(value,label)=>{assert.ok(value,label);checks++;console.log('PASS '+label);};
 const c=language=>language==='bn'?translations.exports.adminBn:translations.exports.adminEn;
+// Fill the matching English/Bengali pair, optionally selecting a repeated quiz question index.
 async function pair(page,copy,key,a,b,index){
   const en=page.getByLabel(`${key} · ${copy.adminEnglish}`,{exact:true}),bn=page.getByLabel(`${key} · ${copy.adminBengali}`,{exact:true});
   await (index===undefined?en.last():en.nth(index)).fill(a);
@@ -27,6 +30,8 @@ async function saved(page,copy){await page.getByText(copy.adminSaved,{exact:true
 async function publish(page,copy){await page.getByTestId('admin-publish').click();await page.getByText(copy.adminPublishSuccess,{exact:true}).waitFor();}
 async function adminGet(context,id){const r=await context.request.get(api+'/admin/courses/'+id);assert.equal(r.status(),200);return r.json();}
 
+// Exercise real Course Studio forms and authenticated cookie requests, then return the recorded
+// upload paths to Python so it can remove only assets created during this journey.
 (async()=>{
   assert.ok(username&&password,'Disposable admin credentials are required');
   const browser=await chromium.launch({headless:true,channel:process.env.ELAKAR_BROWSER_CHANNEL||'chrome'});
@@ -41,6 +46,8 @@ async function adminGet(context,id){const r=await context.request.get(api+'/admi
       await login(page);await page.waitForURL('**/admin');await page.getByTestId('admin-course-common-safety').waitFor();
       check(true,language+': separate web login opens database course catalogue');
       await page.screenshot({path:path.join(work,'catalogue-'+language+'.png'),fullPage:true});
+      // English creates a complete draft including every rich block and combined quiz. Bengali
+      // reopens that saved course to prove the same content is editable in the second language.
       if(language==='en'){
         await page.getByTestId('admin-create-course').click();
         await pair(page,copy,copy.adminCourseTitle,'Browser admin course','ব্রাউজার প্রশাসক কোর্স');
@@ -91,6 +98,7 @@ async function adminGet(context,id){const r=await context.request.get(api+'/admi
         await page.getByTestId('admin-save-draft').click();await saved(page,copy);await publish(page,copy);
         check(true,'Bengali content can be edited, saved and published without JSON');
       }
+      // Preview uses the learner renderer; inspect desktop/phone fit before unsaved-change guards.
       await tab(page,copy,'adminPreview');
       const preview=page.getByTestId('admin-preview-content');
       await preview.getByText(language==='en'?'Read the guide':'নির্দেশনাটি পড়ুন',{exact:true}).waitFor();
@@ -121,6 +129,7 @@ async function adminGet(context,id){const r=await context.request.get(api+'/admi
         await page.getByText('Browser admin course by another editor',{exact:true}).waitFor();
       }
       await button(page,copy.adminBackCourses).click();await page.waitForURL('**/admin');
+      // Inject one load-time expiry while keeping subsequent login/editing requests real.
       let expire=true;await page.route('**/api/admin/courses/common-safety',async route=>{
         if(expire&&route.request().method()==='GET'){expire=false;return route.fulfill({status:401,json:{code:'admin_session_expired'}});}return route.continue();
       });

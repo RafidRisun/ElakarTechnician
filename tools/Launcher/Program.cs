@@ -7,6 +7,7 @@ using System.Text;
 using System.Threading;
 using System.Windows.Forms;
 
+// Windows entry point: locate this checkout and keep one launcher window per project path.
 namespace ElakarLauncher
 {
     internal static class Program
@@ -19,11 +20,14 @@ namespace ElakarLauncher
             Application.EnableVisualStyles(); Application.SetCompatibleTextRenderingDefault(false);
             string root = LauncherCore.FindProjectRoot(AppDomain.CurrentDomain.BaseDirectory);
             if (root == null) { MessageBox.Show("Keep Start Elakar Technician.exe in the project folder beside package.json.","Elakar Technician"); return; }
+            // A path-derived mutex distinguishes separate checkouts without storing credentials.
             string key;
             using (var hash = SHA256.Create()) key = BitConverter.ToString(hash.ComputeHash(Encoding.UTF8.GetBytes(root.ToUpperInvariant()))).Replace("-","");
             bool created;
             using (var single = new Mutex(true,"Local\\ElakarTechnicianLauncher-" + key,out created))
             {
+                // A second invocation focuses the existing matching executable instead of
+                // starting another set of API/Expo processes for the same checkout.
                 if (!created)
                 {
                     var current = Process.GetCurrentProcess();
@@ -38,6 +42,7 @@ namespace ElakarLauncher
                     }
                     return;
                 }
+                // The form owns shutdown; release the single-instance lock when its loop ends.
                 try { Application.Run(new LauncherForm(root)); }
                 finally { single.ReleaseMutex(); }
             }

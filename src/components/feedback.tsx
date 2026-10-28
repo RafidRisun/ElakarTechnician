@@ -1,16 +1,16 @@
-import { useApp } from "@/context/app-context";
+/**
+ * Reusable loading, error and unavailable-course views.
+ * Callers supply error codes/state; this module translates those codes without starting requests or changing authentication.
+ */
 import { useI18n } from "@/context/i18n-context";
 import { errorMessages } from "@/i18n/features";
-import { ApiError } from "@/lib/api";
-import { useRouter } from "expo-router";
 import { ActivityIndicator, View } from "react-native";
 import tw from "twrnc";
-import { AppText as Text, Button, Header, Screen } from "./app-ui";
+import { AppText as Text } from "./app-ui";
 
-export function errorCode(error: unknown) {
-  return error instanceof ApiError ? error.code : "network_error";
-}
 export function ErrorNotice({ code }: { code: string | null }) {
+  // Unknown codes get a generic translated fallback; raw server exceptions never
+  // need to become user-facing text. The alert role announces changed feedback.
   const { language, t } = useI18n();
   if (!code) return null;
   return (
@@ -29,36 +29,6 @@ export function Loading() {
       <ActivityIndicator color="#265F8A" />
       <Text style={tw`text-gray-500`}>{t("loading")}</Text>
     </View>
-  );
-}
-export function SessionGate() {
-  const { loading, authError, refresh } = useApp();
-  const { t } = useI18n();
-  const router = useRouter();
-  return (
-    <Screen scroll>
-      <Header title={t("providerAccount")} />
-      {loading ? (
-        <Loading />
-      ) : (
-        <>
-          <ErrorNotice code={authError} />
-          {authError && (
-            <Button
-              label={t("retry")}
-              onPress={() => void refresh()}
-              variant="secondary"
-            />
-          )}
-          <View style={tw`mt-4`}>
-            <Button
-              label={t("signin")}
-              onPress={() => router.replace("/auth")}
-            />
-          </View>
-        </>
-      )}
-    </Screen>
   );
 }
 export function EmptyCourse() {

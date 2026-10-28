@@ -1,4 +1,6 @@
 /* Exercise the rendered fonts, not just CSS family names; no account writes. */
+// Requires the running web app and Chromium/Chrome through Playwright. API/map data is
+// intercepted so typography checks do not depend on live accounts or external map traffic.
 const { chromium } = require('playwright');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -28,6 +30,8 @@ async function run() {
   const cdp = await page.context().newCDPSession(page);
   await cdp.send('DOM.enable');
   await cdp.send('CSS.enable');
+  // Browser computed font-family lists can hide fallback rendering. CDP reports the actual
+  // font faces used for glyphs after font loading, with a temporary DOM marker for lookup.
   async function renderedFonts(locator) {
     await locator.waitFor();
     await page.evaluate(() => document.fonts.ready);
@@ -51,6 +55,7 @@ async function run() {
   await page.goto(web + '/choose');
   const bengaliTitle = text('টেকনিশিয়ান খুঁজুন');
   check(await bengaliTitle.evaluate(el => getComputedStyle(el).fontFamily.includes('LiSubhaLetterpress')), 'Bengali headings keep Li Subha Letterpress');
+  // Repeated language toggles catch stale inherited styles after a language round trip.
   for (let round = 0; round < 2; round++) {
     await button('ইংরেজিতে দেখুন').click();
     await averia(text('Hire someone'), 'English card title after toggle ' + (round + 1));

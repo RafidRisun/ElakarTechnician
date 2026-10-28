@@ -1,5 +1,7 @@
 /* Real rendered signup flow; HTTP fixtures isolate errors without creating user accounts.
    test:web separately exercises real registration/storage/photo upload. */
+// Requires a running Expo web app and installed Playwright/browser. Real DOM/navigation
+// assertions use intercepted API responses; screenshots stay under ignored .local output.
 const { chromium } = require('playwright');
 const assert = require('node:assert/strict');
 const path = require('node:path');
@@ -14,6 +16,8 @@ const copy = {
   en: { signup: 'Sign up', signin: 'Sign in', name: 'Full name', phone: 'Phone number', password: 'Password', confirm: 'Confirm password', next: 'Continue', area: 'Approximate area', gps: 'Use my current location', locationNext: 'Confirm location and continue', photo: 'Choose profile photo', skip: 'Skip', finish: 'Create profile', mismatch: 'Passwords do not match.', back: 'Go back', service: 'Electrician', step: 'Step 1 of 5' },
   bn: { signup: 'সাইন আপ', signin: 'সাইন ইন', name: 'পুরো নাম', phone: 'ফোন নম্বর', password: 'পাসওয়ার্ড', confirm: 'পাসওয়ার্ড নিশ্চিত করুন', next: 'পরবর্তী', area: 'আনুমানিক এলাকা', gps: 'আমার বর্তমান অবস্থান ব্যবহার করুন', locationNext: 'অবস্থান নিশ্চিত করে এগিয়ে যান', photo: 'প্রোফাইলের ছবি বেছে নিন', skip: 'এড়িয়ে যান', finish: 'প্রোফাইল তৈরি করুন', mismatch: 'পাসওয়ার্ড দুটি মিলছে না।', back: 'পেছনে যান', service: 'ইলেকট্রিশিয়ান', step: 'ধাপ ১ / ৫' },
 };
+// Each context has independent signup state plus switches that delay/fail requests. This
+// makes stale lookup, duplicate-submit and partial-photo-save races reproducible without users.
 async function setup(language, width = 390) {
   const context = await browser.newContext({ viewport: { width, height: width === 320 ? 568 : 844 }, geolocation: { latitude: 23.8103, longitude: 90.4125 }, permissions: ['geolocation'] });
   const page = await context.newPage();
@@ -65,6 +69,7 @@ async function setup(language, width = 390) {
   };
   return { context, page, state, c, button, field, snapshot };
 }
+// Reusable happy-path steps drive the rendered form rather than setting internal app state.
 async function credentials(f) {
   await f.field(f.c.name).fill('Signup Test'); await f.field(f.c.phone).fill('01712345678');
   await f.field(f.c.password).fill('Signup-test-password!'); await f.field(f.c.confirm).fill('Signup-test-password!');
@@ -100,6 +105,8 @@ async function selectPin(page, latitude, longitude) {
     }));
   }, { latitude, longitude });
 }
+// Exercise reverse lookup failure/retry, late replies, language changes and searched pins.
+// The selected coordinates must remain paired with their latest detected public area label.
 async function areaCases(language) {
   const f = await setup(language); const { page, state, c, button } = f;
   const unavailable = language === 'bn'
@@ -146,6 +153,8 @@ async function areaCases(language) {
   check(state.errors.length === 0, 'area flows have no browser runtime errors');
   await f.context.close();
 }
+// Validate required private fields and calendar bounds, then confirm the draft stays in memory
+// across Back/language changes instead of appearing in URLs or browser storage.
 async function privateValidation(language) {
   const f = await setup(language); const { page, c, field, button, state } = f;
   const bn = language === 'bn';
@@ -188,6 +197,8 @@ async function privateValidation(language) {
   await birthDate.scrollIntoViewIfNeeded(); await f.snapshot('date-picker');
   await f.context.close();
 }
+// Cover bilingual/narrow layouts first, then photo failure/expiry, browser-history behavior
+// and saving locks. Contexts are closed per scenario; the suite closes its browser in finally.
 async function run() {
   browser = await chromium.launch({ headless: true, channel: process.env.ELAKAR_BROWSER_CHANNEL || 'chrome' });
   for (const language of ['en', 'bn']) await privateValidation(language);
@@ -230,6 +241,7 @@ async function run() {
     check(state.errors.length === 0, 'no browser runtime errors: ' + state.errors.join(';'));
     await f.context.close();
   }
+  // Registration and photo upload are separate writes: retry the second without repeating first.
   const f = await setup('en', 1280); await credentials(f); await location(f);
   const chooser = f.page.waitForEvent('filechooser'); await f.button(f.c.photo).click();
   await (await chooser).setFiles(path.join(root, 'assets/images/logo.png'));
@@ -250,6 +262,7 @@ async function run() {
   await expired.page.getByRole('tab', { name: 'Sign in', exact: true }).waitFor();
   check(expired.state.registered === 1, 'expired photo session offers working sign-in recovery without registering again');
   await expired.context.close();
+  // Browser file chooser fixtures cover cancel/unsupported/oversized files before any write.
   const invalid = await setup('en'); await credentials(invalid); await location(invalid);
   let pick = invalid.page.waitForEvent('filechooser'); await invalid.button(invalid.c.photo).click();
   await (await pick).setFiles([]);
@@ -291,6 +304,8 @@ async function run() {
   await invalid.page.reload(); await invalid.page.waitForURL('**/auth');
   check(await invalid.field(copy.bn.password).inputValue() === '', 'reload discards credentials and redirects later steps');
   await invalid.context.close();
+  // Hold each write until history navigation has been attempted, proving submitted drafts
+  // cannot become editable or submit twice while their response is still pending.
   for (const pendingKind of ['registration', 'photo']) {
     const pending = await setup('en'); await credentials(pending); await location(pending);
     if (pendingKind === 'photo') {
@@ -319,6 +334,7 @@ async function run() {
     check(pending.state.registered === 1 && pending.state.uploaded === (pendingKind === 'photo' ? 1 : 0), `${pendingKind}: navigation during saving does not duplicate requests`);
     await pending.context.close();
   }
+  // A fresh context cannot deep-link into a later step without its in-memory prerequisite draft.
   for (const route of ['details', 'service', 'location', 'photo']) {
     const g = await setup('en'); await g.page.goto(web + '/auth/' + route); await g.page.waitForURL('**/auth');
     check(true, `fresh ${route} deep link returns to credentials`); await g.context.close();

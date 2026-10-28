@@ -1,3 +1,7 @@
+/**
+ * Shared controlled form and read-only view for private provider details.
+ * The surrounding signup/profile workflow owns draft changes and saving; these fields must not be reused in public provider cards.
+ */
 import { useI18n } from "@/context/i18n-context";
 import { PrivateDetailsDraft } from "@/lib/private-details";
 import { Pressable, View } from "react-native";
@@ -15,6 +19,8 @@ export function PrivateDetailsForm({
   disabled?: boolean;
 }) {
   const { t } = useI18n();
+  // Emit partial patches, not a separate form copy: the owning workflow retains
+  // one draft across signup steps or navigation to the profile's map picker.
   return (
     <View>
       <AppText style={tw`text-xs text-gray-500 leading-5 mb-4`}>
@@ -87,6 +93,7 @@ export function PrivateDetailsForm({
 }
 
 export function PrivateDetailsRead({ value }: { value: PrivateDetailsDraft }) {
+  // Missing legacy values get translated placeholders instead of made-up details.
   const { t } = useI18n();
   const items = [
     [t("presentAddress"), value.presentAddress],

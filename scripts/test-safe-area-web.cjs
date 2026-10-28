@@ -1,4 +1,6 @@
 /* SDK 58 no longer measures web insets: exercise real CSS in a notched viewport. */
+// Requires a served web app plus Chromium/Chrome via Playwright/CDP. Override CSS browser
+// insets and inspect bilingual geometry; this emulation does not replace Android/iOS checks.
 const { chromium } = require('playwright');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -19,6 +21,8 @@ async function run() {
   const mapRoot = path.resolve(__dirname, '../backend/ElakarTechnician.Api/wwwroot');
   for (const asset of ['/map.html', '/map.js', '/vendor/leaflet/leaflet.js', '/vendor/leaflet/leaflet.css'])
     await page.route(url => url.pathname === asset, route => route.fulfill({ path: path.join(mapRoot, asset) }));
+  // Asymmetric insets expose accidental left/right assumptions; local map assets keep this
+  // layout contract independent of tile availability and authenticated account state.
   await cdp.send('Emulation.setSafeAreaInsetsOverride', { insets: { top: 44, left: 28, right: 36, bottom: 34 } });
   await page.goto(web + '/location?category=Electrician');
   await page.getByTestId('location-search-panel').waitFor();
@@ -35,6 +39,7 @@ async function run() {
     check(panel.x >= 28 && panel.x + panel.width <= 390 - 36, language + ': map panel avoids horizontal insets');
     check(action.x >= 28 && action.x + action.width <= 390 - 36 && action.y + action.height <= 844 - 34, language + ': search action avoids home indicator and side insets');
   }
+  // Removing the override must restore ordinary action spacing without requiring a reload.
   await cdp.send('Emulation.setSafeAreaInsetsOverride', { insets: { top: 0, left: 0, right: 0, bottom: 0 } });
   await page.waitForFunction(() => document.querySelector('[role="button"]')?.getBoundingClientRect().top < 44);
   const action = await page.getByRole('button', { name: 'Search Electrician', exact: true }).boundingBox();

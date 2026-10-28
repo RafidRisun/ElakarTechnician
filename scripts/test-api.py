@@ -14,10 +14,13 @@ import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlparse
 
+# Requires the prepared local PostgreSQL/PostGIS runtime and a built .NET API. Each run
+# selects a fresh database and separate API port; fixture accounts never enter demo storage.
 root = Path(__file__).resolve().parents[1]
 api_dir = root / "backend/ElakarTechnician.Api"
 pgbin = root / ".local/pgsql/bin"
 password = (root / ".local/db-password.txt").read_text().strip()
+database_port = os.environ.get("ELAKAR_TEST_DB_PORT", "55432")
 database = "elakar_test_" + uuid.uuid4().hex[:12]
 content = root / ".local" / (database + ".json")
 log_path = root / ".local/api-test.log"
@@ -31,6 +34,8 @@ private_fields = ("presentAddress", "permanentAddress", "workshopAddress", "gend
 private_details = {"presentAddress": "  12 Present Road  ", "permanentAddress": "  34 Permanent Road  ",
     "workshopAddress": "  56 Workshop Road  ", "gender": "other", "dateOfBirth": "2000-02-29"}
 
+# A loopback substitute for the external suggestions provider makes language/cache/failure
+# behavior deterministic while still exercising the API's real upstream HTTP integration.
 class SuggestionFixture(BaseHTTPRequestHandler):
     def log_message(self, *args): pass
     def do_GET(self):
@@ -51,8 +56,9 @@ class SuggestionFixture(BaseHTTPRequestHandler):
 suggestion_server = ThreadingHTTPServer(("127.0.0.1", 0), SuggestionFixture)
 threading.Thread(target=suggestion_server.serve_forever, daemon=True).start()
 
+# Pass the local database password through the child environment, without logging its value.
 def sql(query, db=database):
-    result = subprocess.run([str(pgbin / "psql.exe"), "-h", "127.0.0.1", "-p", "55432", "-U", "elakar",
+    result = subprocess.run([str(pgbin / "psql.exe"), "-h", "127.0.0.1", "-p", database_port, "-U", "elakar",
         "-d", db, "-v", "ON_ERROR_STOP=1", "-Atc", query], env=env, capture_output=True, text=True, check=True)
     return result.stdout.strip()
 
@@ -62,6 +68,7 @@ def check(condition, label):
     checks += 1
     print("PASS " + label, flush=True)
 
+# Treat expected HTTP failures as responses so status and public error-body contracts are tested.
 def request(path, method="GET", data=None, token=None, status=200, headers=None):
     h = {"Content-Type": "application/json", "X-Elakar-Client": "native"}
     if token: h["Authorization"] = "Bearer " + token
@@ -83,10 +90,12 @@ def get(path, token=None, status=200):
 def post(path, data, token=None, status=200):
     return request(path, "POST", data, token, status)[0]
 
+# Start only the fixture API and poll health, failing early if its owned process exits.
+# Repeated start/stop cycles retain the same disposable database for persistence assertions.
 def start():
     global server, log
     log = log_path.open("a")
-    server_env = {**env, "ConnectionStrings__Database": f"Host=127.0.0.1;Port=55432;Database={database};Username=elakar;Password={password}",
+    server_env = {**env, "ConnectionStrings__Database": f"Host=127.0.0.1;Port={database_port};Database={database};Username=elakar;Password={password}",
         "ContentPath": str(content), "Urls": "http://127.0.0.1:5099", "Geocoding__Enabled": "false",
         "PlaceSuggestions__Enabled": "true", "PlaceSuggestions__BaseUrl": f"http://127.0.0.1:{suggestion_server.server_port}/"}
     server = subprocess.Popen(["dotnet", os.environ.get("ELAKAR_TEST_API_DLL", str(api_dir / "bin/Debug/net10.0/ElakarTechnician.Api.dll"))],
@@ -99,6 +108,7 @@ def start():
         time.sleep(0.1)
     raise TimeoutError("Test API did not start.")
 
+# The recorded process handle/log belong to this fixture; no port-wide process cleanup occurs.
 def stop():
     global server, log
     if server:
@@ -107,6 +117,8 @@ def stop():
         server = None
     if log: log.close(); log = None
 
+# Use PostGIS to place providers at exact metre offsets around one search point, including
+# just-inside/outside boundary cases. Verification remains the explicit demo simulation.
 def register(number, distance, service="Electrician", verified=True):
     point = json.loads(sql("SELECT json_build_object('latitude',ST_Y(p::geometry),'longitude',ST_X(p::geometry)) FROM (SELECT ST_Project(ST_SetSRID(ST_MakePoint(90.4125,23.8103),4326)::geography," + str(distance) + ",0.0) p) s"))
     body = {"name": "Test provider " + str(number), "phone": "017000000" + str(number).zfill(2),
@@ -123,6 +135,7 @@ def review(token, badge="fundamental"):
     for index in range(course["lessonCount"]):
         post("/courses/" + badge + "/lessons/" + str(index), {}, token)
 
+# Legacy fixture questions intentionally answer zero; payment only exercises the simulation.
 def pass_and_pay(token, badge="fundamental"):
     review(token, badge)
     attempt = post("/courses/" + badge + "/quiz", {"answers": [0]*8 + [1]*2}, token)
@@ -143,9 +156,20 @@ try:
         "ST_SetSRID(ST_MakePoint(90.4125,23.8103),4326)::geography); "
         "INSERT INTO sessions(token_hash,provider_id,expires_at) VALUES('" + hashlib.sha256(legacy_token.encode()).hexdigest().upper() +
         "','" + legacy_id + "',now()+interval '1 day')")
+    # Start with no course content to check health/error/privacy/location independently of learning.
     content.write_text("[]")
     start()
     check(get("/health")["courseCount"] == 0, "empty production-style course catalog")
+    _, health_headers = request("/health", headers={"X-Request-ID": "untrusted-client-value"})
+    failure, failure_headers = request("/me", status=401)
+    request_id = failure_headers.get("X-Request-ID")
+    check(bool(request_id) and bool(health_headers.get("X-Request-ID"))
+          and request_id != health_headers["X-Request-ID"]
+          and health_headers["X-Request-ID"] != "untrusted-client-value",
+          "success and error responses carry distinct server-generated correlation IDs")
+    check(failure == {"code": "session_expired"}, "diagnostics preserve the exact public error body")
+    check(request_id in log_path.read_text() and "session_expired" in log_path.read_text(),
+          "failed workflow diagnostics include the response correlation ID and error code")
     check(get("/places/suggest?q=ab") == [] and not suggestion_calls, "short queries do not contact the suggestions provider")
     places = get("/places/suggest?q=Dhaka&language=en")
     check(places == [{"name": "Dhaka, Bangladesh", "latitude": 23.8103, "longitude": 90.4125}], "Photon coordinates and labels mapped; invalid coordinates excluded")
@@ -192,6 +216,9 @@ try:
         "workshopAddress": "56 Workshop Road", "gender": "other", "dateOfBirth": "2000-02-29"}
     check({key: near["profile"].get(key) for key in private_fields} == expected_details,
         "registration returns normalized private details and leap-day DOB")
+    check(set(near) == {"token", "profile"} and set(near["profile"]) == {
+        "id", "name", "phone", "service", "area", "latitude", "longitude", "photoUrl", "demoVerified", "badges", *private_fields},
+        "named session and private profile contracts retain their exact JSON fields")
     check({key: get("/me", near["token"])[key] for key in private_fields} == expected_details,
         "authenticated profile reads persisted private details")
     legacy_profile = get("/me", legacy_token)
@@ -222,6 +249,7 @@ try:
     check(get("/me", near["token"])["dateOfBirth"] == "0001-01-01", "date-only storage preserves the lower ISO boundary without an age gate")
     check(sql("SELECT date_of_birth::text FROM providers WHERE id='" + near["profile"]["id"] + "'") == "0001-01-01",
         "the earliest valid DOB is stored as a finite PostgreSQL calendar date")
+    # A caller-supplied larger radius cannot widen the product's fixed 500-metre discovery rule.
     names = [p["id"] for p in search("&radiusMeters=5000")]
     check(names == [near["profile"]["id"], far["profile"]["id"], inside["profile"]["id"]], "fixed 500 m boundary, verification, category, and distance ordering")
     fields = set(search()[0])
@@ -245,6 +273,8 @@ try:
     check(True, "invalid photo bytes rejected")
     get("/courses/fundamental", near["token"], status=404)
     check(True, "empty catalog cannot start a quiz")
+    # Native bearer sessions and browser HttpOnly cookies share authorization rules but differ
+    # in transport; browser writes additionally enforce allowed origins.
     web, headers = request("/auth/login", "POST", {"phone": near_body["phone"], "password": near_body["password"]},
         headers={"X-Elakar-Client": "web", "Origin": "http://localhost:8081"})
     cookie = headers["Set-Cookie"]
@@ -259,6 +289,8 @@ try:
     check(persisted["presentAddress"] == "p" * 500 and persisted["permanentAddress"] == "PP" and persisted["workshopAddress"] is None
         and persisted["gender"] == "male" and persisted["dateOfBirth"] == "0001-01-01", "all edited private details survive API restart")
     stop()
+    # Replace the empty fixture with tiny legacy courses to verify ordered review, server
+    # scoring, retry reset, attempt ownership, idempotent awards and badge-based discovery.
     lesson = {"title": "Test fixture", "titleBn": "পরীক্ষার উপকরণ", "body": "Only for integration testing.", "bodyBn": "শুধু সফটওয়্যার পরীক্ষার জন্য।"}
     question = {"questionText": "Fixture: choose zero", "questionBn": "পরীক্ষা: শূন্য বাছুন", "options": ["0", "1", "2", "3"], "optionsBn": ["০", "১", "২", "৩"], "answer": 0}
     content.write_text(json.dumps([{"badge": badge, "service": "all", "title": "Test fixture only", "titleBn": "শুধু পরীক্ষার উপকরণ",
@@ -268,6 +300,11 @@ try:
     sql("TRUNCATE courses CASCADE; DELETE FROM course_catalog_imports")
     start()
     course = get("/courses/fundamental", far["token"])
+    check(set(course) == {"id", "revision", "schemaVersion", "badge", "title", "titleBn", "lessons", "questions", "quizzes",
+        "passedQuizIds", "completed", "lessonCount", "questionCount", "passPercent", "passScore", "priceBdt"}
+        and set(course["lessons"][0]) == {"id", "title", "titleBn", "body", "bodyBn", "blocks"}
+        and set(course["questions"][0]) == {"questionText", "questionBn", "options", "optionsBn"},
+        "named legacy learner contracts preserve exact fields and public answer allowlist")
     check(all("answer" not in q for q in course["questions"]), "quiz answers are not sent to clients")
     post("/courses/fundamental/quiz", {"answers": [0]*10}, far["token"], status=409)
     post("/courses/fundamental/lessons/1", {}, far["token"], status=409)
@@ -281,6 +318,8 @@ try:
     review(far["token"])
     passed = post("/courses/fundamental/quiz", {"answers": [0]*8+[1]*2}, far["token"])
     check(passed["score"] == 8 and passed["passed"], "8/10 passes")
+    check(set(passed) == {"id", "badge", "score", "passed", "paid", "priceBdt", "total", "quizId", "qualifiesBadge"},
+        "named attempt contract retains its exact JSON fields")
     check(get("/me", far["token"])["badges"] == [], "pass alone does not award a badge")
     pending = get("/me/pending-badges", far["token"])
     check(pending[0]["id"] == passed["id"], "unfinished simulated payment can be resumed")
@@ -304,12 +343,14 @@ try:
     if '--browser' in sys.argv:
         subprocess.run(['node', str(root / 'scripts/test-learning-web.cjs')], cwd=root, check=True)
     stop()
+    # Finally import the shipped source into this same disposable database as a publication check.
     shipping = json.loads((api_dir / "Content/courses.json").read_text(encoding="utf-8-sig"))
     content.write_text(json.dumps(shipping, ensure_ascii=False), encoding="utf-8")
     sql("TRUNCATE courses CASCADE; DELETE FROM course_catalog_imports")
     start()
     check(get("/health")["courseCount"] == len(shipping), "published shipping catalog validates and loads its actual course count")
     print(f"\n{checks} integration checks passed against PostgreSQL/PostGIS.", flush=True)
+# Stop fixture services before disconnecting/dropping their database and removing the temp catalog.
 finally:
     stop()
     suggestion_server.shutdown()

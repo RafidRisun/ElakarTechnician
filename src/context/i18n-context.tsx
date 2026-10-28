@@ -1,3 +1,7 @@
+/**
+ * Application-wide Bengali/English preference and text helpers.
+ * This is local UI state, separate from React Query server data; changing language rerenders translated content without changing the account.
+ */
 import {
   createContext,
   PropsWithChildren,
@@ -21,6 +25,7 @@ type I18nContextValue = {
 const I18nContext = createContext<I18nContextValue | null>(null);
 
 export function I18nProvider({ children }: PropsWithChildren) {
+  // Language is intentionally a current UI preference, with Bengali as the default.
   const [language, setLanguage] = useState<Language>("bn");
 
   const value = useMemo<I18nContextValue>(
@@ -35,6 +40,8 @@ export function I18nProvider({ children }: PropsWithChildren) {
           options,
         ).format(number),
       t: (key, values) => {
+        // Callers supply values such as {category} or {count}; translations own
+        // their surrounding grammar instead of screens concatenating sentences.
         let result = translations[language][key];
         Object.entries(values ?? {}).forEach(([name, replacement]) => {
           result = result.replaceAll(`{${name}}`, String(replacement));

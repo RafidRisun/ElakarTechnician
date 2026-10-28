@@ -1,13 +1,14 @@
 # Elakar Technician architecture
 
-Updated 2026-10-26. The Expo SDK 58 / React Native 0.88 / React 19.3 application is connected to a .NET 10 API and PostgreSQL/PostGIS. Hosting remains undecided.
+Updated 2026-10-28. The Expo SDK 58 / React Native 0.88 / React 19.3 application is connected to a .NET 10 API and PostgreSQL/PostGIS. Hosting remains undecided. The approved readability refactor groups behavior by feature and uses TanStack React Query v5 for server state.
 
 ## Structure
 
     Expo Router screens (Android / iOS / web)
         +-- shared UI and twrnc styling
         +-- Bengali / English language context
-        +-- API client and provider context
+        +-- feature API functions and account-scoped React Query cache
+        +-- workflow contexts for unsaved signup/profile/admin drafts
         +-- Expo Location and ImagePicker
         +-- iframe / WebView --> backend-served Leaflet + OSM
         +-- .NET 10 API
@@ -26,18 +27,57 @@ Frontend source stays in src. The API is alongside it under backend/ElakarTechni
 | Fonts | src/constants/fonts.ts; local Li Subha Letterpress and Averia Serif Libre assets, loaded by the root layout |
 | Translations | src/i18n/translations.ts and features.ts |
 | API/session transport | src/lib/api.ts |
-| Account state | src/context/app-context.tsx |
-| Profile routes/draft/actions | src/app/profile; src/context/profile-context.tsx |
-| Async screen loading | src/hooks/use-api-resource.ts and use-course.ts |
-| Map selection | location-picker.tsx, map-frame.tsx, map-frame.web.tsx |
+| Provider account state | src/features/auth/provider-session.tsx; profile is read from Query cache |
+| Signup/profile routes and drafts | src/app/auth and src/app/profile route adapters; src/features/auth/signup-flow.tsx and src/features/profile/profile-flow.tsx |
+| Server loading/cache | src/lib/query; feature-specific query hooks and API functions |
+| Map selection | src/features/location; shared src/components/map-frame.tsx and map-frame.web.tsx |
 | API startup | backend/ElakarTechnician.Api/Program.cs |
-| Auth/profile | AuthEndpoints.cs and SessionService.cs |
-| Storage/search | Database.cs and versioned Sql migrations |
-| Lessons/quiz/awards | CourseCatalog.cs and LearningEndpoints.cs |
-| Nominatim | Geocoder.cs |
-| Submitted place search | use-place-suggestions.ts and PlaceSuggestions.cs |
+| Auth/profile | Features/Auth and Features/Providers |
+| Storage/search | Infrastructure/Persistence; Features/Providers/ProviderQueries.cs; unchanged versioned Sql migrations |
+| Lessons/quiz/awards | Features/Learning endpoints, queries and transaction-owning workflows; Shared/Courses |
+| Nominatim | Infrastructure/Maps/Geocoder.cs |
+| Submitted place search | src/features/location/use-place-suggestions.ts and Infrastructure/Maps/PlaceSuggestions.cs |
 | Shared map | wwwroot/map.html, map.js, vendored Leaflet 1.9.4 |
 | Course input and administration | PostgreSQL drafts/publications behind async ICourseCatalog; one-time archive import and separate `/admin` Course Studio |
+
+## Following a feature
+
+Start from its route in `src/app`, which adapts the URL to a feature screen. Each feature under `src/features` owns its screens, API functions, query hooks and local workflow components. Shared visual primitives remain in `src/components`. `src/domain` defines stable service/badge keys, coordinates and rich lesson blocks without importing image metadata. HTTP/error/token mechanics live in `src/lib/http`; the API base initializer remains in `src/lib/api.ts` because the development launcher inspects that exact configuration.
+
+For discovery, follow `src/app/mechanics.tsx` -> `features/discovery/nearby-providers-screen.tsx` -> `use-nearby-providers.ts` -> `discovery-api.ts` -> backend `Features/Providers/ProviderEndpoints.cs` -> `ProviderQueries.cs` -> PostGIS. It uses `useInfiniteQuery`, exact coordinate keys and 30-second freshness; changing service/pin changes the query, and appended pages deduplicate provider IDs.
+
+For learning, follow the existing badge/lesson/quiz route adapters -> `features/learning` screens/hooks -> `learning-api.ts` -> `Features/Learning/LearningEndpoints.cs` -> `LearningWorkflows.cs`. Workflow helpers accept the transaction's existing connection; extracting a helper does not split a progress/award transaction.
+
+For admin authoring, follow `/admin/courses/[id]` -> `features/admin/components/course-editor.tsx` -> named admin API functions -> `Features/CourseAdmin` endpoints/editor/draft store/publication. Confirmed server snapshots are cached; unsaved content stays local. A background session expiry clears the admin cache and hides the mounted editor behind reauthentication. The same administrator can recover their working draft; another administrator receives a fresh editor. Old-generation writes cannot apply afterward.
+
+## Reading the commented source
+
+First-party source modules now explain their role and the non-obvious steps inside their workflows. Start with `src/app/_layout.tsx` and backend `Program.cs`, then follow one route into its feature API function and backend workflow/query. Comments distinguish saved Query data from temporary drafts, explain why asynchronous results need session guards, and identify which database operations must share a transaction. Supporting scripts explain their fixture, process and cleanup ownership rather than requiring a reader to infer it from commands.
+
+Applied SQL migrations are kept unchanged. Read their table definitions alongside the query/workflow comments:
+
+| Migration | Responsibility |
+| --- | --- |
+| [001_initial.sql](../backend/ElakarTechnician.Api/Sql/001_initial.sql) | PostGIS, providers and their spatial indexes, sessions, lesson progress, quiz attempts and earned badges. |
+| [002_provider_details.sql](../backend/ElakarTechnician.Api/Sql/002_provider_details.sql) | Private addresses, gender and calendar DOB; legacy accounts may have missing values. |
+| [003_modular_courses.sql](../backend/ElakarTechnician.Api/Sql/003_modular_courses.sql) | Group-level quiz passes, attempt question totals and final badge qualification. |
+| [004_course_admin.sql](../backend/ElakarTechnician.Api/Sql/004_course_admin.sql) | Editable course tables, immutable publications, the import-once marker and separate admin accounts/sessions. |
+
+JSON files remain valid data/configuration without inline comments: `app.json` configures Expo, `tsconfig.json` sets TypeScript/aliases, `package.json` defines dependencies/commands, and backend `appsettings.json` supplies server defaults. The source `Content/courses.json` is an initial bootstrap/archive; the running course editor and learner catalog use PostgreSQL. Vendored libraries, generated output and published curriculum assets are not annotated as application code.
+
+## State, cache and refresh rules
+
+One QueryClient is created per application instance. Query keys separate `public`, `provider` and `admin` data; private keys include an authentication generation and owned resource keys include the account ID. Login/logout/expiry cancels and removes only that realm's cache. Provider session restoration waits for native SecureStore within the session query; storage/network failures stay distinguishable from a known guest. Earlier SecureStore reads cannot replace a newer token. Web retains HttpOnly cookies and native retains opaque-token storage.
+
+Saved profiles, current course/progress, attempts, pending badges and admin server snapshots belong to Query. Signup/profile/admin drafts, selected photos, question choices, navigation guards and synchronous write locks belong to their workflows. Background reads cannot adopt over dirty forms. Confirmed writes cancel older competing reads before updating the affected cache, and recheck their session generation after awaits. Detail/photo writes remain separate with explicit partial-save recovery.
+
+Current course/session data revalidates on relevant route/app focus and reconnect; transient failures retain readable cached content. Discovery uses 30-second freshness. Submitted place lookup disables focus/reconnect refetches and automatic retries, so typing/language changes alone cannot submit a lookup. Area lookup preserves coalescing and matching pin/language guards. Native focus/connectivity uses AppState/NetInfo with subscription cleanup. Unknown Internet reachability does not disable a local LAN API.
+
+Reads retry eligible transient failures at most once. Writes do not retry automatically, queue offline or persist. Caches remain in memory; passwords, tokens and base64 images are not Query data or persisted mutation payloads. The separate admin transport never expires provider sessions.
+
+The API is still one deployable .NET project. `Program.cs` assembles services/middleware and feature mappings; feature contracts name the existing camelCase responses. `Infrastructure/Http` owns origin/session/error handling and server-generated request correlation. Logs use request IDs, route/status/code or exception type rather than credentials, payloads or exception messages/stacks. SQL migrations, static URLs, course serialization and revision hashes are unchanged.
+
+Use `npm run test:unit` for deterministic transport/cache/learning/admin contracts, `npm run format:check` for TypeScript formatting and `npm run lint` for import boundaries. The native exports check compilation, not physical-device behavior. OpenAPI generation, form-library adoption, persistent offline caches and deployment capacity changes remain separate follow-ups.
 
 Npgsql is the added backend package. Parameterized SQL makes spatial semantics and transactions explicit; no ORM or Redis is needed. Expo dependencies provide GPS, SecureStore, photo selection, and the native WebView. Leaflet is served locally with its license instead of fetching JavaScript from a CDN.
 
@@ -51,7 +91,7 @@ Use the shared text/input components for new app UI; React Native does not inher
 
 ## Work onboarding
 
-`/work`, `/work/nearby`, and `/work/badges` render steps 0–2 of `src/components/work-onboarding.tsx` for guests. Every step shows neutral loading while the account restores, offers retry on account errors, and redirects signed-in providers to `/profile` without showing introduction content. Only the focused step redirects, including direct links. `/choose` also sends a known provider's Work action directly to `/profile`. No API contract or persisted onboarding flag is added.
+`/work`, `/work/nearby`, and `/work/badges` render steps 0–2 of `src/features/auth/work-onboarding.tsx` for guests. Every step shows neutral loading while the account restores, offers retry on account errors, and redirects signed-in providers to `/profile` without showing introduction content. Only the focused step redirects, including direct links. `/choose` also sends a known provider's Work action directly to `/profile`. No API contract or persisted onboarding flag is added.
 
 Each guest introduction has its own stack entry for app/browser/device back. They use the same fixed `TopNavigation` as other screens: back button and language toggle, with no title, pattern, or onboarding-specific sizing. With navigation history, back returns to the preceding screen; fresh direct links use the standard `/choose` fallback. The shared screen scrolls on short/enlarged-text layouts. The final guest action opens `/auth`.
 

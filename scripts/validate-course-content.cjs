@@ -1,4 +1,7 @@
 // Publication checks supplement the API's schema validation with translation/asset checks.
+// Read-only Node publication gate for bilingual schema-2 JSON and referenced local assets.
+// --draft validates a draft object without requiring the released Common Safety course;
+// structural/translation-presence checks complement rather than replace editorial review.
 const fs = require('node:fs');
 const path = require('node:path');
 const assert = require('node:assert/strict');
@@ -28,6 +31,8 @@ function strings(en, bn, where) {
   en.forEach((value, i) => pair(value, bn[i], `${where}[${i}]`));
 }
 function unique(values, where) { check(new Set(values).size === values.length, where, 'duplicate values'); }
+// Each rich block validates paired language structure. Images additionally require a safe,
+// nonempty local PNG path inside the API's public asset root.
 function block(b, where) {
   check(b && typeof b === 'object', where, 'block object required');
   switch (b.type) {
@@ -56,6 +61,8 @@ function block(b, where) {
     default: check(false, where, 'unknown block type');
   }
 }
+// Normalize draft-vs-catalog input, then validate IDs, bilingual lessons, explicit quiz coverage
+// and answer-index bounds. This reads bootstrap/archive JSON, not live database drafts.
 try {
   const parsed = JSON.parse(fs.readFileSync(catalogPath, 'utf8'));
   const courses = draftMode && !Array.isArray(parsed) ? [parsed] : parsed;
@@ -94,7 +101,10 @@ try {
       });
       questionCount += q.questions.length;
     }
+    // Flattened coverage forbids missing, duplicated or reordered lessons across quiz groups.
     assert.deepEqual(c.quizzes.flatMap(q => q.lessonIds), c.lessons.map(l => l.id), `${where}: groups must cover every lesson exactly once, in order`);
+    // The released safety baseline additionally pins reviewed outcomes in both languages to
+    // the chosen answer index, catching a translated option/order drift during publication.
     if (c.id === 'common-safety' && !draftMode) {
       check(c.badge === 'safety' && c.service === 'all', where, 'Common Safety must serve all categories');
       assert.deepEqual(c.lessons.map(l => l.id), ['safe-isolation', 'safe-tools-and-earthing', 'appliance-and-worksite-safety']);

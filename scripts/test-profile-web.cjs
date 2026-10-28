@@ -1,4 +1,6 @@
 /* Real profile UI with isolated API fixtures; never creates or changes a real account. */
+// Requires a running web app and Playwright/browser. The real profile routes render against
+// mutable HTTP fixtures; assertions/screenshots establish UI/privacy behavior, not device layout.
 const { chromium } = require('playwright');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -9,6 +11,8 @@ const button = (page, name) => page.getByRole('button', { name, exact: true });
 let browser;
 let checks = 0;
 function check(value, label) { assert.ok(value, label); console.log('PASS ' + label); checks++; }
+// Follow overview/details/edit journeys with normalized writes and controlled save failures.
+// This suite owns its browser; related delayed photo/map cases live in the editor suite.
 async function run() {
   fs.mkdirSync(output, { recursive: true });
   browser = await chromium.launch({ headless: true, channel: process.env.ELAKAR_BROWSER_CHANNEL || 'chrome' });
@@ -23,6 +27,7 @@ async function run() {
     presentAddress: 'Private present fixture', permanentAddress: 'Private permanent fixture',
     workshopAddress: null, gender: 'female', dateOfBirth: '2000-02-29',
   };
+  // Record writes and optionally hold/reject them to inspect shared saving locks and retry drafts.
   const updates = [];
   let pendingWrite = null;
   let writeFailure = null;
@@ -60,6 +65,7 @@ async function run() {
     await button(page, 'পেছনে যান').click();
     await button(page, 'পুরো প্রোফাইল দেখুন').waitFor();
   }
+  // Reload from a changed fixture response to verify earned/locked artwork and responsive layout.
   profile = { ...profile, photoUrl: '/uploads/profile-fixture.png', badges: ['safety'] };
   await page.reload();
   await page.getByTestId('profile-earned-badges').waitFor();
@@ -99,6 +105,7 @@ async function run() {
   await page.getByRole('heading', { name: 'Full Profile', exact: true }).waitFor();
   await button(page, 'Edit Profile').click();
   await page.waitForURL('**/profile/edit');
+  // Cancel must issue no write; valid Save normalizes fields and later reloads from server data.
   await page.getByLabel('Full name', { exact: true }).fill('Discard this edit');
   await page.getByLabel('Approximate area', { exact: true }).fill('Discard area');
   await button(page, 'Cancel').click();
@@ -130,6 +137,7 @@ async function run() {
   await page.getByTestId('profile-badge-fundamental').getByRole('button', { name: 'Unlock', exact: true }).click();
   await page.waitForURL('**/badge-intro?badge=fundamental');
   check(true, 'badge course entry remains reachable directly from the profile');
+  // Legacy providers may lack newly collected private details; read/edit must handle them safely.
   profile = { ...profile, service: 'AC Mechanic', badges: ['fundamental', 'safety'], demoVerified: false,
     presentAddress: undefined, permanentAddress: null, workshopAddress: undefined, gender: null, dateOfBirth: null };
   await page.goto(web + '/profile');

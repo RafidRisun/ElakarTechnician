@@ -6,6 +6,8 @@ using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 
+// Windows Forms view over LauncherCore: background startup stays cancellable while the
+// UI displays service status, persistent logs and a locally rendered Expo Go QR image.
 namespace ElakarLauncher
 {
     public sealed class LauncherForm : Form
@@ -25,6 +27,7 @@ namespace ElakarLauncher
         private LaunchResult result;
         private bool stopping, allowClose;
 
+        // Build controls once, wire lifecycle events, and auto-start after the window is shown.
         public LauncherForm(string projectRoot)
         {
             root = projectRoot;
@@ -79,11 +82,13 @@ namespace ElakarLauncher
         }
         private static void SetButton(Button button, string text, int width)
         { button.Text = text; button.Width = width; button.Height = 31; button.FlatStyle = FlatStyle.System; }
+        // Status/log callbacks arrive from worker threads; dispatch only while the form is alive.
         private void Ui(Action action)
         {
             if (IsDisposed || Disposing) return;
             try { if (InvokeRequired) BeginInvoke(action); else action(); } catch (InvalidOperationException) { }
         }
+        // Keep the complete log on disk while bounding the in-window text buffer.
         private void Log(string line)
         {
             string text = DateTime.Now.ToString("HH:mm:ss") + "  " + line + Environment.NewLine;
@@ -95,6 +100,8 @@ namespace ElakarLauncher
             Log(service + ": " + text);
             Ui(delegate { if (service == "all") summary.Text = text; else if (services.ContainsKey(service)) services[service].Text = (service == "api" ? "Backend" : service == "expo" ? "Expo Go" : "Database") + ": " + text; });
         }
+        // Suppress duplicate starts and allocate a fresh core/token for each attempt.
+        // Awaiting the worker returns to the UI thread before updating controls or images.
         private async Task StartAsync()
         {
             if (stopping || startup != null && !startup.IsCompleted || result != null) return;
@@ -108,6 +115,7 @@ namespace ElakarLauncher
                 startup = Task.Run(() => core.Start(cancellation.Token));
                 var ready = await startup;
                 cancellation.Token.ThrowIfCancellationRequested();
+                // Show/save only a validated readiness result; replace and dispose old bitmaps.
                 var bitmap = QrBitmap(ready.Qr);
                 bitmap.Save(Path.Combine(root,".local","launcher","expo-go-qr.png"),System.Drawing.Imaging.ImageFormat.Png);
                 var previous = qr.Image; qr.Image = bitmap; if (previous != null) previous.Dispose();
@@ -121,15 +129,19 @@ namespace ElakarLauncher
                 Log(error.ToString()); summary.Text = "Could not start: " + error.Message;
                 failed = true;
             }
+            // Failed partial startup must release any API/Expo children it already created.
             if (failed && !stopping) await Task.Run(() => core.Stop());
             progress.Style = ProgressBarStyle.Blocks;
             if (!stopping) { start.Enabled = result == null; stop.Enabled = result != null; }
         }
+        // Stop and window-close share one in-flight shutdown task rather than racing cleanup.
         private Task StopAsync()
         {
             if (shutdown != null && !shutdown.IsCompleted) return shutdown;
             shutdown = StopInternalAsync(); return shutdown;
         }
+        // Cancel startup, let its persistent-database bootstrap finish, then stop owned servers.
+        // Reused API/Expo instances and PostgreSQL keep running outside this ownership boundary.
         private async Task StopInternalAsync()
         {
             stopping = true; start.Enabled = false; stop.Enabled = false; copy.Enabled = false;
@@ -143,12 +155,14 @@ namespace ElakarLauncher
             address.Text = ""; summary.Text = "Stopped. Existing servers and database were preserved.";
             progress.Style = ProgressBarStyle.Blocks; stopping = false; start.Enabled = true;
         }
+        // Defer the close until asynchronous shutdown completes; the second Close is allowed.
         private async void OnClosing(object sender, FormClosingEventArgs e)
         {
             if (allowClose) return;
             e.Cancel = true;
             await StopAsync(); allowClose = true; Close();
         }
+        // Preserve each encoded module at integer scale and add the scanner's white quiet zone.
         public static Bitmap QrBitmap(QrData data)
         {
             const int quiet = 4, scale = 10;

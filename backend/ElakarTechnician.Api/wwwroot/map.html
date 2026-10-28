@@ -1,7 +1,11 @@
 <!doctype html>
+<!-- Shared document loaded inside the web iframe and native WebView. Leaflet is
+     served locally; map.js communicates selections to the containing application. -->
 <html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Elakar Technician · OpenStreetMap</title>
 <link rel="stylesheet" href="/vendor/leaflet/leaflet.css">
+<!-- Map layout keeps attribution/zoom controls above the app footer and safe area.
+     Only the selected pin keeps circular corners under the shared square-corner rule. -->
 <style>
 html,body,#map{height:100%;margin:0;font-family:system-ui,sans-serif}
 #map *{border-radius:0!important}
@@ -13,4 +17,6 @@ html[lang=en] #hint{font-family:Arial,Helvetica,sans-serif}
 .fullscreen #hint{display:none;top:auto;bottom:calc(var(--safe-map-bottom) + 24px);left:16px;right:64px}
 .fullscreen #hint[data-error]{display:block}
 </style>
+<!-- The full-size map and hint belong to this page; the surrounding app owns
+     search fields, GPS actions and confirmation buttons. Load Leaflet before map.js. -->
 </head><body><div id="map"></div><div id="hint"></div><script src="/vendor/leaflet/leaflet.js"></script><script src="/map.js"></script></body></html>

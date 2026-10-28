@@ -1,4 +1,6 @@
 /* HTTP fixtures only: no persistent accounts, progress, or payments are changed. */
+// Requires the served web app and Playwright/browser. Reuse the modular-learning harness
+// to check actual bilingual DOM/layout, hub navigation and cache updates with isolated data.
 const { chromium } = require('playwright');
 const assert = require('node:assert/strict');
 const fs = require('node:fs'), path = require('node:path');
@@ -12,6 +14,7 @@ const texts = language => ({ ...copy[language],
   done: language === 'en' ? 'Done' : 'সম্পন্ন',
   back: language === 'en' ? 'Go back' : 'পেছনে যান',
 });
+// Assert both the hub route and localized progress label after each completed step.
 async function hub(page, percent, language) {
   await page.waitForURL('**/badge-intro?badge=fundamental');
   const value = language === 'bn' ? String(percent).replace(/\d/g, d => '০১২৩৪৫৬৭৮৯'[d]) : String(percent);
@@ -22,6 +25,8 @@ async function completeLesson(page, c, percent, language) {
   await button(page, c.complete).click();
   await hub(page, percent, language);
 }
+// Follow failure/reread, intermediate passes, the combined group, final qualification and
+// recoverable simulated payment. Percentages reflect four lessons plus three equally weighted quizzes.
 async function journey(language) {
   const c = texts(language), { page, context, state } = await setup(fixture(), '/profile', language);
   fs.mkdirSync(output, { recursive: true });
@@ -68,6 +73,7 @@ async function journey(language) {
     await button(page, c.done).click(); await hub(page, 29, language);
     await button(page, language === 'en' ? 'Start Lesson 2' : 'পাঠ ২ শুরু করুন').waitFor();
     await page.screenshot({ path: path.join(output, `module-${language}-partial-mobile.png`), fullPage: true });
+    // Reload forces a fresh app instance to derive progress from the fixture API state.
     await page.reload(); if (language === 'en') await button(page, 'ইংরেজিতে দেখুন').click();
     await hub(page, 29, language);
     check(true, language + ': module progress survives reload');
@@ -113,6 +119,8 @@ async function journey(language) {
   } finally { await context.close(); }
 }
 
+// Independent fixtures cover Safety counts, revision changes, viewport fit, load/expiry states,
+// unavailable payment eligibility and legacy pending-attempt compatibility.
 async function states() {
   const safety = fixture(); safety.badge = 'safety'; safety.lessons = safety.lessons.slice(0, 3); safety.lessonCount = 3;
   safety.completed = 2; safety.passedQuizIds = ['first'];
@@ -157,6 +165,7 @@ async function states() {
     check(await s.page.getByTestId('module-progress').count() === 0, 'expired session hides module progress');
   } finally { await s.context.close(); }
 
+  // Full learning progress alone cannot invent a payable attempt when pending status fails.
   const full = fixture(); full.completed = 4; full.passedQuizIds = ['first', 'combined', 'last'];
   const pending = await setup(full, '/profile');
   try {
@@ -180,6 +189,7 @@ async function states() {
   } finally { await old.context.close(); }
 }
 
+// The focused runner owns the browser and lends it to the imported harness for all contexts.
 async function run() {
   fs.mkdirSync(output, { recursive: true });
   const browser = await chromium.launch({ headless: true, channel: process.env.ELAKAR_BROWSER_CHANNEL || 'chrome' });

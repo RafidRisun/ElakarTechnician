@@ -1,4 +1,6 @@
 /* Real display and request boundaries; fixture accounts never write to the API. */
+// Requires a running web app and Playwright/browser. Check bilingual visible technician
+// labels while observing canonical service keys on URLs/requests; all account data is fixture-only.
 const { chromium } = require('playwright');
 const assert = require('node:assert/strict');
 const web = process.env.ELAKAR_WEB_URL || 'http://localhost:8081';
@@ -13,10 +15,13 @@ const account = { id: '00000000-0000-0000-0000-000000000002', name: 'Terminology
 let browser, count = 0;
 function check(value, label) { assert.ok(value, label); console.log('PASS ' + label); count++; }
 async function language(page, lang) { if (lang === 'en') await button(page, 'ইংরেজিতে দেখুন').click(); }
+// Inspect only visible body text so internal route/database names need not be migrated.
 async function clean(page, label) {
   const visible = await page.locator('body').innerText();
   check(!/mechanic|মেকানিক/i.test(visible), label + ': visible wording uses technician');
 }
+// Browse guest choices/results, fixture provider profiles and signup service selection in both
+// languages. Stop before registration so terminology coverage never writes a real account.
 async function run() {
   browser = await chromium.launch({ headless: true, channel: process.env.ELAKAR_BROWSER_CHANNEL || 'chrome' });
   const page = await browser.newPage({ viewport: { width: 390, height: 844 } });

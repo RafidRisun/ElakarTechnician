@@ -1,0 +1,10 @@
+node_modules/
+.local/
+.expo/
+dist/
+dist-native/
+backend/**/bin/
+backend/**/obj/
+assets/
+output/
+tmp/

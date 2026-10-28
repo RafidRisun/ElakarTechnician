@@ -1,3 +1,6 @@
+/**
+ * Metro module/watch configuration for this repository. Generated databases, exports and archived dependencies under .local must not be crawled as application modules.
+ */
 const path = require('node:path');
 const { getDefaultConfig } = require('expo/metro-config');
 

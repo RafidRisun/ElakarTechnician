@@ -2,7 +2,7 @@
 
 Status: Demo, bilingual modular learning, five courses and database-backed course administration implemented locally. Physical-device validation and hosting remain open.
 
-Last updated: 2026-10-26.
+Last updated: 2026-10-28.
 
 ## Document conventions
 
@@ -14,6 +14,8 @@ Last updated: 2026-10-26.
 The "Vibe code plan" PDF is background advice. Its examples, technology choices, costs, and business assumptions do not automatically become requirements.
 
 ## Confirmed direction
+
+**Readable architecture and React Query — approved 2026-10-28:** The owner requested refactoring the frontend and backend for human readability/clean structure and selected React Query for API integration and caching, then approved the [design](superpowers/specs/2026-10-27-readable-architecture-react-query-design.md) for both refactors. Feature modules, account-isolated in-memory caches and separate unsaved drafts preserve existing journeys/data. Offline persistence, additional form libraries, API code generation and production hosting are separate follow-ups.
 
 The next milestone is a polished portfolio/demo project targeting Android, iOS, and web.
 
@@ -164,5 +166,5 @@ Update this brief when the owner answers. Record technical consequences in [arch
 - [Categories and badge metadata](../src/data/app-data.ts)
 - [Technician listings](../src/app/mechanics.tsx)
 - [Provider sign-in/registration](../src/app/auth/index.tsx)
-- [Profile and badge state](../src/context/app-context.tsx)
+- [Provider session and profile cache](../src/features/auth/provider-session.tsx)
 - [Badge completion/demo payment](../src/app/badge-complete.tsx)

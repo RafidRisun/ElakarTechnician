@@ -1,3 +1,5 @@
-import { AdminShell } from '@/components/admin/shell';
-import { AdminProvider } from '@/context/admin-context';
-export default function AdminLayout() { return <AdminProvider><AdminShell /></AdminProvider>; }
+/**
+ * Expo Router entry for the separate admin session and shell.
+ * The URL stays here; feature code owns the screen/workflow so routing files do not duplicate its behavior.
+ */
+export { default } from "@/features/admin/admin-layout";

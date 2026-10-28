@@ -1,4 +1,6 @@
 /* Real browser UI with deterministic external place responses; no account writes. */
+// Requires a running web app and Playwright/browser. Real Leaflet/iframe/navigation behavior
+// runs with intercepted place/provider responses; no provider records are created or edited.
 const { chromium } = require('playwright');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -9,6 +11,8 @@ const button = (page, name) => page.getByRole('button', { name, exact: true });
 let browser;
 let checks = 0;
 function check(value, message) { assert.ok(value, message); console.log('PASS ' + message); checks++; }
+// Geometry checks establish map/panel/action fit and corner styling for each browser viewport.
+// Screenshots supplement assertions; physical-device safe areas require separate verification.
 async function layout(page, width, height, language) {
   await page.setViewportSize({ width, height });
   await page.frameLocator('iframe').locator('.pin').waitFor({ state: 'visible' });
@@ -31,6 +35,8 @@ async function layout(page, width, height, language) {
     `${language} language button is rounded and map pin is circular (button: ${languageRadius}, pin: ${pin.radius})`);
   await page.screenshot({ path: path.join(output, `location-${language}-${width}.png`) });
 }
+// Cover category labels, explicit-only search submission, request ordering, empty/failure
+// feedback, manual selection after GPS denial, successful GPS and invalid route coordinates.
 async function run() {
   fs.mkdirSync(output, { recursive: true });
   browser = await chromium.launch({ headless: true, channel: process.env.ELAKAR_BROWSER_CHANNEL || 'chrome' });
@@ -110,6 +116,7 @@ async function run() {
   await button(page, 'Change search location').click();
   await page.getByTestId('location-screen').waitFor();
   check(await button(page, 'Search Electrician').isEnabled(), 'return to location preserves selected pin');
+  // Hold an older search while a newer one completes to expose stale-result replacement bugs.
   await input.fill('Old place');
   await button(page, 'Search').click();
   for (let attempt = 0; !releaseStale && attempt < 100; attempt++) await page.waitForTimeout(50);
@@ -150,6 +157,7 @@ async function run() {
   await button(page, 'Dhaka, Bangladesh').waitFor();
   check(requests.length === beforeBengaliSearch + 1 && requests.at(-1).language === 'bn', 'Bengali Search button submits local-name search');
   await input.fill('');
+  // Switch the same context to granted GPS and confirm its coordinates reach result navigation.
   await context.grantPermissions(['geolocation']);
   await context.setGeolocation({ latitude: 23.75, longitude: 90.4 });
   await button(page, 'আমার বর্তমান অবস্থান ব্যবহার করুন').click();

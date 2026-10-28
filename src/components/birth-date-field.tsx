@@ -1,3 +1,7 @@
+/**
+ * Native date-of-birth input shared by signup and profile editing.
+ * The form owns the saved draft string; this control keeps an unconfirmed picker selection local until the user confirms.
+ */
 import { useI18n } from "@/context/i18n-context";
 import {
   isoBirthDate,
@@ -35,10 +39,13 @@ function BirthDateControl({
 }: BirthDateFieldProps) {
   const { language, t } = useI18n();
   const [open, setOpen] = useState(false);
+  // iOS wheel movements update only this pending value; Cancel leaves the form's
+  // draft untouched, while Confirm passes the selected calendar day to onChange.
   const [pending, setPending] = useState(new Date());
   const today = pickerDateFromDraft(utcToday().split("-").reverse().join("/"))!;
   const close = () => setOpen(false);
   const commit = (date: Date) => {
+    // Revalidate the calendar day before giving it back to the owning form.
     const draft = pickerDateToDraft(date);
     if (!disabled && isoBirthDate(draft)) onChange(draft);
     close();

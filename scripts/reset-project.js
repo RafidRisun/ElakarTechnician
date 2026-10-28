@@ -10,12 +10,15 @@ const fs = require("fs");
 const path = require("path");
 const readline = require("readline");
 
+// This inherited starter utility operates on the current working directory, so running it
+// in this repository replaces the existing application tree rather than resetting demo data.
 const root = process.cwd();
 const oldDirs = ["src", "scripts"];
 const exampleDir = "example";
 const newAppDir = "src/app";
 const exampleDirPath = path.join(root, exampleDir);
 
+// These template strings are the complete new route files written after the old tree moves.
 const indexContent = `import { Text, View, StyleSheet } from "react-native";
 
 export default function Index() {
@@ -47,6 +50,7 @@ const rl = readline.createInterface({
   output: process.stdout,
 });
 
+// The prompt chooses archive-versus-delete; both paths then write the same blank Expo app.
 const moveDirectories = async (userInput) => {
   try {
     if (userInput === "y") {
@@ -100,6 +104,7 @@ const moveDirectories = async (userInput) => {
   }
 };
 
+// Close the input stream on every accepted/rejected answer so the command can exit.
 rl.question(
   "Do you want to move existing files to /example instead of deleting them? (Y/n): ",
   (answer) => {

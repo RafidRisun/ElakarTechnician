@@ -1,4 +1,6 @@
 /* Invoked by test-api.py --browser while its isolated fixture API is running. */
+// Requires a served web app, Playwright/browser and the caller's real disposable legacy API.
+// The Python owner removes the database/account after this UI reader/quiz/payment journey.
 const { chromium } = require('playwright');
 const path = require('node:path');
 const fs = require('node:fs');
@@ -14,6 +16,7 @@ const web = process.env.ELAKAR_WEB_URL || 'http://localhost:8081';
     if (response.status !== 201) throw new Error('Cannot register learning fixture');
     const account=await response.json();
     const context=await browser.newContext({viewport:{width:390,height:844}});
+    // Keep app requests intact while redirecting their destination to the isolated API port.
     await context.route('**/api/**',async route=>{
       const url = new URL(route.request().url());
       const response=await route.fetch({url:base + url.pathname.slice('/api'.length) + url.search});
@@ -35,6 +38,7 @@ const web = process.env.ELAKAR_WEB_URL || 'http://localhost:8081';
       await page.getByRole('button',{name:'Complete lesson',exact:true}).click();
       await page.getByTestId('module-next-step').click();
     }
+    // First fail below the legacy 80% threshold; no simulated payment action may appear.
     for(let i=0;i<10;i++){
       await page.getByRole('button',{name:i<7?'0':'1',exact:true}).click();
       await page.getByRole('button',{name:i===9?'Finish quiz':'Next question',exact:true}).click();
@@ -42,6 +46,7 @@ const web = process.env.ELAKAR_WEB_URL || 'http://localhost:8081';
     await page.getByText('7/10',{exact:true}).waitFor();
     if(await page.getByRole('button',{name:'Simulate bKash payment · BDT 200',exact:true}).count())throw new Error('Failed result offered payment');
     console.log('PASS browser rejects payment after 7/10');
+    // Reread the required lessons in Bengali, then pass exactly at the threshold.
     await page.getByRole('button',{name:'বাংলায় দেখুন',exact:true}).click();
     await page.getByRole('button',{name:'পাঠ পর্যালোচনা করুন',exact:true}).click();
     await page.getByTestId('module-next-step').click();
@@ -65,11 +70,13 @@ const web = process.env.ELAKAR_WEB_URL || 'http://localhost:8081';
     await page.getByRole('button',{name:'পরে করব',exact:true}).click();
     await page.getByRole('button',{name:'পেছনে যান',exact:true}).click();
     await page.waitForURL('**/profile');
+    // Resume the stored qualifying attempt from profile rather than retaking its quiz.
     await page.getByRole('button',{name:/অসম্পূর্ণ ব্যাজ অর্জন শেষ করুন/}).click();
     await page.getByText('৮/১০',{exact:true}).waitFor();
     console.log('PASS profile resumes persisted pending payment without a separate badges page');
     await page.getByRole('button',{name:'বিকাশ পেমেন্টের অনুকরণ · ২০০ টাকা',exact:true}).click();
     await page.getByText('ব্যাজ অর্জিত হয়েছে',{exact:true}).waitFor();
+    // Confirm the award through a separate API read, beyond the UI's success message.
     const profile=await (await fetch(base+'/me',{headers:{Authorization:'Bearer '+account.token}})).json();
     if(profile.badges.length!==1 || profile.badges[0]!=='fundamental')throw new Error('Badge was not persisted');
     await page.screenshot({path:path.join(output,'badge-earned-bn-fixture.png')});

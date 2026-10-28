@@ -1,3 +1,7 @@
+/**
+ * Android-specific date dialog adapter selected automatically by the .android.tsx filename.
+ * It converts between the shared picker contract and Compose while preserving early calendar years.
+ */
 import {
   pickerDateFromDraft,
   pickerDateToIso,
@@ -27,6 +31,8 @@ export default function BirthDatePicker({
         dismissButtonLabel={negativeButton?.label}
         onDismissRequest={() => onDismiss?.()}
         onDateSelected={(day) => {
+          // The Compose result names the selected UTC calendar day. Convert it
+          // through the shared helpers before emitting the local picker contract.
           const selected = pickerDateFromDraft(
             privateDetailsDraft({ dateOfBirth: day.toISOString().slice(0, 10) })
               .dateOfBirth,

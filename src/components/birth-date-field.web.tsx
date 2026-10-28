@@ -1,3 +1,7 @@
+/**
+ * Browser date input selected instead of the native field by the .web.tsx filename.
+ * The browser supplies an ISO calendar date; private-details helpers convert it to the same draft format used on phones.
+ */
 import { useI18n } from "@/context/i18n-context";
 import {
   isoBirthDate,
@@ -15,6 +19,8 @@ export default function BirthDateField({
   disabled = false,
 }: BirthDateFieldProps) {
   const { language, t } = useI18n();
+  // Native HTML date values are ISO strings even when the browser displays a
+  // localized calendar; adapters keep that browser detail out of the form draft.
   return (
     <View style={tw`mb-4`}>
       <AppText style={tw`text-sm font-medium text-gray-700 mb-2`}>

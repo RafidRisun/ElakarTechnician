@@ -1,15 +1,20 @@
+/**
+ * Customer/provider entry choice. Customers continue as guests; the Work option uses restored account state to send returning providers to their profile.
+ */
 import { View } from "react-native";
 import tw from "twrnc";
 
 import { AppText as Text, Screen } from "@/components/app-ui";
 import Card from "@/components/ui/Card";
 import { useI18n } from "@/context/i18n-context";
-import { useApp } from "@/context/app-context";
+import { useProviderSession } from "@/features/auth/provider-session";
 import { Image } from "expo-image";
 
 export default function ChooseScreen() {
   const { t } = useI18n();
-  const { profile, loading, authError } = useApp();
+  const { profile, loading, authError } = useProviderSession();
+  // A missing profile during restoration is not yet a known guest. The Work flow
+  // resolves loading/errors before choosing its introduction or returning profile.
   const options = [
     {
       title: t("hireSomeone"),
@@ -21,7 +26,10 @@ export default function ChooseScreen() {
       title: t("work"),
       detail: t("workDetail"),
       image: require("../../assets/generated/technicians/safety-hat-wrench-white.png"),
-      route: profile && !loading && !authError ? "/profile" as const : "/work" as const,
+      route:
+        profile && !loading && !authError
+          ? ("/profile" as const)
+          : ("/work" as const),
     },
   ];
 

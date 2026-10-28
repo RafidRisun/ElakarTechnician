@@ -1,7 +1,12 @@
+/**
+ * Render the supplied colour or locked badge artwork with a translated accessibility label.
+ * The earned flag comes from server-backed profile data; this component does not decide badge eligibility.
+ */
 import { Image } from "expo-image";
 
 import { useI18n } from "@/context/i18n-context";
-import { badgeDetails, BadgeType } from "@/data/app-data";
+import { badgeDetails } from "@/data/app-data";
+import type { BadgeType } from "@/domain/services";
 
 const artwork = {
   safety: require("@/assets/images/badges/safety.png"),

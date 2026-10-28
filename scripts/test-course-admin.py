@@ -3,14 +3,17 @@ from pathlib import Path
 import argparse, base64, copy, json, os, struct, subprocess, time, urllib.error, urllib.request, uuid, zlib
 from concurrent.futures import ThreadPoolExecutor
 
+# Requires PostgreSQL/PostGIS, the current built API, and optionally a preserved pre-migration
+# DLL. All admin/provider records live in generated databases; local credentials are transient.
 root = Path(__file__).resolve().parents[1]
 api_dir = root / 'backend/ElakarTechnician.Api'
 work = root / '.local/course-admin'
 work.mkdir(parents=True, exist_ok=True)
 password = (root / '.local/db-password.txt').read_text().strip()
+database_port = os.environ.get('ELAKAR_TEST_DB_PORT', '55432')
 database = 'elakar_admin_test_' + uuid.uuid4().hex[:12]
 env = {**os.environ, 'PGPASSWORD': password,
-       'ConnectionStrings__Database': f'Host=127.0.0.1;Port=55432;Database={database};Username=elakar;Password={password}',
+       'ConnectionStrings__Database': f'Host=127.0.0.1;Port={database_port};Database={database};Username=elakar;Password={password}',
        'Cors__Origins__0': 'http://localhost:8082', 'Geocoding__Enabled': 'false'}
 new_dll = Path(os.environ.get('ELAKAR_TEST_API_DLL', str(api_dir / 'bin/Debug/net10.0/ElakarTechnician.Api.dll')))
 baseline_dll = work / 'pre-migration-api/ElakarTechnician.Api.dll'
@@ -33,10 +36,12 @@ def check(value, label):
     print('PASS ' + label, flush=True)
 
 def sql(query, db=database):
-    result = subprocess.run([str(root / '.local/pgsql/bin/psql.exe'), '-h', '127.0.0.1', '-p', '55432', '-U', 'elakar',
+    result = subprocess.run([str(root / '.local/pgsql/bin/psql.exe'), '-h', '127.0.0.1', '-p', database_port, '-U', 'elakar',
                              '-d', db, '-v', 'ON_ERROR_STOP=1', '-Atc', query], env=env, capture_output=True, text=True, check=True)
     return result.stdout.strip()
 
+# Native bearer requests are the default; selected calls override headers to test browser cookies
+# and origin checks. Expected failure statuses are first-class assertions, not transport errors.
 def request(path, method='GET', body=None, token=None, status=200, headers=None):
     h = {'Content-Type': 'application/json', 'X-Elakar-Client': 'native'}
     if token:
@@ -60,6 +65,8 @@ def get(path, token=None, status=200):
 def post(path, body, token=None, status=200):
     return request(path, 'POST', body, token, status)[0]
 
+# Start the selected old/new API against the same fixture database to compare migration behavior.
+# Fail immediately on process exit and wait for health before issuing workflow requests.
 def start(dll, port):
     global base, server, log
     base = f'http://127.0.0.1:{port}/api'
@@ -78,6 +85,7 @@ def start(dll, port):
         time.sleep(.1)
     raise TimeoutError('Fixture API startup')
 
+# Only this fixture's recorded server and log are closed; the shared PostgreSQL cluster remains.
 def stop():
     global server, log
     if server:
@@ -89,6 +97,7 @@ def stop():
         log.close()
         log = None
 
+# Order-independent row digests plus counts detect unintended learner-data changes on migration.
 def records():
     return {table: sql("SELECT coalesce(md5(string_agg(row_to_json(t)::text,E'\\n' ORDER BY row_to_json(t)::text)),''),count(*) FROM " + table + ' t')
             for table in ['providers', 'sessions', 'lesson_progress', 'quiz_attempts', 'quiz_group_passes', 'earned_badges']}
@@ -99,6 +108,7 @@ def register(service, number):
         'latitude': 23.81, 'longitude': 90.41, 'presentAddress': 'Fixture present', 'permanentAddress': 'Fixture permanent',
         'gender': 'other', 'dateOfBirth': '2000-02-29'}, status=201)
 
+# Source answer keys stay inside this test harness; learner payloads are checked separately.
 def pass_group(course, group, token):
     public = get('/courses/' + course['badge'], token)
     boundary = next(i for i, lesson in enumerate(course['lessons']) if lesson['id'] == group['lessonIds'][-1])
@@ -107,6 +117,7 @@ def pass_group(course, group, token):
     return post('/courses/' + course['badge'] + '/quizzes/' + group['id'],
                 {'answers': [q['answer'] for q in group['questions']], 'revision': public['revision']}, token)
 
+# Read the generated one-time password from its local file without printing the secret itself.
 def secret_from_file():
     text = credentials.read_text(encoding='utf-8-sig')
     # Accept a JSON credential object or a human-readable labelled file.
@@ -122,6 +133,8 @@ def secret_from_file():
 def has_answer(value):
     return isinstance(value, dict) and ('answer' in value or any(has_answer(v) for v in value.values())) or isinstance(value, list) and any(has_answer(v) for v in value)
 
+# Phases cover migration preservation, separate admin security, draft/publication concurrency,
+# image validation, restart durability and one-time import behavior, then optional browser edits.
 def run(browser=False):
     global base
     created = False
@@ -148,6 +161,7 @@ def run(browser=False):
         original_records = records()
         stop()
 
+        # Replay the same records with the new build; revisions and learner rows must survive.
         start(new_dll, 5102)
         check(get('/health')['courseCount'] == 5, 'all five source courses imported into database')
         after = {}
@@ -163,6 +177,7 @@ def run(browser=False):
         check(current['completed'] == 1 and len(current['passedQuizIds']) == 1, 'existing reviewed lesson and passed group remain complete')
         check(get('/me', accounts['Electrician']['token'])['badges'] == ['safety'], 'existing badge award remains earned')
 
+        # Admin bootstrap/login has a separate identity and requires initial password rotation.
         get('/admin/session', status=401)
         get('/admin/courses', accounts['Electrician']['token'], status=401)
         check(True, 'anonymous and provider identities cannot access administration')
@@ -175,6 +190,7 @@ def run(browser=False):
         user, headers = request('/admin/login', 'POST', {'username': 'editor', 'password': first_password})
         token = user.get('token')
         check(bool(token) and user['mustChangePassword'], 'separate admin login requires initial password change')
+        check(set(user) == {'id','username','mustChangePassword','token'}, 'named admin session retains its exact JSON fields')
         cookie = headers.get('Set-Cookie', '')
         # Native/test requests receive a token; web requests receive the scoped cookie.
         _, web_headers = request('/admin/login', 'POST', {'username': 'editor', 'password': first_password},
@@ -192,6 +208,7 @@ def run(browser=False):
         get('/me', token, status=401)
         check(True, 'admin token cannot act as a provider')
         post('/admin/login', {'username': 'editor', 'password': first_password}, status=401)
+        # Race password rotation against login to ensure old credentials cannot leave a valid session.
         with ThreadPoolExecutor(max_workers=2) as pool:
             rotation = pool.submit(post, '/admin/password', {'currentPassword': 'Admin-UI-test-only!234', 'newPassword': 'Admin-race-final!234'}, token)
             racing_login = pool.submit(post, '/admin/login', {'username': 'editor', 'password': 'Admin-UI-test-only!234'}, None, (200, 401))
@@ -206,9 +223,13 @@ def run(browser=False):
                                 headers={'X-Elakar-Client': 'web', 'Origin': 'https://invalid.example'})
         check(True, 'admin mutations keep origin protection')
 
+        # Draft edits remain private until validated publication; version checks reject stale writers.
         summaries = get('/admin/courses', token)
         check(len(summaries) == 5, 'admin lists imported course drafts')
         imported = get('/admin/courses/common-safety', token)
+        check(set(imported) == {'course','version','publishedRevision','dirty'} and set(summaries[0]) == {
+            'id','badge','service','title','titleBn','lessonCount','quizCount','version','publishedRevision','dirty'},
+            'named draft detail and summary contracts retain their exact JSON fields')
         check(imported['publishedRevision'] == before['common-safety'] and not imported['dirty'], 'imported draft equals unchanged published content')
         check(has_answer(imported['course']), 'only authenticated admin editor receives answer keys')
         republished = post('/admin/courses/common-safety/publish', {'version': imported['version']}, token)
@@ -256,6 +277,8 @@ def run(browser=False):
         post('/courses/safety/quizzes/' + complete['quizzes'][0]['id'], {'answers': [0] * 5, 'revision': tv_course['revision']}, accounts['TV Mechanic']['token'], status=409)
         check(get('/attempts/' + attempt['id'], accounts['TV Mechanic']['token'])['passed'], 'older passing attempt remains stored after publication')
 
+        # Construct a minimal real PNG locally so upload bytes/dimensions and corruption checks
+        # need no external image service or human-provided files.
         def chunk(kind, data):
             return struct.pack('>I', len(data)) + kind + data + struct.pack('>I', zlib.crc32(kind + data))
         png_bytes = b'\x89PNG\r\n\x1a\n' + chunk(b'IHDR', struct.pack('>IIBBBBB', 2, 1, 8, 6, 0, 0, 0))
@@ -273,6 +296,7 @@ def run(browser=False):
         check(True, 'invalid and unauthorized image uploads are rejected')
 
         stop()
+        # Once import is recorded, a restart reads database edits rather than reimporting JSON.
         test_source.write_text('invalid ignored after initial import', encoding='utf-8')
         start(new_dll, 5102)
         token = post('/admin/login', {'username': 'editor', 'password': 'Admin-UI-test-only!234'})['token']
@@ -282,6 +306,7 @@ def run(browser=False):
         get('/admin/session', token, status=401)
         check(True, 'admin logout revokes only its own session')
         check(get('/me', accounts['Electrician']['token'])['badges'] == ['safety'], 'admin security operations leave provider login and badges intact')
+        # The browser child receives only disposable administrator credentials via environment.
         if browser:
             (work / 'browser-upload.png').write_bytes(png_bytes)
             (work / 'browser-uploads.json').write_text('[]', encoding='utf-8')
@@ -290,11 +315,13 @@ def run(browser=False):
                      'ELAKAR_ADMIN_PASSWORD': 'Admin-UI-test-only!234'}, check=True)
         stop()
         original_connection = env['ConnectionStrings__Database']
+        # Separate databases distinguish a successfully imported empty catalog from an invalid
+        # initial import that must roll back completely and be retryable after correction.
         for mode in ['empty', 'retry']:
             extra = 'elakar_admin_' + mode + '_' + uuid.uuid4().hex[:10]
             sql('CREATE DATABASE "' + extra + '"', 'postgres')
             extra_databases.append(extra)
-            env['ConnectionStrings__Database'] = f'Host=127.0.0.1;Port=55432;Database={extra};Username=elakar;Password={password}'
+            env['ConnectionStrings__Database'] = f'Host=127.0.0.1;Port={database_port};Database={extra};Username=elakar;Password={password}'
             if mode == 'empty':
                 test_source.write_text('[]', encoding='utf-8')
                 start(new_dll, 5102)
@@ -318,6 +345,8 @@ def run(browser=False):
             stop()
         env['ConnectionStrings__Database'] = original_connection
         print(str(checks) + ' course admin integration checks passed', flush=True)
+    # Cleanup owns only generated DBs/catalog/credentials and recorded uploaded assets. Path
+    # containment restricts file deletion to the course-assets directory even after browser work.
     finally:
         stop()
         if created:

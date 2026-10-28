@@ -1,4 +1,6 @@
 /* Profile draft/location/payment journeys with isolated HTTP fixtures; no account writes. */
+// Requires a served web app and Playwright/browser. Intercepted writes record request counts
+// and payloads so draft/partial-save behavior can be checked without changing demo providers.
 const { chromium } = require('playwright');
 const assert = require('node:assert/strict');
 const path = require('node:path');
@@ -12,6 +14,8 @@ const copy = {
   bn: { edit: 'প্রোফাইল সম্পাদনা', photo: 'প্রোফাইলের ছবি বেছে নিন', cancel: 'বাতিল', save: 'পরিবর্তন সংরক্ষণ করুন', name: 'পুরো নাম', area: 'আনুমানিক এলাকা', change: 'অবস্থান পরিবর্তন করুন', confirm: 'এই অবস্থান ব্যবহার করুন', saved: 'প্রোফাইল সংরক্ষিত হয়েছে', partial: 'প্রোফাইলের তথ্য সংরক্ষিত হয়েছে, কিন্তু ছবিটি সংরক্ষণ করা যায়নি। আবার সংরক্ষণ করার চেষ্টা করুন।', resume: 'অসম্পূর্ণ ব্যাজ অর্জন শেষ করুন', later: 'পরে করব', retry: 'আবার চেষ্টা করুন' },
 };
 const button = (page, name) => page.getByRole('button', { name, exact: true });
+// Each isolated context exposes delay/error controls for photo/area/pending-badge replies.
+// A minimal map iframe exercises the app's validated message boundary, not Leaflet itself.
 async function setup(language, overrides = {}) {
   const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
   const page = await context.newPage(); page.setDefaultTimeout(10000);
@@ -48,7 +52,13 @@ async function setup(language, overrides = {}) {
   if (language === 'en') await button(page, 'ইংরেজিতে দেখুন').click();
   await page.getByText('Editor Fixture', { exact: true }).waitFor();
   const c = copy[language];
-  const edit = async () => { await button(page, c.edit).click(); await page.waitForURL('**/profile/edit'); await page.getByLabel(c.name, { exact: true }).waitFor(); };
+  const edit = async () => {
+    if (!await button(page, c.edit).count()) {
+      await button(page, language === 'en' ? 'View Full Profile' : 'পুরো প্রোফাইল দেখুন').click();
+      await page.waitForURL('**/profile/details');
+    }
+    await button(page, c.edit).click(); await page.waitForURL('**/profile/edit'); await page.getByLabel(c.name, { exact: true }).waitFor();
+  };
   const choose = async () => { const chooser = page.waitForEvent('filechooser'); await button(page, c.photo).click(); await (await chooser).setFiles(path.resolve(__dirname, '../assets/images/logo.png')); };
   const pin = async (latitude, longitude) => {
     await page.locator('iframe').waitFor();
@@ -56,6 +66,8 @@ async function setup(language, overrides = {}) {
   };
   return { page, context, state, c, edit, choose, pin };
 }
+// Photo choice is a draft until Save. Delay/fail its separate upload to verify one save lock,
+// honest partial success, retry-draft survival and private-content removal after session expiry.
 async function photos(language) {
   const { page, context, state, c, edit, choose } = await setup(language, { demoVerified: false });
   try {
@@ -84,7 +96,9 @@ async function photos(language) {
     const cancelChooser = page.waitForEvent('filechooser');
     await button(page, c.photo).click(); await (await cancelChooser).setFiles([]);
     await button(page, c.save).click({ trial: true });
-    await page.goBack(); await page.waitForURL('**/profile'); await edit();
+    await page.goBack(); await page.waitForURL('**/profile/details');
+    await button(page, language === 'en' ? 'Back to profile' : 'প্রোফাইলে ফিরুন').click();
+    await page.waitForURL('**/profile'); await edit();
     check(await page.getByTestId('profile-photo-preview').isVisible() && state.photos === 1, language + ': cancelling the system picker cannot erase or upload the retry photo');
     state.photoError = null; await button(page, c.save).click(); await page.waitForURL('**/profile/details');
     await page.getByText(c.saved, { exact: true }).waitFor();
@@ -95,6 +109,8 @@ async function photos(language) {
     check(!state.errors.length, language + ': no photo runtime errors ' + state.errors.join(';'));
   } finally { await context.close(); }
 }
+// Confirming a pin changes only the editor draft. Area readiness and map Back distinguish
+// confirmed location from an unconfirmed selection while preserving name/photo drafts.
 async function location(language) {
   const { page, context, state, c, edit, choose, pin } = await setup(language);
   try {
@@ -117,6 +133,7 @@ async function location(language) {
     check(!state.errors.length, language + ': no location runtime errors ' + state.errors.join(';'));
   } finally { await context.close(); }
 }
+// A failed pending-attempt lookup is retryable; deferring simulated payment keeps it resumable.
 async function pending(language) {
   const { page, context, state, c } = await setup(language);
   try {
@@ -137,6 +154,7 @@ async function pending(language) {
     check(!state.errors.length, language + ': no payment-entry runtime errors ' + state.errors.join(';'));
   } finally { await context.close(); }
 }
+// Optional case filtering helps inspect one race; every chosen case runs in both languages.
 (async () => {
   fs.mkdirSync(output, { recursive: true }); browser = await chromium.launch({ headless: true, channel: process.env.ELAKAR_BROWSER_CHANNEL || 'chrome' });
   try { for (const [name, run] of Object.entries({ photos, location, pending })) if (!process.env.ELAKAR_PROFILE_CASE || process.env.ELAKAR_PROFILE_CASE === name) for (const language of ['en', 'bn']) await run(language); console.log(count + ' profile editor checks passed.'); }

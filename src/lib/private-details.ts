@@ -1,3 +1,7 @@
+/**
+ * Private-detail draft validation and conversion shared by signup/profile/date controls.
+ * Form drafts use strings and DD/MM/YYYY; API data uses trimmed values, null for an empty optional workshop, and an ISO calendar date.
+ */
 export type Gender = "male" | "female" | "other";
 export type PrivateDetails = {
   presentAddress: string;
@@ -21,9 +25,11 @@ export const emptyPrivateDetails: PrivateDetailsDraft = {
   dateOfBirth: "",
 };
 export function utcToday(now = new Date()): string {
+  // Match the API's UTC-based upper date bound; this is a date string, not an age rule.
   return now.toISOString().slice(0, 10);
 }
 export function isoBirthDate(value: string, today = utcToday()): string | null {
+  // Accept Bengali numerals in the shared draft format before validating its date.
   const digits = value
     .trim()
     .replace(/[০-৯]/g, (digit) => String(digit.charCodeAt(0) - 0x09e6));
@@ -32,6 +38,8 @@ export function isoBirthDate(value: string, today = utcToday()): string | null {
   const [, day, month, year] = match;
   const iso = `${year}-${month}-${day}`;
   const date = new Date(iso + "T00:00:00Z");
+  // Date can roll an impossible day into the following month. Round-tripping the
+  // ISO string rejects that rollover as well as future dates and year zero.
   if (
     Number(year) < 1 ||
     !Number.isFinite(date.getTime()) ||
@@ -59,6 +67,8 @@ export function pickerDateToIso(date: Date): string {
   return pickerDateToDraft(date).split("/").reverse().join("-");
 }
 export function privateDetailsError(draft: PrivateDetailsDraft): string | null {
+  // Present/permanent addresses are required. A blank workshop is allowed, but
+  // a supplied workshop must satisfy the same length rules as the other addresses.
   for (const [key, value] of [
     ["present_address", draft.presentAddress],
     ["permanent_address", draft.permanentAddress],
@@ -79,6 +89,8 @@ export function privateDetailsError(draft: PrivateDetailsDraft): string | null {
 export function normalizePrivateDetails(
   draft: PrivateDetailsDraft,
 ): PrivateDetails {
+  // Call after validation. The non-null date assertion relies on that contract;
+  // conversion itself is not a substitute for checking the user's draft first.
   return {
     presentAddress: draft.presentAddress.trim(),
     permanentAddress: draft.permanentAddress.trim(),
@@ -90,6 +102,8 @@ export function normalizePrivateDetails(
 export function privateDetailsDraft(
   profile: Partial<Record<keyof PrivateDetails, string | null>>,
 ): PrivateDetailsDraft {
+  // Older accounts may never have supplied these fields. Empty draft strings let
+  // the form collect them without inventing personal data for those accounts.
   const date = profile.dateOfBirth?.match(/^(\d{4})-(\d{2})-(\d{2})$/);
   return {
     presentAddress: profile.presentAddress ?? "",

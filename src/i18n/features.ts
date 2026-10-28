@@ -1,3 +1,7 @@
+/**
+ * Bilingual feature copy and API error-code messages.
+ * Keep keys/codes stable when editing display wording; error message tuples use English first and Bengali second.
+ */
 export const featureEn = {
   moduleSafety: "SAFETY",
   moduleFundamental: "FUNDAMENTAL",

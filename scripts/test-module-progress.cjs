@@ -1,12 +1,9 @@
-const fs = require('node:fs');
+// Pure progress-calculation contract: synthetic lesson/group state tests equal weighting,
+// combined quizzes, bounded counts and legacy completion without a server or browser.
 const path = require('node:path');
 const assert = require('node:assert/strict');
-const ts = require('typescript');
-const source = fs.readFileSync(path.join(__dirname, '../src/lib/course-progress.ts'), 'utf8');
-const compiled = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 } }).outputText;
-const loaded = { exports: {} };
-new Function('exports', 'module', 'require', compiled)(loaded.exports, loaded, require);
-const { moduleProgress } = loaded.exports;
+const load = require('./test-support/load-typescript.cjs')(path.resolve(__dirname, '..'));
+const { moduleProgress } = load('src/features/learning/course-progress.ts');
 assert.equal(typeof moduleProgress, 'function', 'module progress derivation must exist');
 const course = {
   schemaVersion: 2, badge: 'fundamental', completed: 0, lessonCount: 4,
@@ -32,6 +29,7 @@ check(moduleProgress(course, true).percent, 0, 'earned legacy credit never compl
 check(moduleProgress({ ...course, completed: -3 }).percent, 0, 'invalid negative review count is bounded');
 check(moduleProgress({ ...course, completed: 99 }).lessonDone, [true, true, true, true], 'review count is bounded to available lessons');
 check(moduleProgress({ ...course, completed: Number.NaN }).percent, 0, 'invalid numeric progress does not render NaN');
+// Legacy eligibility is independent evidence because its successful quiz resets review count.
 const legacy = { ...course, schemaVersion: 1, completed: 4, quizzes: [], passedQuizIds: [] };
 check(moduleProgress(legacy).percent, 80, 'legacy final quiz remains one required step');
 check(moduleProgress(legacy, true).percent, 100, 'eligible pending or earned legacy badge completes its quiz');

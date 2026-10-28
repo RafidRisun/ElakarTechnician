@@ -1,6 +1,12 @@
+/**
+ * Shared bilingual rich-content renderer for learner lessons and the admin preview.
+ * Each block type maps to known React Native elements, so authoring does not need arbitrary HTML or a second preview renderer.
+ */
 import { AppText, HeadingText } from "@/components/app-ui";
 import { useI18n } from "@/context/i18n-context";
-import { API_URL, LessonBlock } from "@/lib/api";
+import { API_URL } from "@/lib/api";
+import type { LessonBlock } from "@/domain/lesson-block";
+
 import { Image, ScrollView, View } from "react-native";
 import tw from "twrnc";
 
@@ -10,6 +16,8 @@ export function LessonBlocks({ blocks }: { blocks: LessonBlock[] }) {
   return (
     <View style={tw`gap-5`}>
       {blocks.map((block, index) => {
+        // Content carries both languages; switching language selects the paired
+        // text here and does not require another course request.
         switch (block.type) {
           case "heading":
             return (
@@ -47,6 +55,8 @@ export function LessonBlocks({ blocks }: { blocks: LessonBlock[] }) {
               </View>
             );
           case "table": {
+            // Wide source tables scroll horizontally instead of squeezing columns
+            // or causing the whole phone screen to overflow.
             const headers = bn ? block.headersBn : block.headers;
             const rows = bn ? block.rowsBn : block.rows;
             return (

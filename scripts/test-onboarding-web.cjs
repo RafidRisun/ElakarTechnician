@@ -1,4 +1,6 @@
 /* Real onboarding UI; API fixtures isolate account state without changing real accounts. */
+// Requires a running web app and installed Playwright/browser. Observe rendered bilingual
+// navigation/layout and screenshots with controlled session replies, not persistent accounts.
 const { chromium } = require('playwright');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -17,6 +19,8 @@ let browser;
 let count = 0;
 function check(value, label) { assert.ok(value, label); count++; console.log('PASS ' + label); }
 const account = { id: '00000000-0000-0000-0000-000000000001', name: 'Onboarding Test', phone: '01700000000', service: 'Electrician', area: 'Dhaka', latitude: 23.81, longitude: 90.41, presentAddress: null, permanentAddress: null, workshopAddress: null, gender: null, dateOfBirth: null, photoUrl: null, demoVerified: true, badges: [] };
+// Delay session restoration and observe DOM mutations to catch even brief guest-intro flashes
+// for returning providers. A temporary server failure must retain neutral retry behavior.
 async function guardChecks() {
   for (const language of ['bn', 'en']) for (const routePath of routes) {
     const provider = await browser.newPage();
@@ -70,6 +74,8 @@ async function guardChecks() {
     await page.close();
   }
 }
+// After restoration guards, follow the guest's three steps across languages/viewports,
+// browser Back/direct entry and enlarged text. The finalizer owns browser shutdown.
 async function run() {
   fs.mkdirSync(output, { recursive: true });
   browser = await chromium.launch({ headless: true, channel: process.env.ELAKAR_BROWSER_CHANNEL || 'chrome' });
@@ -136,6 +142,7 @@ async function run() {
   await button(page, 'Get started').click();
   await page.waitForURL('**/auth');
   check(true, 'Guest final action opens registration');
+  // Fresh direct-entry history has no prior onboarding screen, so Back uses the shared fallback.
   for (const route of ['/work/badges', '/work/nearby', '/work']) {
     const direct = await browser.newPage();
     await direct.route('**/api/me', route => route.fulfill({ status: 401, json: { code: 'unauthorized' } }));

@@ -1,8 +1,14 @@
-import { API_URL, Point } from "@/lib/api";
+/**
+ * Native bridge to the backend-served Leaflet map. A WebView sends selected coordinates as JSON messages; this adapter validates them before notifying the owning feature.
+ */
+import { API_URL } from "@/lib/api";
+import { Point } from "@/domain/location";
 import { Linking } from "react-native";
 import { WebView } from "react-native-webview";
 export type MapFrameProps = { url: string; onLocation: (point: Point) => void };
 export function parsePoint(raw: string): Point | null {
+  // WebView messages are an external input boundary, even though our own map
+  // normally sends them. Ignore malformed JSON, other message types and bad ranges.
   try {
     const data = JSON.parse(raw);
     if (
@@ -27,6 +33,8 @@ export default function MapFrame({ url, onLocation }: MapFrameProps) {
         if (point) onLocation(point);
       }}
       onShouldStartLoadWithRequest={(request) => {
+        // Keep navigation inside the map document; attribution opens in the phone's
+        // external browser rather than replacing the coordinate-picker WebView.
         if (request.url.startsWith(API_URL + "/map.html")) return true;
         if (request.url === "https://www.openstreetmap.org/copyright")
           void Linking.openURL(request.url);

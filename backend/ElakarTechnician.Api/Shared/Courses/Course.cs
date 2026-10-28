@@ -1,0 +1,23 @@
+using System.Security.Cryptography;
+using System.Text;
+using System.Text.Json;
+using System.Text.Json.Serialization;
+using System.Text.RegularExpressions;
+namespace ElakarTechnician.Api;
+
+// Backend course document types contain both languages and private answer
+// keys. Learner endpoints project these into separate answer-free response records.
+public sealed record Lesson(string Title, string TitleBn, string? Body, string? BodyBn, string? Id, JsonElement[]? Blocks);
+public sealed record Question(string QuestionText, string QuestionBn, string[] Options, string[] OptionsBn, [property: JsonRequired] int Answer);
+public sealed record CourseQuiz(string Id, string Title, string TitleBn, string[] LessonIds, Question[] Questions);
+public sealed record Course(string Badge, string Service, string Title, string TitleBn, Lesson[] Lessons, Question[]? Questions, int SchemaVersion = 1, string? Id = null, CourseQuiz[]? Quizzes = null)
+{
+    // Key is a content revision, not the stable course ID. Progress is scoped by
+    // this SHA-256 hash. Legacy serialization deliberately includes only its original
+    // fields; schema 2 hashes the full course. Property order/serialization therefore
+    // matters when maintaining these records, and Key itself must stay out of JSON.
+    [JsonIgnore]
+    public string Key => Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(SchemaVersion == 1
+        ? JsonSerializer.Serialize(new { Badge, Service, Title, TitleBn, Lessons = Lessons.Select(l => new { l.Title, l.TitleBn, l.Body, l.BodyBn }), Questions })
+        : JsonSerializer.Serialize(this))));
+}

@@ -1,4 +1,7 @@
 /* Leaflet map shared by web iframe and the native WebView. */
+// This small page is embedded by both the web iframe and native WebView.
+// URL parameters provide the initial view and language; user selections travel
+// back as a JSON message instead of being saved directly by the map.
 (async function () {
   const params = new URLSearchParams(location.search);
   const bn = params.get('language') === 'bn';
@@ -9,6 +12,8 @@
     const inset = Math.min(100, Math.max(0, Number(params.get('bottomInset')) || 0));
     document.documentElement.style.setProperty('--map-bottom', Math.max(88, inset + 72) + 'px');
   }
+  // Default coordinates provide a useful viewport. Creating the initial marker
+  // does not emit a selection; the parent waits for a tap/drag or its own GPS/search choice.
   const lat = Number(params.get('latitude') || 23.8103);
   const lon = Number(params.get('longitude') || 90.4125);
   const parentOrigin = params.get('parentOrigin');
@@ -17,6 +22,8 @@
   const map = L.map('map').setView([lat, lon], params.has('latitude') ? 16 : 12);
   if (fullScreen) map.zoomControl.setPosition('bottomright');
   const marker = L.marker([lat, lon], { draggable: true, icon: L.divIcon({ className: 'pin', iconSize: [28, 28], iconAnchor: [14, 14] }) }).addTo(map);
+  // The circle illustrates the same fixed 500-metre search radius enforced by
+  // the backend. It follows the selected marker and does not query provider records.
   const circle = L.circle([lat, lon], { radius: 500, color: '#265f8a', weight: 1, fillOpacity: 0.06 }).addTo(map);
   if (fullScreen) {
     const revealPin = () => {
@@ -28,6 +35,9 @@
     revealPin();
     map.on('resize', revealPin);
   }
+  // Send the same event shape through the appropriate host bridge. Native
+  // uses its WebView API; browser messages target the explicit parent origin. The
+  // parent validates the incoming coordinates and owns the actual form/search state.
   function select(point) {
     marker.setLatLng(point);
     circle.setLatLng(point);
@@ -38,6 +48,8 @@
   map.on('click', e => select(e.latlng));
   marker.on('dragend', () => select(marker.getLatLng()));
   try {
+    // Load the configured tile service from this API, while Leaflet itself stays
+    // locally hosted. Attribution remains visible when external map tiles are used.
     const response = await fetch('/api/config');
     if (!response.ok) throw new Error('config');
     const config = await response.json();

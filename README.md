@@ -8,6 +8,14 @@ Services: Electrician, Fridge Mechanic, AC Mechanic, and TV Mechanic. Maps use O
 
 **Five courses are published in English and Bengali:** Common Safety plus Electrician, Refrigerator, AC and TV fundamentals, with 22 lessons, 17 quiz groups, 140 questions and 21 original diagrams. The learning system supports explicit combined lesson groups, saved progress and server scoring. See [course authoring](docs/course-content.md) and [source coverage/corrections](docs/course-sources.md).
 
+## Code structure and checks
+
+Frontend routes stay in `src/app` and delegate feature behavior to `src/features/{auth,profile,discovery,learning,admin,location}`. Shared UI stays in `src/components`; stable domain types, HTTP transport and React Query setup are separate from feature screens. Backend `Features` hold endpoints/contracts/workflows, `Infrastructure` holds database/map/file/HTTP mechanisms, and `Shared/Courses` preserves course serialization and validation. See [architecture and request flows](docs/architecture.md).
+
+React Query owns saved server data; workflow contexts own unsaved drafts. Caches are in-memory and isolated across provider/admin accounts. No automatic write replay or offline storage is added. Native AppState/NetInfo integrates app focus and connectivity.
+
+Run `npm run test:unit`, `npm run lint`, `npm run typecheck`, `npm run format:check`, `npm run export:web`, and `npm run backend:build` as appropriate. Integration suites still need PostgreSQL/PostGIS; `ELAKAR_TEST_DB_PORT` selects a separate prepared test cluster without changing the normal local DB port. The real browser journey also accepts `ELAKAR_TEST_DATABASE` for isolated cleanup. Keep browser and API hostnames matching for SameSite session cookies, even when their ports differ.
+
 ## Start with the Windows launcher
 
 Lessons and quizzes are maintained in the separate **[Course Studio admin dashboard](docs/admin-dashboard.md)** at the launcher's LAN web address plus `/admin` (currently `http://192.168.68.105:8081/admin`). Use that hostname on the PC too, so it matches the configured API for browser cookies. The live catalog and drafts are in PostgreSQL. The original JSON is imported once with unchanged revision hashes; later edits use bilingual forms, image uploads, preview, Save draft and Publish. Run `npm run admin:create -- admin` once to create a separate admin account; its initial credentials are written only to ignored `.local/admin-first-login.txt`, and the first login requires changing the password. Provider logins cannot administer courses.

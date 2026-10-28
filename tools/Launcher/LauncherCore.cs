@@ -11,8 +11,12 @@ using System.Text.RegularExpressions;
 using System.Threading;
 using System.Web.Script.Serialization;
 
+// Windows startup orchestration shared by the launcher UI and its test entry points.
+// Readiness is established with project-specific HTTP/bundle checks, not just open ports.
 namespace ElakarLauncher
 {
+    // Retain handles only for children created here. Reused servers and the persistent
+    // PostgreSQL cluster are deliberately outside the server-shutdown ownership list.
     public sealed class OwnedProcesses : IDisposable
     {
         private readonly object gate = new object();
@@ -21,6 +25,7 @@ namespace ElakarLauncher
         private bool stopped;
         public OwnedProcesses(Action<string> output = null) { log = output ?? delegate { }; }
 
+        // Escape argv according to Windows quote/backslash rules, without a command shell.
         public static string Quote(string value)
         {
             var result = new StringBuilder("\"");
@@ -35,6 +40,8 @@ namespace ElakarLauncher
             return result.Append('\\', slashes * 2).Append('"').ToString();
         }
 
+        // Apply per-child environment overrides and stream diagnostics asynchronously.
+        // The lock makes starting/tracking atomic with respect to Stop's cancellation gate.
         private Process Begin(string exe, string[] args, string cwd, Dictionary<string,string> env, Action<string> capture, Action<string> errors, bool track)
         {
             var info = new ProcessStartInfo(exe, String.Join(" ", args.Select(Quote))) {
@@ -63,6 +70,8 @@ namespace ElakarLauncher
         public Process Start(string exe, string[] args, string cwd, Dictionary<string,string> env)
         { return Begin(exe, args, cwd, env, null, null, true); }
 
+        // Short-lived prerequisite/build commands are polled for timeout and cancellation.
+        // Database bootstrap can preserve its descendants so PostgreSQL outlives this command.
         public string Run(string exe, string[] args, string cwd, Dictionary<string,string> env, int timeout, CancellationToken token, bool preserveChildren = false)
         {
             var output = new StringBuilder(); var errors = new StringBuilder();
@@ -82,6 +91,7 @@ namespace ElakarLauncher
             return output.ToString().Trim();
         }
 
+        // Terminate an owned process tree when appropriate; already exited children are benign.
         private static void StopOne(Process process, bool tree)
         {
             try
@@ -100,6 +110,7 @@ namespace ElakarLauncher
             catch (System.ComponentModel.Win32Exception) { }
         }
         public int[] RunningIds { get { lock(gate) return children.Where(p => !p.HasExited).Select(p => p.Id).ToArray(); } }
+        // Prevent further starts before taking the snapshot, then stop children in reverse order.
         public void Stop()
         {
             Process[] snapshot;
@@ -109,6 +120,7 @@ namespace ElakarLauncher
         public void Dispose() { Stop(); lock(gate) foreach (var process in children) process.Dispose(); }
     }
 
+    // JSON contracts used by the Node encoder, UI renderer and last-run diagnostic file.
     public sealed class QrData { public string url; public int size; public int[] modules; }
     public sealed class LaunchResult
     {
@@ -137,6 +149,8 @@ namespace ElakarLauncher
             int major = Int32.Parse(match.Groups[1].Value), minor = Int32.Parse(match.Groups[2].Value);
             return major == 22 && minor >= 13 || major == 24 && minor >= 3 || major >= 26;
         }
+        // Inspect the API client's actual initializer so an unrelated matching URL elsewhere
+        // in the bundle cannot make a stale or loopback-only phone configuration look valid.
         public static bool HasCorrectApiConfiguration(string bundle, string expected)
         {
             // SDK58 development bundles use expo/virtual/env plus the serialized HMR prelude.
@@ -167,12 +181,14 @@ namespace ElakarLauncher
             catch { return false; }
         }
         private static Dictionary<string,object> Parse(string value) { return new JavaScriptSerializer().Deserialize<Dictionary<string,object>>(value); }
+        // Recognize the API's structured health contract rather than accepting arbitrary HTTP 200.
         public static bool IsElakarHealth(string value)
         {
             try { var data = Parse(value); return data != null && (string)data["status"] == "ok" && data["demo"] is bool && data["courseCount"] is int && (int)data["courseCount"] >= 0; }
             catch { return false; }
         }
         private static Dictionary<string,object> Object(Dictionary<string,object> parent, string key) { return (Dictionary<string,object>)parent[key]; }
+        // A reused Expo server must match SDK, app slug and this exact filesystem checkout.
         public static bool IsProjectManifest(string value, string projectRoot, string slug)
         {
             try
@@ -196,6 +212,7 @@ namespace ElakarLauncher
             { var path = Path.Combine(folder.Trim('"'), name); if (File.Exists(path)) return path; }
             throw new InvalidOperationException(name + " is missing. Install the prerequisites listed in README.md.");
         }
+        // Prefer the bundled runtime, but validate every candidate against supported versions.
         private string Node(CancellationToken token)
         {
             var candidates = new List<string>();
@@ -205,6 +222,8 @@ namespace ElakarLauncher
             { token.ThrowIfCancellationRequested(); if (IsSupportedNode(owned.Run(path,new[]{"--version"},root,null,10000,token))) return path; }
             throw new InvalidOperationException("Install Node 24 or use a Node version supported by package.json.");
         }
+        // Select a usable IPv4 interface with a gateway, excluding loopback/tunnel/link-local.
+        // Phone/API addresses must be reachable from the same network as this Windows PC.
         private static string LanAddress()
         {
             foreach (var nic in NetworkInterface.GetAllNetworkInterfaces().Where(n => n.OperationalStatus == OperationalStatus.Up && n.NetworkInterfaceType != NetworkInterfaceType.Loopback && n.NetworkInterfaceType != NetworkInterfaceType.Tunnel))
@@ -223,6 +242,8 @@ namespace ElakarLauncher
         }
         public static string GetText(string url, bool expo = false, int timeout = 3000)
         { return GetText(url,expo,timeout,CancellationToken.None); }
+        // Expo headers request an iOS Expo Go manifest; Abort interrupts a pending HTTP read
+        // when the UI cancels startup, instead of waiting for a long bundle timeout.
         public static string GetText(string url, bool expo, int timeout, CancellationToken token)
         {
             var request = (HttpWebRequest)WebRequest.Create(url); request.Proxy = null;
@@ -237,6 +258,7 @@ namespace ElakarLauncher
         }
         private static string TryText(string url, bool expo)
         { try { return GetText(url,expo); } catch (WebException) { return ""; } }
+        // Poll a semantic readiness predicate while also detecting owned-child exit and Stop.
         private void WaitFor(string label, Func<bool> ready, Process process, int seconds, CancellationToken token)
         {
             var watch = Stopwatch.StartNew();
@@ -249,6 +271,8 @@ namespace ElakarLauncher
             }
             throw new TimeoutException(label + " did not become ready. Read the log below and try again.");
         }
+        // Startup phases: prerequisites/LAN, safe server reuse, database, API, Expo phone bundle,
+        // then QR. A QR is published only after all configuration and payload checks pass.
         public LaunchResult Start(CancellationToken token)
         {
             token.ThrowIfCancellationRequested();
@@ -259,9 +283,12 @@ namespace ElakarLauncher
             if (!Regex.IsMatch(owned.Run(dotnet,new[]{"--list-sdks"},root,null,15000,token),@"(?m)^10\.")) throw new InvalidOperationException("Install the .NET 10 SDK, then open the launcher again.");
             var ip = LanAddress(); var api = "http://" + ip + ":5080"; var expo = "http://" + ip + ":8081";
             var slug = (string)Object(Parse(File.ReadAllText(Path.Combine(root,"app.json"))),"expo")["slug"];
+            // An occupied port is reusable only if it answers this application's identity checks.
             bool reuseApi = Listening(5080), reuseExpo = Listening(8081);
             if (reuseApi && !IsElakarHealth(TryText(api + "/api/health",false))) throw new InvalidOperationException("Port 5080 is occupied or its API is not reachable over the LAN. Stop that server before starting this launcher.");
             if (reuseExpo && !IsProjectManifest(TryText(expo,true),root,slug)) throw new InvalidOperationException("Port 8081 is occupied by another server/project. Stop that server before starting this launcher.");
+            // These are public connection settings, not passwords. The LAN API URL must be
+            // compiled into the mobile bundle because localhost on a phone means the phone.
             var env = new Dictionary<string,string> { {"EXPO_PUBLIC_API_URL",api}, {"REACT_NATIVE_PACKAGER_HOSTNAME",ip}, {"PATH",Path.GetDirectoryName(node) + Path.PathSeparator + Environment.GetEnvironmentVariable("PATH")}, {"CI",null}, {"EXPO_OFFLINE",null}, {"FORCE_COLOR",null}, {"NO_COLOR","1"} };
             string account = owned.Run(node,new[]{"node_modules/expo/bin/cli","whoami"},root,env,45000,token);
             if (account.IndexOf("not logged",StringComparison.OrdinalIgnoreCase) >= 0) throw new InvalidOperationException("Sign into Expo CLI once using expo login. Use the same account as Expo Go on your phone.");
@@ -274,6 +301,7 @@ namespace ElakarLauncher
             status("database","Running"); token.ThrowIfCancellationRequested();
             var output = Path.Combine(root,".local","launcher"); Directory.CreateDirectory(output);
             Process apiProcess = null, expoProcess = null;
+            // Build into ignored launcher output, then start an owned API bound for LAN access.
             if (!reuseApi)
             {
                 status("api","Building backend");
@@ -285,6 +313,7 @@ namespace ElakarLauncher
             }
             WaitFor("Backend",() => IsElakarHealth(TryText(api + "/api/health",false)),apiProcess,45,token);
             status("api",reuseApi ? "Already running" : "Running");
+            // Reused Expo remains outside owned; newly started Metro/worker children stop together.
             if (!reuseExpo)
             {
                 status("expo","Starting Expo Go"); token.ThrowIfCancellationRequested();
@@ -295,8 +324,10 @@ namespace ElakarLauncher
             var manifest = Parse(GetText(expo,true));
             var assetUrl = (string)Object(manifest,"launchAsset")["url"]; var asset = new Uri(assetUrl);
             if (asset.Scheme != "http" || asset.Port != 8081 || asset.Host != ip) throw new InvalidOperationException("Expo returned an unexpected bundle address. Restart its existing server.");
+            // Fetching the launch asset forces bundle compilation before the UI reports Ready.
             var bundle = GetText(assetUrl,false,180000,token); token.ThrowIfCancellationRequested();
             if (!HasCorrectApiConfiguration(bundle,api)) throw new InvalidOperationException("Expo is using a different API address. Stop its existing server, then start this launcher again.");
+            // Generate locally, validate the matrix shape/polarity, and retain startup diagnostics.
             var uri = "exp://" + ip + ":8081"; var qrPath = Path.Combine(output,"qr.json");
             owned.Run(node,new[]{Path.Combine(root,"tools","Launcher","qr.cjs"),uri,qrPath},root,env,15000,token);
             var qr = json.Deserialize<QrData>(File.ReadAllText(qrPath));
