@@ -85,9 +85,9 @@ export function PrivateDetailsForm({
         onChange={(dateOfBirth) => onChange({ dateOfBirth })}
         disabled={disabled}
       />
-      <AppText style={tw`text-xs text-gray-500 mb-4`}>
+      {/* <AppText style={tw`text-xs text-gray-500 mb-4`}>
         {t("birthDateHelp")}
-      </AppText>
+      </AppText> */}
     </View>
   );
 }

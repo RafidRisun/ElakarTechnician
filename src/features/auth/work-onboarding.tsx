@@ -3,8 +3,8 @@
  * restoration decides whether to show an introduction or send a provider to profile.
  */
 import { Image } from "expo-image";
-import { useIsFocused, useRouter } from "expo-router";
-import { useEffect, useState } from "react";
+import { useRouter } from "expo-router";
+import { useState } from "react";
 import {
   Platform,
   Pressable,
@@ -22,6 +22,7 @@ import {
   colors,
 } from "@/components/app-ui";
 import { useProviderSession } from "@/features/auth/provider-session";
+import { ProviderEntryRedirect } from "@/features/auth/provider-entry-redirect";
 import { useI18n } from "@/context/i18n-context";
 import { ErrorNotice, Loading } from "@/components/feedback";
 
@@ -54,7 +55,6 @@ const steps = [
 
 export function WorkOnboarding({ step }: { step: 0 | 1 | 2 }) {
   const router = useRouter();
-  const focused = useIsFocused();
   const { profile, loading, authError, refresh } = useProviderSession();
   const [retrying, setRetrying] = useState(false);
   const { language, t } = useI18n();
@@ -62,13 +62,6 @@ export function WorkOnboarding({ step }: { step: 0 | 1 | 2 }) {
   const item = steps[step];
   const last = step === 2;
   const label = last ? t("getStarted") : t("onboardingNext");
-
-  // Wait for a known account outcome before showing guest content. Only the
-  // focused retained stack screen may redirect a returning provider.
-  useEffect(() => {
-    if (focused && !loading && !authError && profile)
-      router.replace("/profile");
-  }, [focused, loading, authError, profile, router]);
 
   if (loading || retrying)
     return (
@@ -90,12 +83,7 @@ export function WorkOnboarding({ step }: { step: 0 | 1 | 2 }) {
         />
       </Screen>
     );
-  if (profile)
-    return (
-      <Screen>
-        <Loading />
-      </Screen>
-    );
+  if (profile) return <ProviderEntryRedirect />;
 
   function advance() {
     if (last) {

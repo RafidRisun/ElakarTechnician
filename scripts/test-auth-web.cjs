@@ -239,6 +239,11 @@ async function run() {
     check(state.bodies[0].service === 'Electrician' && state.bodies[0].area === (language === 'bn' ? 'ঢাকা' : 'Dhaka') && state.bodies[0].latitude === 23.8103 && state.bodies[0].longitude === 90.4125 && !('confirmPassword' in state.bodies[0]), 'registration sends detected area and original GPS coordinates, not geocoder coordinates');
     check(!page.url().includes('Signup-test') && await page.evaluate(() => !JSON.stringify(localStorage).includes('Signup-test')), 'credentials do not leak to URL or localStorage');
     check(state.errors.length === 0, 'no browser runtime errors: ' + state.errors.join(';'));
+    await button(c.back).click(); await page.waitForURL('**/choose');
+    check(await page.getByTestId('onboarding-title').count() === 0, language + ': completed signup Back leaves the auth stack without an onboarding bounce');
+    await page.getByRole('button', { name: language === 'bn' ? 'কাজ করুন' : 'Work', exact: true }).click();
+    await page.waitForURL('**/profile');
+    check(state.registered === 1, 'returning from Choose reuses the newly registered account');
     await f.context.close();
   }
   // Registration and photo upload are separate writes: retry the second without repeating first.

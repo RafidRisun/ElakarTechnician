@@ -163,28 +163,28 @@ export const featureEn = {
 };
 export const featureBn: Record<keyof typeof featureEn, string> = {
   moduleSafety: "নিরাপত্তা",
-  moduleFundamental: "মৌলিক দক্ষতা",
-  moduleUnlockTitle: "{module} ব্যাজ অর্জন করুন!",
-  moduleEarnedTitle: "{module} ব্যাজ অর্জিত!",
-  moduleProgress: "অগ্রগতি ({percent}%)",
+  moduleFundamental: "প্রাথমিক দক্ষতা",
+  moduleUnlockTitle: "{module} ব্যাজ আনলক করুন!",
+  moduleEarnedTitle: "{module} ব্যাজ আনলক হয়েছে!",
+  moduleProgress: "({percent}%) শেষ হয়েছে।",
   moduleProgressLabel: "মডিউলের অগ্রগতি",
-  moduleLessonCount: "{count}টি পাঠ",
+  moduleLessonCount: "{count}টি অধ্যায়",
   moduleQuizCount: "{count}টি কুইজ",
-  moduleLesson: "পাঠ {number}",
+  moduleLesson: "অধ্যায় {number}",
   moduleQuiz: "কুইজ {number}",
-  moduleQuizLessons: "পাঠ {range}",
+  moduleQuizLessons: "অধ্যায় {range}",
   moduleCompleted: "সম্পন্ন",
   modulePending: "বাকি",
-  moduleProgressHelp: "ব্যাজ অর্জন করতে আপনার অগ্রগতি ১০০% পর্যন্ত নিয়ে যান!",
-  moduleCompleteHelp: "সব পাঠ ও কুইজ সম্পন্ন! ব্যাজ অর্জন করতে এগিয়ে যান।",
-  moduleEarnedHelp: "সব পাঠ ও কুইজ সম্পন্ন। আপনার ব্যাজ প্রোফাইলে দেখা যাচ্ছে!",
-  moduleReviewHelp:
-    "১০০% অগ্রগতিতে পৌঁছাতে বর্তমান পাঠ ও কুইজগুলো সম্পন্ন করুন।",
+  moduleProgressHelp: "ব্যাজ আনলক করতে আপনার অগ্রগতি ১০০% পর্যন্ত নিয়ে যান!",
+  moduleCompleteHelp: "সব অধ্যায় ও কুইজ সম্পন্ন! ব্যাজ আনলক করতে এগিয়ে যান।",
+  moduleEarnedHelp:
+    "সব অধ্যায় ও কুইজ সম্পন্ন। আপনার ব্যাজ প্রোফাইলে দেখা যাচ্ছে!",
+  moduleReviewHelp: "১০০% পৌঁছাতে বর্তমান অধ্যায় ও কুইজগুলো সম্পন্ন করুন।",
   moduleAwardUnavailable:
     "ব্যাজের অবস্থা নিশ্চিত করা যায়নি। আবার লোড করে চেষ্টা করুন।",
-  moduleStartLesson: "পাঠ {number} শুরু করুন",
+  moduleStartLesson: "অধ্যায় {number} শুরু করুন",
   moduleStartQuiz: "কুইজ {number} শুরু করুন",
-  moduleDone: "সম্পন্ন",
+  moduleDone: "সম্পূর্ণ",
   modulePayment: "আপনার ব্যাজ অর্জন করুন",
   viewModule: "মডিউল দেখুন",
   presentAddress: "বর্তমান ঠিকানা",
@@ -201,7 +201,7 @@ export const featureBn: Record<keyof typeof featureEn, string> = {
   signupProgress: "ধাপ {step} / {total}",
   signupServiceHelp: "আপনি যে সেবাটি দিতে চান তা বেছে নিন।",
   signupLocationContinue: "অবস্থান নিশ্চিত করে এগিয়ে যান",
-  signupPinSelected: "অবস্থান বেছে নেওয়া হয়েছে। সেবার অবস্থান বদলাতে পিন সরান।",
+  signupPinSelected: "অবস্থান বদলাতে পিন সরান।",
   signupAreaLoading: "আপনার এলাকা খোঁজা হচ্ছে…",
   signupAreaUnavailable:
     "এই অবস্থানের এলাকা পাওয়া যায়নি। আবার চেষ্টা করুন অথবা অন্য জায়গায় পিন বসান।",
@@ -239,8 +239,7 @@ export const featureBn: Record<keyof typeof featureEn, string> = {
     "মানচিত্রে চাপ দিন বা পিন সরিয়ে নিশ্চিত করুন। বৃত্তটি ঠিক ৫০০ মিটার দেখায়।",
   gpsUnavailable:
     "জিপিএস পাওয়া যায়নি বা অনুমতি দেওয়া হয়নি। মানচিত্রে অবস্থান বেছে নিন।",
-  publicLocationNote:
-    "কাছাকাছি খোঁজার জন্য সঠিক অবস্থান ব্যবহৃত হয়। গ্রাহক শুধু আনুমানিক এলাকা দেখেন।",
+  publicLocationNote: "গ্রাহক শুধু আনুমানিক এলাকা দেখেন।",
   noPlaces: "জায়গা পাওয়া যায়নি। অন্য নাম লিখুন বা মানচিত্রে বেছে নিন।",
   nearbyTitle: "৫০০ মিটারের মধ্যে টেকনিশিয়ান",
   nearbyOrder:

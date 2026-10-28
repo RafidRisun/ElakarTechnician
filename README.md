@@ -32,6 +32,8 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools/Launcher/build.ps1
 
 Close the launcher before rebuilding. The generated executable is Git-ignored. `tools/Launcher/test.ps1` runs its contract checks; adding `-Integration` checks real startup/bundling and stops only the test's newly started API/Expo processes. Existing servers/data are preserved.
 
+After pulling changes to `package.json` or `package-lock.json`, close the launcher and run `npm ci` using a supported Node version before reopening it. The launcher uses the installed `node_modules`; it does not install newly added packages. A Metro error such as `Unable to resolve "@tanstack/react-query"` can mean those dependencies have not been installed yet.
+
 ## Start on this Windows computer
 
 Requirements: .NET 10 SDK, Node 24 LTS (or a version supported by `package.json`: `^22.13.0 || ^24.3.0 || >=26.0.0`), Python 3.10+, and PostgreSQL 18 binaries.
@@ -205,6 +207,7 @@ An existing PostgreSQL/PostGIS service can be used by setting its connection str
     npm run test:fonts
     npm run test:onboarding
     npm run test:auth
+    npm run test:auth-back
     npm run test:learning
 
 API tests require the isolated local database setup. They create disposable databases and temporary course fixtures without changing the published catalog. Run the modular backend regression with `python scripts/test-modular-courses-api.py` after building; `ELAKAR_TEST_API_DLL` can select an isolated build. Run `node scripts/validate-course-content.cjs` and `node scripts/validate-trade-curriculum.cjs` to check published bilingual coverage, explicit combined groups, question counts and reviewed asset hashes in addition to backend catalog validation.

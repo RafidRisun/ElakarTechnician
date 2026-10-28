@@ -3,6 +3,7 @@
  * links, and renders the shared translated five-step progress label.
  */
 import { useProviderSession } from "@/features/auth/provider-session";
+import { ProviderEntryRedirect } from "@/features/auth/provider-entry-redirect";
 import { useI18n } from "@/context/i18n-context";
 import { credentialsError, useSignup } from "@/features/auth/signup-flow";
 import { useClientReady } from "@/hooks/use-client-ready";
@@ -31,7 +32,7 @@ export function SignupGuard({
         <Loading />
       </Screen>
     );
-  if (completed) return <Redirect href="/profile" />;
+  if (completed) return <ProviderEntryRedirect />;
   // Browser history can bypass native removal prevention. Never render an
   // editable earlier step while the flow-level submission is still running.
   if (saving && step !== 4) return <Redirect href="/auth/photo" />;
@@ -52,7 +53,7 @@ export function SignupGuard({
       );
     return step === 4 ? children : <Redirect href="/auth/photo" />;
   }
-  if (profile) return <Redirect href="/profile" />;
+  if (profile) return <ProviderEntryRedirect />;
   // A fresh deep link/reload has no persisted draft. Return to the first missing
   // prerequisite instead of accepting service/location supplied only by navigation.
   if (step > 0 && credentialsError(draft)) return <Redirect href="/auth" />;

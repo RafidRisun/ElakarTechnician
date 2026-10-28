@@ -47,24 +47,36 @@ async function guardChecks() {
   for (const language of ['bn', 'en']) for (const routePath of routes) {
     const page = await browser.newPage();
     let attempts = 0;
+    let recovering = false;
     let releaseRetry;
     const pendingRetry = new Promise(resolve => { releaseRetry = resolve; });
+    let onRetryRequested;
+    const retryRequested = new Promise(resolve => { onRetryRequested = resolve; });
     await page.route('**/api/me', async route => {
       attempts++;
-      if (attempts === 2) await pendingRetry;
-      return route.fulfill(attempts === 1 ? { status: 503, json: { code: 'service_unavailable' } } : { json: account });
+      // Let the configured automatic read retry fail too. The explicit recovery
+      // below must remain pending; Profile may legitimately refresh after success.
+      if (!recovering) return route.fulfill({ status: 503, json: { code: 'service_unavailable' } });
+      onRetryRequested();
+      await pendingRetry;
+      return route.fulfill({ json: account });
     });
     await page.goto(web + routePath);
     await page.getByRole('alert').waitFor();
     if (language === 'en') await button(page, 'ইংরেজিতে দেখুন').click();
     const retry = language === 'en' ? 'Try again' : 'আবার চেষ্টা করুন';
     check(await page.getByTestId('onboarding-image').count() === 0, language + routePath + ': uncertain session error never becomes guest intro');
+    const attemptsBeforeRetry = attempts;
+    recovering = true;
     await button(page, retry).click();
+    await retryRequested;
     await page.getByText(language === 'en' ? 'Loading…' : 'লোড হচ্ছে…', { exact: true }).waitFor();
     check(await page.getByTestId('onboarding-image').count() === 0 && await button(page, retry).count() === 0, language + routePath + ': retry waits neutrally without another enabled retry');
+    check(attempts === attemptsBeforeRetry + 1, routePath + ': one explicit retry starts one request while recovery is pending');
     releaseRetry();
     await page.waitForURL('**/profile');
-    check(attempts === 2, routePath + ': retry restores the provider');
+    await page.getByText(account.name, { exact: true }).waitFor();
+    check(true, routePath + ': retry restores the visible provider profile');
     const restored = page.waitForResponse(response => response.url().endsWith('/api/me'));
     await page.goto(web + '/choose');
     await restored;

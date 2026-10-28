@@ -1,5 +1,13 @@
 # Current plan: Elakar Technician portfolio demo
 
+## Completed: provider Back navigation after login (2026-10-28)
+
+The reported Profile/loading/Profile bounce was reproduced: login replaced only the auth entry, leaving the three guest introductions in history. Back focused `/work/badges`, whose signed-in guard redirected to Profile. The shared `provider-entry-redirect.tsx` now dismisses the guest/auth stack to Choose, then opens Profile. Sign-in, completed signup and signed-in introduction links use this boundary; the provider session stays active and unfinished photo recovery retains its existing behavior.
+
+The new `npm run test:auth-back` regression failed on the original bounce and passes 32 Bengali/English checks covering app/browser Back through onboarding and direct sign-in links. All 157 signup checks, 142 onboarding checks and frontend unit contracts pass, along with prescribed `npm run lint`, TypeScript, source formatting, web export and Android/iOS Hermes exports. The live SDK58 iOS bundle returns HTTP200 and includes the fix at `exp://192.168.68.107:8081`. Physical-device gestures remain unverified. The onboarding recovery fixture now allows the configured automatic read retry to fail, checks one explicit pending recovery, and waits for the visible profile rather than assuming the total request count excludes profile-focus refreshes.
+
+Verification note: an initial direct `eslint .` invocation scanned Node test fixtures outside Expo's configured app lint scope and reported existing Node-global/hook-rule errors. The prescribed `npm run lint` subsequently passed; lint configuration was preserved. Existing README dependency-recovery guidance is retained. No backend/account/database changes, commit or deployment.
+
 ## Completed: explanatory source comments (2026-10-28)
 
 The owner requested comments throughout the codebase to understand the application. Added module-purpose and workflow comments across 236 first-party source files: frontend features/shared code/routes, backend endpoint/query/transaction layers, map integration, scripts and Windows launcher tooling. The comments explain state ownership, request/response flow, platform differences, validation and race/transaction guards. The [architecture reading guide](architecture.md#reading-the-commented-source) gives an entry point and explains the migration/configuration boundaries. Applied migrations, configuration/data, vendored/generated code and published curriculum assets were preserved along with the approved refactor and unrelated owner changes.
