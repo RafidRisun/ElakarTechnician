@@ -10,10 +10,10 @@ import {
   Screen,
 } from "@/components/app-ui";
 import { PrivateDetailsForm } from "@/components/private-details";
-import { ProfileFeedback } from "@/features/profile/profile-feedback";
-import { ProfileSummary } from "@/features/profile/profile-overview";
 import { useI18n } from "@/context/i18n-context";
+import { ProfileFeedback } from "@/features/profile/profile-feedback";
 import { useProfileFlow } from "@/features/profile/profile-flow";
+import { ProfileSummary } from "@/features/profile/profile-overview";
 import { View } from "react-native";
 import tw from "twrnc";
 
@@ -50,9 +50,6 @@ export default function EditProfileScreen() {
           variant="secondary"
           onPress={() => void photo()}
         />
-        <AppText style={tw`text-xs text-gray-600 leading-5`}>
-          {t("profilePhotoSaveHelp")}
-        </AppText>
         <AppText style={tw`text-xs text-gray-500`}>{t("photoHint")}</AppText>
       </View>
       <ProfileFeedback />

@@ -63,7 +63,7 @@ public sealed class CourseEditor(Database db)
         CourseValidation.Require(course, publication: false, allowLegacy: previous.Course.SchemaVersion == 1);
         var updatedCourse = course!;
         if (updatedCourse.Id != previous.Course.Id || updatedCourse.SchemaVersion != previous.Course.SchemaVersion || updatedCourse.Badge != previous.Course.Badge || updatedCourse.Service != previous.Course.Service)
-            throw new CourseValidationException([new("id", "Course ID, schema, badge and service cannot change after creation.", "তৈরির পর কোর্সের আইডি, স্কিমা, ব্যাজ ও সেবা পরিবর্তন করা যাবে না।")]);
+            throw new CourseValidationException([new("id", "Course ID, schema, badge and service cannot change after creation.", "তৈরির পর কোর্সের আইডি, স্কিমা, ব্যাজ ও সার্ভিস পরিবর্তন করা যাবে না।")]);
         await using (var update = Database.Command(connection, "UPDATE courses SET title=$2,title_bn=$3,version=version+1,updated_at=now() WHERE id=$1", courseId, updatedCourse.Title, updatedCourse.TitleBn))
             await update.ExecuteNonQueryAsync();
         await WriteChildren(connection, courseId, updatedCourse, replace: true);

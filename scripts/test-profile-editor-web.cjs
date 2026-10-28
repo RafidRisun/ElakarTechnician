@@ -11,7 +11,7 @@ let browser, count = 0;
 function check(value, label) { assert.ok(value, label); count++; console.log('PASS ' + label); }
 const copy = {
   en: { edit: 'Edit Profile', photo: 'Choose profile photo', cancel: 'Cancel', save: 'Save changes', name: 'Full name', area: 'Approximate area', change: 'Change Location', confirm: 'Use this location', saved: 'Profile saved', partial: 'Your profile details were saved, but the photo could not be saved. Try saving again.', resume: 'Complete pending badge', later: 'Maybe later', retry: 'Try again' },
-  bn: { edit: 'প্রোফাইল সম্পাদনা', photo: 'প্রোফাইলের ছবি বেছে নিন', cancel: 'বাতিল', save: 'পরিবর্তন সংরক্ষণ করুন', name: 'পুরো নাম', area: 'আনুমানিক এলাকা', change: 'অবস্থান পরিবর্তন করুন', confirm: 'এই অবস্থান ব্যবহার করুন', saved: 'প্রোফাইল সংরক্ষিত হয়েছে', partial: 'প্রোফাইলের তথ্য সংরক্ষিত হয়েছে, কিন্তু ছবিটি সংরক্ষণ করা যায়নি। আবার সংরক্ষণ করার চেষ্টা করুন।', resume: 'অসম্পূর্ণ ব্যাজ অর্জন শেষ করুন', later: 'পরে করব', retry: 'আবার চেষ্টা করুন' },
+  bn: { edit: 'প্রোফাইল সম্পাদনা', photo: 'প্রোফাইলের ছবি বেছে নিন', cancel: 'বাতিল', save: 'পরিবর্তন সংরক্ষণ করুন', name: 'পুরো নাম', area: 'আনুমানিক এলাকা', change: 'লোকেশন পরিবর্তন করুন', confirm: 'এই লোকেশন ব্যবহার করুন', saved: 'প্রোফাইল সংরক্ষিত হয়েছে', partial: 'প্রোফাইলের তথ্য সংরক্ষিত হয়েছে, কিন্তু ছবিটি সংরক্ষণ করা যায়নি। আবার সংরক্ষণ করার চেষ্টা করুন।', resume: 'অসম্পূর্ণ ব্যাজ অর্জন শেষ করুন', later: 'পরে করব', retry: 'আবার চেষ্টা করুন' },
 };
 const button = (page, name) => page.getByRole('button', { name, exact: true });
 // Each isolated context exposes delay/error controls for photo/area/pending-badge replies.

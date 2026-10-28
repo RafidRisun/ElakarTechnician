@@ -92,7 +92,7 @@ async function run() {
       const name = await summary.getByText(profile.name, { exact: true }).boundingBox();
       check(photo.width === photo.height && name.x >= photo.x + photo.width && Math.abs(name.y - photo.y) < 10, `${language} ${width}px: square photo sits beside the name`);
       check(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${language} ${width}px: profile does not overflow horizontally`);
-      const sectionTitle = page.getByRole('heading', { name: language === 'bn' ? 'নির্বাচিত সেবা' : 'Selected Service', exact: true });
+      const sectionTitle = page.getByRole('heading', { name: language === 'bn' ? 'নির্বাচিত সার্ভিস' : 'Selected Service', exact: true });
       check(await sectionTitle.evaluate(el => getComputedStyle(el).color === 'rgb(38, 95, 138)'), `${language} ${width}px: section headings use urmi`);
       if (language === 'bn') check(await sectionTitle.evaluate(el => getComputedStyle(el).fontFamily.includes('LiSubhaLetterpress')), 'Bengali heading uses Li Subha Letterpress');
       await page.screenshot({ path: path.join(output, `profile-${language}-${width}.png`) });

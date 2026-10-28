@@ -179,7 +179,7 @@ public static partial class CourseValidation
         if (c is null) return [new("course", "Provide a course document.", "কোর্সের তথ্য দিন।")];
         if (c.SchemaVersion != 2 && !(allowLegacy && c.SchemaVersion == 1)) Issue("schemaVersion", "Use course schema version 2.", "কোর্সের স্কিমা সংস্করণ ২ ব্যবহার করুন।");
         if (!Rules.Badges.Contains(c.Badge)) Issue("badge", "Choose a valid badge.", "সঠিক ব্যাজ বাছুন।");
-        if (c.Service != "all" && !Rules.Services.Contains(c.Service)) Issue("service", "Choose a valid service.", "সঠিক সেবা বাছুন।");
+        if (c.Service != "all" && !Rules.Services.Contains(c.Service)) Issue("service", "Choose a valid service.", "সঠিক সার্ভিস বাছুন।");
         Text(c.Title, "title", 500);
         Text(c.TitleBn, "titleBn", 500);
         if (c.SchemaVersion == 2) Id(c.Id, "id");

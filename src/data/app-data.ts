@@ -62,13 +62,13 @@ export const badgeDetails: Record<
 > = {
   fundamental: {
     title: "Service Fundamental Badge",
-    titleBn: "সেবার মৌলিক দক্ষতা ব্যাজ",
+    titleBn: "সার্ভিসের মৌলিক দক্ষতা ব্যাজ",
     label: "Fundamental",
     labelBn: "মৌলিক দক্ষতা",
     description:
       "Show clients that you understand the core skills of your selected service.",
     descriptionBn:
-      "গ্রাহকদের দেখান যে আপনার নির্বাচিত সেবার মৌলিক দক্ষতা আপনার আছে।",
+      "গ্রাহকদের দেখান যে আপনার নির্বাচিত সার্ভিসের মৌলিক দক্ষতা আপনার আছে।",
     skills: ["Basic wiring", "Circuit understanding", "Tool handling"],
     skillsBn: ["মৌলিক ওয়্যারিং", "সার্কিট বোঝা", "যন্ত্রপাতি ব্যবহার"],
   },

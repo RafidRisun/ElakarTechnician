@@ -3,12 +3,12 @@
  * submission. Account creation and photo retry/skip state survive this screen leaving.
  */
 import { AppText, Button, Header, Screen } from "@/components/app-ui";
-import { errorCode } from "@/lib/http/api-error";
 import { ErrorNotice } from "@/components/feedback";
-import { SignupGuard, SignupProgress } from "@/features/auth/signup-step";
 import { useI18n } from "@/context/i18n-context";
 import { useSignup } from "@/features/auth/signup-flow";
+import { SignupGuard, SignupProgress } from "@/features/auth/signup-step";
 import { pickProfilePhoto } from "@/features/profile/profile-photo";
+import { errorCode } from "@/lib/http/api-error";
 import { Image } from "expo-image";
 import { usePreventRemove } from "expo-router";
 import { useEffect, useRef, useState } from "react";
@@ -110,9 +110,6 @@ function PhotoContent() {
           variant="secondary"
         />
       </View>
-      <AppText style={tw`text-xs text-gray-500 leading-5 mt-5`}>
-        {t("accountNotice")}
-      </AppText>
     </Screen>
   );
 }

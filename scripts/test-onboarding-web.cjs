@@ -8,7 +8,7 @@ const path = require('node:path');
 const web = process.env.ELAKAR_WEB_URL || 'http://localhost:8081';
 const output = path.resolve(__dirname, '../.local/ui-checks');
 const copy = {
-  bn: { titles: ['সেবা প্রদানকারী হিসেবে নিবন্ধন করুন', 'কাছাকাছি মানুষের কল পান', 'ব্যাজ অর্জন করে আস্থা তৈরি করুন'], next: 'পরবর্তী', start: 'শুরু করুন', back: 'পেছনে যান' },
+  bn: { titles: ['সার্ভিস প্রদানকারী হিসেবে নিবন্ধন করুন', 'কাছাকাছি মানুষের কল পান', 'ব্যাজ অর্জন করে আস্থা তৈরি করুন'], next: 'পরবর্তী', start: 'শুরু করুন', back: 'পেছনে যান' },
   en: { titles: ['Register as a service provider', 'Get called from nearby people', 'Build trust by earning badges'], next: 'Next', start: 'Get started', back: 'Go back' },
 };
 const routes = ['/work', '/work/nearby', '/work/badges'];

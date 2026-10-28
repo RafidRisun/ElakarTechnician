@@ -14,7 +14,7 @@ let browser, checks = 0;
 const check = (value, label) => { assert.ok(value, label); checks++; console.log('PASS ' + label); };
 const copy = {
   en: { signup: 'Sign up', signin: 'Sign in', name: 'Full name', phone: 'Phone number', password: 'Password', confirm: 'Confirm password', next: 'Continue', area: 'Approximate area', gps: 'Use my current location', locationNext: 'Confirm location and continue', photo: 'Choose profile photo', skip: 'Skip', finish: 'Create profile', mismatch: 'Passwords do not match.', back: 'Go back', service: 'Electrician', step: 'Step 1 of 5' },
-  bn: { signup: 'সাইন আপ', signin: 'সাইন ইন', name: 'পুরো নাম', phone: 'ফোন নম্বর', password: 'পাসওয়ার্ড', confirm: 'পাসওয়ার্ড নিশ্চিত করুন', next: 'পরবর্তী', area: 'আনুমানিক এলাকা', gps: 'আমার বর্তমান অবস্থান ব্যবহার করুন', locationNext: 'অবস্থান নিশ্চিত করে এগিয়ে যান', photo: 'প্রোফাইলের ছবি বেছে নিন', skip: 'এড়িয়ে যান', finish: 'প্রোফাইল তৈরি করুন', mismatch: 'পাসওয়ার্ড দুটি মিলছে না।', back: 'পেছনে যান', service: 'ইলেকট্রিশিয়ান', step: 'ধাপ ১ / ৫' },
+  bn: { signup: 'সাইন আপ', signin: 'সাইন ইন', name: 'পুরো নাম', phone: 'ফোন নম্বর', password: 'পাসওয়ার্ড', confirm: 'পাসওয়ার্ড নিশ্চিত করুন', next: 'পরবর্তী', area: 'আনুমানিক এলাকা', gps: 'আমার বর্তমান লোকেশন ব্যবহার করুন', locationNext: 'লোকেশন নিশ্চিত করে এগিয়ে যান', photo: 'প্রোফাইলের ছবি বেছে নিন', skip: 'এড়িয়ে যান', finish: 'প্রোফাইল তৈরি করুন', mismatch: 'পাসওয়ার্ড দুটি মিলছে না।', back: 'পেছনে যান', service: 'ইলেকট্রিশিয়ান', step: 'ধাপ ১ / ৫' },
 };
 // Each context has independent signup state plus switches that delay/fail requests. This
 // makes stale lookup, duplicate-submit and partial-photo-save races reproducible without users.
@@ -110,7 +110,7 @@ async function selectPin(page, latitude, longitude) {
 async function areaCases(language) {
   const f = await setup(language); const { page, state, c, button } = f;
   const unavailable = language === 'bn'
-    ? 'এই অবস্থানের এলাকা পাওয়া যায়নি। আবার চেষ্টা করুন অথবা অন্য জায়গায় পিন বসান।'
+    ? 'এই লোকেশনের এলাকা পাওয়া যায়নি। আবার চেষ্টা করুন অথবা অন্য জায়গায় পিন বসান।'
     : 'Could not find an area for this location. Try again or choose another pin.';
   const retry = language === 'bn' ? 'আবার চেষ্টা করুন' : 'Try again';
   await credentials(f); await button(c.service).click(); await page.waitForURL('**/auth/location');

@@ -2,7 +2,7 @@
 
 Status: Demo, bilingual modular learning, five courses and database-backed course administration implemented locally. Physical-device validation and hosting remain open.
 
-Last updated: 2026-10-28.
+Last updated: 2026-10-29.
 
 ## Document conventions
 
@@ -55,13 +55,19 @@ The public app name is **Elakar Technician**. Refine the current visual design. 
 
 **Technician wording — confirmed 2026-10-24:** Use technician/technicians instead of mechanic/mechanics in visible English text and টেকনিশিয়ান instead of মেকানিক in Bengali, including service-category labels and dynamically displayed saved services. The owner noted mechanic often implies car repair. Canonical API/database category keys, route filenames, scheme and repository identifiers remain stable; no data migration is required for display copy.
 
+**Service wording — confirmed 2026-10-28:** Use সার্ভিস instead of সেবা in Bengali interface labels, descriptions and validation messages, including the natural forms সার্ভিসের and সার্ভিসে. English text and canonical service keys remain unchanged.
+
+**Location wording — confirmed 2026-10-29:** Use লোকেশন instead of অবস্থান throughout the Bengali interface and embedded map, including the natural form লোকেশনের. English text and location behavior remain unchanged.
+
 **Portfolio viewer — proposed:** Be able to understand and try the key flow with clearly identified demo data. Hosting and demonstration setup remain open.
 
 **Module progress — confirmed 2026-10-25:** Each Safety/Fundamental module shows its actual lesson and quiz counts, completed/pending checklists and a green percentage bar following the owner's supplied reference. Progress weights each reviewed lesson and passed quiz group equally; a combined quiz counts once. Continue opens the next required lesson or quiz. Lesson completion and a passed quiz's Done action return to the module; Back after a quiz returns there too. Failure shows the existing group reread reset while keeping earlier passes. At 100%, Continue opens the existing qualifying badge-payment simulation; earned badges remain accessible through View module. Preserve Bengali-first/English support and future catalog/admin integration.
 
 **Module controls — confirmed 2026-10-26:** Remove the app logo from the module top bar, retaining Back and the language toggle. Replace its generic Continue button with the next step's number: Start Lesson N or Start Quiz N, translated into Bengali with localized digits. Combined groups retain one quiz number. At completion the action names badge unlocking, or Done for an earned badge. This refines the earlier reference-based module design.
 
-**Provider list cards — confirmed 2026-10-26:** Follow the owner's supplied horizontal card reference: a rectangular provider photo on the left, dark serif provider name, flag-marked public area, phone row, two badge artworks and a Call button at the bottom right. The subsequent refinement uses fixed card heights, location text limited to two lines with an ellipsis, an Urmi Call button and only an Urmi bottom border like the service cards. Earned badges use colour and unearned badges use grey, with localized accessible status labels. Missing/unavailable photos fall back to the provider's initial. Adapt the card to narrow phones, long names/areas and Bengali/English. Use actual public API fields; the area row does not expose private workshop/home addresses. Preserve existing discovery ordering, pagination and direct calling.
+**Provider list cards — confirmed 2026-10-26:** Follow the owner's supplied horizontal card reference: a rectangular provider photo on the left, dark serif provider name, flag-marked public area, phone row, two badge artworks and a Call button at the bottom right. The subsequent refinement uses fixed card heights, location text limited to one line with an ellipsis, an Urmi Call button and only an Urmi bottom border like the service cards. Earned badges use colour and unearned badges use grey, with localized accessible status labels. Missing/unavailable photos fall back to the provider's initial. Adapt the card to narrow phones, long names/areas and Bengali/English. Use actual public API fields; the area row does not expose private workshop/home addresses. Preserve existing discovery ordering, pagination and direct calling.
+
+**Provider card sizing — confirmed 2026-10-29:** Keep cards compact with a single-line area row, tighter vertical padding and fixed heights (currently 160 px on phones and 192 px on wider screens). Photos and initial placeholders span the full inner card height; photos preserve their proportions using cover cropping. Keep text padding inside the details column and enlarge badge artwork to 36 px on phones and 48 px on wider screens.
 
 **Database courses and administration — confirmed 2026-10-26:** Move lessons/quizzes from the file catalog into PostgreSQL and maintain them through a dashboard without editing JSON. The owner chose a separate admin login. Course Studio provides paired English/Bengali lesson/rich-block/image/quiz forms, ordered lessons and combined quiz ranges, preview, private drafts and validated publication. Imported course revision keys and existing learner data are preserved; later changed publications use the established separate revision-progress behavior. Initial administrator credentials are created locally with a generated password, and the first login requires changing it. Providers cannot use their accounts to administer courses. The original JSON remains a one-time bootstrap/archive, superseding the earlier future-admin/file-runtime descriptions.
 

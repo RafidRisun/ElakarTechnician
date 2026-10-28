@@ -18,7 +18,7 @@
   const lon = Number(params.get('longitude') || 90.4125);
   const parentOrigin = params.get('parentOrigin');
   const hint = document.getElementById('hint');
-  hint.textContent = bn ? 'মানচিত্রে চাপ দিয়ে অবস্থান বেছে নিন' : 'Tap the map to choose a location';
+  hint.textContent = bn ? 'মানচিত্রে চাপ দিয়ে লোকেশন বেছে নিন' : 'Tap the map to choose a location';
   const map = L.map('map').setView([lat, lon], params.has('latitude') ? 16 : 12);
   if (fullScreen) map.zoomControl.setPosition('bottomright');
   const marker = L.marker([lat, lon], { draggable: true, icon: L.divIcon({ className: 'pin', iconSize: [28, 28], iconAnchor: [14, 14] }) }).addTo(map);

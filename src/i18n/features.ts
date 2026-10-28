@@ -162,7 +162,7 @@ export const featureEn = {
   mapAttribution: "Place search by Nominatim · © OpenStreetMap contributors",
 };
 export const featureBn: Record<keyof typeof featureEn, string> = {
-  moduleSafety: "নিরাপত্তা",
+  moduleSafety: "প্রাথমিক নিরাপত্তা",
   moduleFundamental: "প্রাথমিক দক্ষতা",
   moduleUnlockTitle: "{module} ব্যাজ আনলক করুন!",
   moduleEarnedTitle: "{module} ব্যাজ আনলক হয়েছে!",
@@ -178,7 +178,7 @@ export const featureBn: Record<keyof typeof featureEn, string> = {
   moduleProgressHelp: "ব্যাজ আনলক করতে আপনার অগ্রগতি ১০০% পর্যন্ত নিয়ে যান!",
   moduleCompleteHelp: "সব অধ্যায় ও কুইজ সম্পন্ন! ব্যাজ আনলক করতে এগিয়ে যান।",
   moduleEarnedHelp:
-    "সব অধ্যায় ও কুইজ সম্পন্ন। আপনার ব্যাজ প্রোফাইলে দেখা যাচ্ছে!",
+    "সকল অধ্যায় ও কুইজ সম্পন্ন। আপনার ব্যাজ প্রোফাইলে দেখা যাচ্ছে!",
   moduleReviewHelp: "১০০% পৌঁছাতে বর্তমান অধ্যায় ও কুইজগুলো সম্পন্ন করুন।",
   moduleAwardUnavailable:
     "ব্যাজের অবস্থা নিশ্চিত করা যায়নি। আবার লোড করে চেষ্টা করুন।",
@@ -199,15 +199,14 @@ export const featureBn: Record<keyof typeof featureEn, string> = {
   confirmPassword: "পাসওয়ার্ড নিশ্চিত করুন",
   signupContinue: "পরবর্তী",
   signupProgress: "ধাপ {step} / {total}",
-  signupServiceHelp: "আপনি যে সেবাটি দিতে চান তা বেছে নিন।",
-  signupLocationContinue: "অবস্থান নিশ্চিত করে এগিয়ে যান",
-  signupPinSelected: "অবস্থান বদলাতে পিন সরান।",
+  signupServiceHelp: "আপনি যে সার্ভিসটি দিতে চান তা বেছে নিন।",
+  signupLocationContinue: "লোকেশন নিশ্চিত করে এগিয়ে যান",
+  signupPinSelected: "লোকেশন বদলাতে পিন সরান।",
   signupAreaLoading: "আপনার এলাকা খোঁজা হচ্ছে…",
   signupAreaUnavailable:
-    "এই অবস্থানের এলাকা পাওয়া যায়নি। আবার চেষ্টা করুন অথবা অন্য জায়গায় পিন বসান।",
+    "লোকেশন নিশ্ছিত করা যায়নি। আবার চেষ্টা করুন অথবা অন্য জায়গায় পিন বসান।",
   signupPhotoTitle: "প্রোফাইলের ছবি যোগ করুন",
-  signupPhotoHelp:
-    "কাছাকাছি গ্রাহকদের আপনাকে চিনতে সাহায্য করুন। চাইলে এখন এড়িয়ে গিয়ে পরে ছবি যোগ করতে পারেন।",
+  signupPhotoHelp: "গ্রাহকদের আপনাকে চিনতে সাহায্য করুন।",
   signupPhotoPreview: "প্রোফাইলের জন্য নির্বাচিত ছবি",
   signupPhotoRetry:
     "আপনার অ্যাকাউন্ট তৈরি হয়েছে। ছবি আপলোড আবার চেষ্টা করুন অথবা এড়িয়ে গিয়ে প্রোফাইলে যান।",
@@ -223,32 +222,32 @@ export const featureBn: Record<keyof typeof featureEn, string> = {
   accountNotice:
     "আপনার প্রোফাইল সংরক্ষিত থাকবে। এই পোর্টফোলিও ডেমোতে ফোন যাচাই ও বিকাশ পেমেন্ট অনুকরণ করা হয়।",
   recoveryExcluded: "এই ডেমোতে পাসওয়ার্ড পুনরুদ্ধার নেই। পাসওয়ার্ড মনে রাখুন।",
-  locationTitle: "অবস্থান বেছে নিন",
-  useGps: "আমার বর্তমান অবস্থান ব্যবহার করুন",
+  locationTitle: "লোকেশন বেছে নিন",
+  useGps: "আমার বর্তমান লোকেশন ব্যবহার করুন",
   searchPlace: "জায়গা খুঁজুন",
   search: "খুঁজুন",
-  selectLocation: "আপনার অবস্থান বেছে নিন",
+  selectLocation: "আপনার লোকেশন বেছে নিন",
   searchingPlaces: "জায়গা খোঁজা হচ্ছে…",
   selectLocationHelp:
-    "জায়গার নাম লিখুন, বর্তমান অবস্থান ব্যবহার করুন অথবা মানচিত্রে পিন বসান।",
+    "জায়গার নাম লিখুন, বর্তমান লোকেশন ব্যবহার করুন অথবা মানচিত্রে পিন বসান।",
   pinSelected: "লোকেশন সিলেক্ট হয়েছে। বদলাতে পিন সরান।",
   placeHint: "এলাকা বা শহরের নাম লিখুন",
   confirmLocation: "এই পিন নিশ্চিত করুন",
-  locationConfirmed: "অবস্থান নিশ্চিত হয়েছে",
+  locationConfirmed: "লোকেশন নিশ্চিত হয়েছে",
   locationHelp:
     "মানচিত্রে চাপ দিন বা পিন সরিয়ে নিশ্চিত করুন। বৃত্তটি ঠিক ৫০০ মিটার দেখায়।",
   gpsUnavailable:
-    "জিপিএস পাওয়া যায়নি বা অনুমতি দেওয়া হয়নি। মানচিত্রে অবস্থান বেছে নিন।",
+    "জিপিএস পাওয়া যায়নি বা অনুমতি দেওয়া হয়নি। মানচিত্রে লোকেশন বেছে নিন।",
   publicLocationNote: "গ্রাহক শুধু আনুমানিক এলাকা দেখেন।",
   noPlaces: "জায়গা পাওয়া যায়নি। অন্য নাম লিখুন বা মানচিত্রে বেছে নিন।",
   nearbyTitle: "৫০০ মিটারের মধ্যে টেকনিশিয়ান",
   nearbyOrder:
     "বেশি অর্জিত ব্যাজ আগে, এরপর কাছের জন। অফলাইন থাকলেও প্রোফাইল পাওয়া যায়।",
   noProviders: "৫০০ মিটারের মধ্যে কাউকে পাওয়া যায়নি",
-  noProvidersDetail: "অন্য সেবা বা নতুন লোকেশন বেছে নিয়ে আবার চেষ্টা করুন।",
+  noProvidersDetail: "অন্য সার্ভিস বা নতুন লোকেশন বেছে নিয়ে আবার চেষ্টা করুন।",
   findNearby: "টেকনিশিয়ান খুঁজুন",
   findCategory: "{category} খুঁজুন",
-  changeLocation: "অনুসন্ধানের অবস্থান বদলান",
+  changeLocation: "লোকেশন বদলান",
   loadMore: "আরও দেখুন",
   demoVerification: "ফোন যাচাইয়ের অনুকরণ",
   verificationExplanation:
@@ -256,29 +255,29 @@ export const featureBn: Record<keyof typeof featureEn, string> = {
   verifyDemo: "ডেমো যাচাই সম্পন্ন করুন",
   verifiedDemo: "ফোন যাচাই অনুকরণ করা হয়েছে",
   profileVisible:
-    "সংরক্ষিত অবস্থানের ৫০০ মিটারের মধ্যে আপনার প্রোফাইল খুঁজে পাওয়া যাবে।",
+    "সংরক্ষিত লোকেশনের ৫০০ মিটারের মধ্যে আপনার প্রোফাইল খুঁজে পাওয়া যাবে।",
   profileHidden: "অনুসন্ধানে আসতে ফোন যাচাইয়ের অনুকরণ সম্পন্ন করুন।",
-  editProfile: "প্রোফাইল সম্পাদনা",
+  editProfile: "প্রোফাইল ইডিট",
   fullProfileTitle: "পুরো প্রোফাইল",
   profilePhotoSaveHelp:
     "বেছে নেওয়া ছবিটি শুধু প্রিভিউ। প্রোফাইল ও ছবি আপডেট করতে পরিবর্তন সংরক্ষণ করুন।",
   profilePhotoPartial:
     "প্রোফাইলের তথ্য সংরক্ষিত হয়েছে, কিন্তু ছবিটি সংরক্ষণ করা যায়নি। আবার সংরক্ষণ করার চেষ্টা করুন।",
-  profileChangeLocation: "অবস্থান পরিবর্তন করুন",
-  profileLocationContinue: "এই অবস্থান ব্যবহার করুন",
+  profileChangeLocation: "লোকেশন পরিবর্তন করুন",
+  profileLocationContinue: "এই লোকেশন ব্যবহার করুন",
   addPhoto: "প্রোফাইলের ছবি বেছে নিন",
   photoHint: "জেপিইজি বা পিএনজি, সর্বোচ্চ ৩ এমবি।",
   photoPermission: "প্রোফাইলের ছবি বাছতে ছবির অনুমতি দিন।",
-  providerAccount: "সেবা প্রদানকারীর অ্যাকাউন্ট",
+  providerAccount: "সার্ভিস প্রদানকারীর অ্যাকাউন্ট",
   profileSaved: "প্রোফাইল সংরক্ষিত হয়েছে",
   badgeCount: "{count}টি অর্জিত ব্যাজ",
   noBadges: "এখনো ব্যাজ অর্জিত হয়নি",
   viewFullProfile: "পুরো প্রোফাইল দেখুন",
   hideFullProfile: "প্রোফাইল সংক্ষিপ্ত করুন",
-  selectedService: "নির্বাচিত সেবা",
+  selectedService: "নির্বাচিত সার্ভিস",
   unlockBadge: "আনলক করুন",
   safetyBadgeBenefit: "নিরাপদ কাজের জ্ঞান তুলে ধরুন",
-  fundamentalBadgeBenefit: "নির্বাচিত সেবায় আপনার দক্ষতা দেখান",
+  fundamentalBadgeBenefit: "নির্বাচিত সার্ভিসে আপনার দক্ষতা দেখান",
   badgeVisibilityBenefit: "কাছাকাছি অনুসন্ধানে এগিয়ে থাকুন",
   contentEmpty: "কোর্সের উপকরণ শিগগির আসছে",
   contentEmptyDetail:
@@ -347,7 +346,7 @@ export const errorMessages: Record<string, [string, string]> = {
   ],
   service_unavailable: [
     "The service is temporarily unavailable.",
-    "সেবাটি আপাতত পাওয়া যাচ্ছে না।",
+    "সার্ভিসটি আপাতত পাওয়া যাচ্ছে না।",
   ],
   invalid_phone: [
     "Enter a valid Bangladesh mobile number (01XXXXXXXXX).",
@@ -376,9 +375,9 @@ export const errorMessages: Record<string, [string, string]> = {
   ],
   invalid_location: [
     "Select and confirm a map location.",
-    "মানচিত্রে অবস্থান বেছে নিশ্চিত করুন।",
+    "মানচিত্রে লোকেশন বেছে নিশ্চিত করুন।",
   ],
-  invalid_service: ["Choose your service.", "আপনার সেবা বেছে নিন।"],
+  invalid_service: ["Choose your service.", "আপনার সার্ভিস বেছে নিন।"],
   session_expired: ["Please sign in again.", "আবার সাইন ইন করুন।"],
   review_lessons: [
     "Review the required lessons before taking this quiz.",

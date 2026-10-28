@@ -76,7 +76,7 @@ async function run() {
     check(await button(page, 'Search ' + english).count() === 1, category + ': English display label updates without changing the canonical route key');
   }
   await page.goto(web + '/location?category=Electrician');
-  await page.getByText('আপনার অবস্থান বেছে নিন', { exact: true }).waitFor();
+  await page.getByText('আপনার লোকেশন বেছে নিন', { exact: true }).waitFor();
   check(await button(page, 'ইলেকট্রিশিয়ান খুঁজুন').isDisabled(), 'technician search needs a selected point');
   await layout(page, 390, 844, 'bn');
   await layout(page, 320, 568, 'bn');
@@ -160,7 +160,7 @@ async function run() {
   // Switch the same context to granted GPS and confirm its coordinates reach result navigation.
   await context.grantPermissions(['geolocation']);
   await context.setGeolocation({ latitude: 23.75, longitude: 90.4 });
-  await button(page, 'আমার বর্তমান অবস্থান ব্যবহার করুন').click();
+  await button(page, 'আমার বর্তমান লোকেশন ব্যবহার করুন').click();
   await page.waitForFunction(() => document.querySelector('iframe')?.src.includes('latitude=23.75'));
   await button(page, 'ইলেকট্রিশিয়ান খুঁজুন').click();
   await page.waitForURL('**/mechanics?*');

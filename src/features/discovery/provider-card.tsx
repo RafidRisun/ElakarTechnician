@@ -11,8 +11,8 @@ import { colors, AppText as Text } from "@/components/app-ui";
 import BadgeArtwork from "@/components/badge-artwork";
 import { fontFamilies } from "@/constants/fonts";
 import { useI18n } from "@/context/i18n-context";
-import { photoUri } from "@/lib/api";
 import { PublicProvider } from "@/features/discovery/provider-model";
+import { photoUri } from "@/lib/api";
 
 const ink = "#192F3D";
 const icons = {
@@ -49,27 +49,26 @@ export function ProviderCard({
   const { width } = useWindowDimensions();
   const wide = width >= 600;
   const narrow = width < 360;
-  const photoWidth = wide ? 136 : narrow ? 64 : 80;
+  const photoWidth = wide ? 136 : narrow ? 74 : 110;
   // Remember the failed URL, not just a boolean: a newer photo URL may load
   // again, while the same broken resource falls back to the provider's initial.
   const [failedPhoto, setFailedPhoto] = useState<string | null>(null);
   const detailStyle = {
     color: ink,
-    fontSize: wide ? 24 : narrow ? 14 : 16,
-    lineHeight: wide ? 30 : 24,
+    fontSize: wide ? 24 : narrow ? 12 : 14,
+    lineHeight: wide ? 28 : 22,
   };
 
   return (
     <View
       testID={`provider-card-${provider.id}`}
       style={[
-        tw`flex-row bg-white gap-3 p-3 overflow-hidden`,
+        tw`flex-row bg-white overflow-hidden`,
         {
-          height: wide ? 240 : 196,
+          height: wide ? 192 : 160,
           borderBottomWidth: 4,
           borderBottomColor: colors.urmi,
         },
-        wide && tw`p-4 gap-5`,
       ]}
     >
       {provider.photoUrl && failedPhoto !== provider.photoUrl ? (
@@ -81,6 +80,7 @@ export function ProviderCard({
           style={{
             width: photoWidth,
             height: "100%",
+            flexShrink: 0,
           }}
         />
       ) : (
@@ -88,7 +88,7 @@ export function ProviderCard({
           testID="provider-photo-placeholder"
           style={[
             tw`bg-gray-100 items-center justify-center`,
-            { width: photoWidth, height: "100%" },
+            { width: photoWidth, height: "100%", flexShrink: 0 },
           ]}
         >
           <Text style={{ color: ink, fontSize: wide ? 40 : 28 }}>
@@ -96,7 +96,9 @@ export function ProviderCard({
           </Text>
         </View>
       )}
-      <View style={tw`flex-1 min-w-0 gap-1`}>
+      <View
+        style={[tw`flex-1 min-w-0 gap-1 px-3 py-2.5`, wide && tw`px-4 py-3`]}
+      >
         <Text
           accessibilityRole="header"
           numberOfLines={1}
@@ -116,7 +118,7 @@ export function ProviderCard({
         <View
           style={[
             tw`flex-row items-start gap-2`,
-            { height: detailStyle.lineHeight * 2 },
+            { height: detailStyle.lineHeight },
           ]}
         >
           <View style={tw`pt-1`}>
@@ -124,7 +126,7 @@ export function ProviderCard({
           </View>
           <Text
             testID="provider-area"
-            numberOfLines={2}
+            numberOfLines={1}
             ellipsizeMode="tail"
             accessibilityLabel={provider.area}
             style={[detailStyle, tw`flex-1 min-w-0`]}
@@ -156,7 +158,7 @@ export function ProviderCard({
                 key={badge}
                 badge={badge}
                 earned={provider.badges.includes(badge)}
-                size={wide ? 36 : 26}
+                size={wide ? 48 : 36}
               />
             ))}
           </View>
