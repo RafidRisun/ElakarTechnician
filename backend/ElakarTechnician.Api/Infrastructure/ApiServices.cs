@@ -36,6 +36,7 @@ public static class ApiServices
         builder.Services.AddSingleton<Geocoder>();
         builder.Services.AddSingleton<PlaceSuggestions>();
         builder.Services.AddHttpClient();
+        builder.Services.AddSms(builder.Configuration);
         builder.Services.AddMemoryCache();
         // Credentialed browser requests are allowed only from configured origins.
         // SessionMiddleware separately checks write origins before changing data.

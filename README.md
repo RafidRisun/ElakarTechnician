@@ -261,7 +261,17 @@ Server defaults are in backend/ElakarTechnician.Api/appsettings.json. appsetting
 | PlaceSuggestions:Enabled | Enable/disable customer place search without affecting GPS/manual selection |
 | Maps:TileUrl | OSM-compatible tile service |
 | Demo:Enabled | Enable/disable simulated verification/payment |
+| Sms:Enabled | Enable the internal sms.bd sender; defaults to false |
+| Sms:ApiKey | Private backend credential; use `Sms__ApiKey` in protected server configuration |
 | ContentPath | Backend-only course catalog |
+
+### SMS backend sender
+
+The backend has an internal `ISmsSender` using the [official sms.bd API](https://sms.bd/api). It sends a form-encoded HTTPS POST to the fixed sending endpoint, supports Bengali/English text and returns Disabled, Accepted, Rejected or Unknown. Accepted means gateway submission; it does not confirm handset delivery. Timeout/interrupted/ambiguous outcomes remain Unknown, with no application retry. Redirects, cookies and HTTP-client logging are disabled for this named client. Provider response text, message contents and credentials are excluded from results.
+
+Keep `Sms:Enabled` false during normal demo use. Enabling requires a nonblank private key; configure `Sms__ApiKey` through the protected backend service environment or ignored `appsettings.Local.json`. Never put it in `EXPO_PUBLIC_*`, tracked settings, URLs or chat. No real key is included in the example settings. Configuration changes require an API restart.
+
+Run `npm run test:sms` for offline sender checks; these use synthetic credentials and a controlled HTTP handler without a database or real SMS credit. No public send endpoint or OTP workflow is added by this transport increment. Registration, discovery and the app's verification screen still use the existing demo behavior. Real verification/recovery will add durable challenge, resend/attempt and spending controls before exposing SMS sends. The 800-character transport bound is not a single-segment/cost guarantee. See the [sender design](docs/superpowers/specs/2026-11-07-smsbd-backend-design.md).
 
 Back up the database and wwwroot/uploads. The local demo uses public OSM tiles and Nominatim with attribution, explicit searches, caching, and request coordination. Before scaling, select appropriate hosts and coordinate Nominatim traffic across every API instance.
 

@@ -1,0 +1,15 @@
+# sms.bd backend sender
+
+The owner requested backend integration after receiving one free-balance test SMS on Circle (Airtel). This first backend increment provides the private transport used by later verification/recovery workflows. It does not change registration, demo verification, discovery or password recovery yet.
+
+Use the existing .NET 10 API and `IHttpClientFactory` with no new package. A feature-owned `ISmsSender.SendAsync(phone, message, cancellationToken)` sends one normalized Bangladesh recipient through form-encoded POST to the fixed official `https://api.sms.net.bd/sendsms` endpoint. A configurable arbitrary endpoint is unnecessary and could misdirect credentials. Raw HTTP from individual authentication handlers would duplicate secret/error handling; replacing authentication with Firebase conflicts with the confirmed architecture.
+
+`Sms:Enabled` defaults to false. `Sms:ApiKey` comes from protected backend configuration (`Sms__ApiKey` in a service environment or ignored local settings), never Expo public configuration. Enabling without a nonblank key fails validation. The named client has a 30-second timeout, bounded response buffering, no automatic redirect, cookies or request logging, and no application retry policy. No public arbitrary-send endpoint is added.
+
+Return Disabled, Accepted, Rejected or Unknown, with only an allowlisted provider error number and validated request ID. Acceptance requires HTTP success, error zero and a positive request ID. Known input/account/credit/content errors are Rejected. Timeouts, interrupted requests, provider server errors, unknown errors, invalid/oversized JSON and ambiguous success are Unknown, since a send might have been accepted. Cancellation before submission propagates without sending; cancellation after submission returns Unknown. Never return/log provider text, raw bodies, credentials, recipients or message contents. Accepted means provider submission, not handset delivery.
+
+Validate one mobile number using the existing phone normalizer and bound nonblank message text to 800 characters. This is a transport bound, not a single-segment or cost guarantee. Automated tests replace only the external HTTP handler and use synthetic messages/credentials; no real sends or credit usage. Document the secret configuration and integration boundary.
+
+The later identity increment still needs purpose-bound keyed OTP challenges, expiry/attempt/resend rules, durable phone/IP/global spend limits, uncertain-send accounting, real verification separate from demo state, lost-registration recovery, SMS password reset/session revocation and agreed lost-SIM/recycled-number policy. No production SMS endpoints are enabled before those controls exist. Current IP-certificate/renewal health and live Android/iOS validation remain separate checks.
+
+During implementation the owner accepted 6-digit codes, 5-minute expiry, 5 wrong attempts and a 60-second resend cooldown for that next increment. Numerical send/spend caps and remaining recovery policies are still unresolved. This acceptance does not expand the current transport implementation into an OTP workflow.
