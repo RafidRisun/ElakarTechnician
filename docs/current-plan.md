@@ -4,7 +4,13 @@
 
 The owner selected a live, lesson-based conversation. When the technician starts a quiz, AI asks five open-ended questions and judges understanding from the replies, including Banglish. The [conversational quiz plan](conversational-quiz-plan.md) covers generation, grading, the model cost comparison and rollout.
 
-Start with a Common Safety group and reviewer-scored Bengali, English and Banglish transcripts. The proposed pass rule is four demonstrated targets out of five. Model choice, safety-critical scoring, transcript retention and spending limits remain open. The feature is in planning.
+The first implementation is a practice-only conversation from Common Safety's published Safe Isolation lesson. It asks five questions, accepts Bengali, Banglish and English replies, and displays five judgments with quoted reply evidence. The server saves the latest session per provider, and the regular assessment controls badge progress. See the [local pilot setup](../README.md#try-the-common-safety-ai-pilot). Reviewer calibration, live latency and cost, and the policy for badge grading remain open.
+
+Local verification passed 28 focused API checks and a bilingual browser journey against disposable PostgreSQL and an HTTP model fixture. The browser switched languages mid-question, resumed a saved Banglish reply after reload and displayed five verdicts. The API regression run passed 161 checks and the EF migration run passed 11. Backend build, architecture checks, model adapter checks, lint, TypeScript, frontend unit tests and Expo web, Android and iOS exports passed. Live Workers AI inference and physical devices remain unverified.
+
+**Live pilot repair (2026-11-28).** The adapter accepts the live Workers AI chat-completion envelope and requests structured output. The model selects lesson blocks and the API retrieves their source text. Gemma 4 in non-reasoning mode is the default after Granite repeated questions and misquoted answers in a live check. One complete Gemma 4 run generated five distinct bilingual questions and returned five evidence-checked verdicts on synthetic Banglish replies. The adapter suite, .NET build and 27 focused disposable-database checks passed after the change. Reviewer calibration and physical-device acceptance remain open.
+
+**Scenario questions (2026-11-28).** The owner wants practical questions about realistic jobs. The opening and follow-up prompts use an action or observation and ask the learner to infer a cause, identify an overlooked detail, or choose a safe next step from the lesson. The rubric focuses on practical decisions and excludes course-scope and badge trivia. The grader accepts grounded reasoning and justified uncertainty in the learner’s own words.
 
 ## Completed backend rebuild (2026-11-27)
 

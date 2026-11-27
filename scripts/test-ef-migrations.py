@@ -1,4 +1,5 @@
 """Compare a clean EF installation with an adopted legacy database."""
+import json
 import os
 from pathlib import Path
 import subprocess
@@ -69,7 +70,9 @@ try:
 
     require_upgrade(clean)
     clean_history = history(clean)
-    check(clean_history.endswith("_InitialCreate"), "empty database receives the EF baseline")
+    migrations = clean_history.splitlines()
+    check(migrations[0].endswith("_InitialCreate") and any(name.endswith("_AddSafetyPilot") for name in migrations),
+          "empty database receives both the EF baseline and safety practice storage")
     check(sql(clean, statement="SELECT to_regclass('public.schema_migrations') IS NULL") == "t",
           "clean installation uses EF migration history")
 
@@ -88,18 +91,23 @@ try:
                 'Migration Fixture', 200, '01700000000', '01700000000');
         SELECT nextval('badge_invoices_reference_seq');
         """)
-    invariant = sql(legacy, file=inventory)
-    check(invariant == sql(clean, file=inventory), "EF and legacy install equivalent tables, functions, indexes, defaults and triggers")
+    invariant = json.loads(sql(legacy, file=inventory))
+    installed = json.loads(sql(clean, file=inventory))
+    check(invariant["postgis"] == installed["postgis"] and all(
+        all(item in (installed[part] or []) for item in (items or []))
+        for part, items in invariant.items() if part != "postgis"
+    ), "the latest EF schema retains every legacy table, column, function, index, default and trigger")
     with ThreadPoolExecutor(max_workers=2) as attempts:
         list(attempts.map(require_upgrade, [legacy, legacy]))
-    check(history(legacy) == clean_history, "concurrent adoption records exactly the same EF baseline")
+    check(history(legacy) == clean_history, "concurrent adoption records exactly the same EF migration history")
     check(sql(legacy, statement="SELECT count(*) FROM providers JOIN sessions ON providers.id = sessions.provider_id") == "1",
           "adoption retains existing accounts and sessions")
     invoice = sql(legacy, statement="SELECT reference FROM badge_invoices WHERE badge='safety'")
     next_reference = sql(legacy, statement="SELECT nextval('badge_invoices_reference_seq')")
     check((invoice, next_reference) == ("100001", "100003"),
           "adoption preserves the existing invoice and advances its sequence without a collision")
-    check(sql(legacy, file=inventory) == invariant, "verified adoption leaves the application schema intact")
+    check(json.loads(sql(legacy, file=inventory)) == installed,
+          "adoption upgrades the application to the same complete schema as a clean install")
 
     provision_legacy(drifted, legacy_files[:-1])
     sql(drifted, statement="ALTER TABLE providers ADD COLUMN unexpected text")

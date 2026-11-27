@@ -9,11 +9,46 @@ import { ApiError } from "@/lib/http/api-error";
 import { courseProgress } from "./course-progress";
 import {
   isModularCourse,
+  pilotStep,
   type Attempt,
   type BadgeInvoice,
   type Course,
   type QuizDraw,
+  type PilotSession,
 } from "./learning-model";
+
+export async function getSafetyPilot(signal: AbortSignal) {
+  return (await api<PilotSession | null>("/safety-pilot", { signal })) ?? null;
+}
+
+export function startSafetyPilot(
+  session: PilotSession | null,
+  signal: AbortSignal,
+  recoveryCode?: string | null,
+) {
+  const restart =
+    pilotStep(session) === "result" || recoveryCode === "pilot_exhausted";
+  return api<PilotSession>("/safety-pilot", {
+    method: "POST",
+    body: session && restart ? { previousId: session.id } : {},
+    signal,
+    timeoutMs: 60000,
+  });
+}
+
+export function submitPilotAnswer(
+  id: string,
+  turn: number,
+  answer: string,
+  signal: AbortSignal,
+) {
+  return api<PilotSession>(`/safety-pilot/${encodeURIComponent(id)}/answers`, {
+    method: "POST",
+    body: { turn, answer },
+    signal,
+    timeoutMs: 60000,
+  });
+}
 
 export function getCourse(badge: BadgeType, signal?: AbortSignal) {
   return api<Course>("/courses/" + badge, { signal });

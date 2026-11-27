@@ -210,6 +210,14 @@ To create a migration after editing the model, run these commands from the repos
 
 The initial migration creates the PostgreSQL scoring function and phone trigger explicitly. Keep those operations and the original SQL history available for fresh installs and legacy adoption. Prepare the database before using the admin bootstrap command. Preserve existing profile uploads and admin-uploaded course images separately when deploying a new API artifact.
 
+### Try the Common Safety AI pilot
+
+Add the Cloudflare Workers AI account ID and API token to the API's ignored `backend/ElakarTechnician.Api/appsettings.Local.json` under `SafetyPilot.AccountId` and `SafetyPilot.ApiToken`. The equivalent API environment variables are `SafetyPilot__AccountId` and `SafetyPilot__ApiToken`. Give the token Workers AI inference access in that account. The default model is `@cf/google/gemma-4-26b-a4b-it`. To compare another Workers AI model with JSON Schema output support, set `SafetyPilot.Model` in the same API configuration. [Workers AI REST API](https://developers.cloudflare.com/workers-ai/get-started/rest-api/)
+
+Run `npm run backend:migrate` against the development database and start or restart the API. Run the app, sign in as a technician, and open **Profile → Common Safety → Practise safe isolation**. Select **Start practice** and type five replies in Bengali, Banglish, English, or a mix. After the last reply, the result shows the score and why each answer received credit. Pilot grades are for practice. The module's regular quiz controls badge progression.
+
+The API sends the published first Common Safety lesson and relevant typed replies to Cloudflare Workers AI. It stores one practice session per provider so an interrupted session can resume. Starting a new session replaces the previous one. Each account can start up to five sessions per UTC day, with up to three model calls for any one step. See the [conversational quiz plan](docs/conversational-quiz-plan.md).
+
 ## Commands
 
     npm run lint

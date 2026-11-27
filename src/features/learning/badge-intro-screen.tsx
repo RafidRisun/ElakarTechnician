@@ -167,6 +167,18 @@ export default function BadgeIntroScreen() {
             }
             onContinue={proceed}
           />
+          {course.id === "common-safety" && (
+            <Button
+              label={t("pilotOpen")}
+              variant="secondary"
+              onPress={() =>
+                router.push({
+                  pathname: "/quiz",
+                  params: { badge: "safety", pilot: "1" },
+                })
+              }
+            />
+          )}
         </>
       ) : course ? (
         <EmptyCourse />

@@ -16,6 +16,8 @@ import threading
 from concurrent.futures import ThreadPoolExecutor
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlparse
+sys.dont_write_bytecode = True
+from safety_pilot_fixture import pilot_checks
 
 # Requires the prepared local PostgreSQL/PostGIS runtime and a built .NET API. Each run
 # selects a fresh database and separate API port; fixture accounts never enter demo storage.
@@ -27,8 +29,9 @@ database_port = os.environ.get("ELAKAR_TEST_DB_PORT", "55432")
 database = "elakar_test_" + uuid.uuid4().hex[:12]
 content = root / ".local" / (database + ".json")
 web_root = tempfile.TemporaryDirectory(prefix=database + "_", dir=root / ".local")
-log_path = root / ".local/api-test.log"
-base = "http://127.0.0.1:5099/api"
+pilot_only = "--safety-pilot" in sys.argv
+log_path = root / ".local" / ("pilot-api-test.log" if pilot_only else "api-test.log")
+base = "http://127.0.0.1:5108/api" if pilot_only else "http://127.0.0.1:5099/api"
 env = {**os.environ, "PGPASSWORD": password}
 server = None
 log = None
@@ -85,7 +88,7 @@ def request(path, method="GET", data=None, token=None, status=200, headers=None,
         response = error
     body = response.read()
     value = json.loads(body) if body else None
-    if response.status != status:
+    if response.status not in (status if isinstance(status, tuple) else (status,)):
         raise AssertionError(f"{method} {path}: expected {status}, got {response.status}: {value}")
     return value, response.headers
 
@@ -97,16 +100,17 @@ def post(path, data, token=None, status=200):
 
 # Start only the fixture API and poll health, failing early if its owned process exits.
 # Repeated start/stop cycles retain the same disposable database for persistence assertions.
-def start(payment_mode="demo", bundled_catalog=False):
+def start(payment_mode="demo", bundled_catalog=False, settings=None):
     global server, log
     log = log_path.open("a")
     server_env = {**env, "ConnectionStrings__Database": f"Host=127.0.0.1;Port={database_port};Database={database};Username=elakar;Password={password}",
         "ContentPath": str(api_dir / "Content/courses.json" if bundled_catalog else content),
         "ASPNETCORE_WEBROOT": web_root.name,
         "Database__MigrateOnStartup": "true",
-        "Urls": "http://127.0.0.1:5099", "Geocoding__Enabled": "false", "Badges__PaymentMode": payment_mode,
+        "Urls": base.removesuffix("/api"), "Geocoding__Enabled": "false", "Badges__PaymentMode": payment_mode,
         "Sms__Enabled": "false", "Demo__Enabled": "true",
-        "PlaceSuggestions__Enabled": "true", "PlaceSuggestions__BaseUrl": f"http://127.0.0.1:{suggestion_server.server_port}/"}
+        "PlaceSuggestions__Enabled": "true", "PlaceSuggestions__BaseUrl": f"http://127.0.0.1:{suggestion_server.server_port}/",
+        **(settings or {})}
     server = subprocess.Popen(["dotnet", os.environ.get("ELAKAR_TEST_API_DLL", str(api_dir / "bin/Debug/net10.0/ElakarTechnician.Api.dll"))],
         cwd=api_dir, env=server_env, stdout=log, stderr=log, creationflags=subprocess.CREATE_NO_WINDOW)
     for _ in range(100):
@@ -154,6 +158,10 @@ def pass_and_pay(token, badge="fundamental"):
 
 try:
     sql('CREATE DATABASE "' + database + '"', "postgres")
+    if pilot_only:
+        pilot_checks(start, stop, get, post, register, sql, check, base, browser="--browser" in sys.argv)
+        print(f"{checks} safety pilot integration checks passed", flush=True)
+        sys.exit(0)
     # Exercise the additive migration against a real pre-details provider/session.
     sql((api_dir / "Sql/001_initial.sql").read_text())
     sql("CREATE TABLE schema_migrations(name text PRIMARY KEY, applied_at timestamptz NOT NULL DEFAULT now()); "
@@ -425,6 +433,8 @@ try:
     check(get("/courses/safety", far["token"])["revision"] == upgraded["revision"]
           and sql("SELECT count(*) FROM course_publications WHERE course_id='common-safety'") == "2",
           "restarting preserves both old and new publications without reapplying the upgrade")
+    stop()
+    pilot_checks(start, stop, get, post, register, sql, check, base)
     print(f"\n{checks} integration checks passed against PostgreSQL/PostGIS.", flush=True)
 # Stop fixture services before disconnecting/dropping their database and removing the temp catalog.
 finally:

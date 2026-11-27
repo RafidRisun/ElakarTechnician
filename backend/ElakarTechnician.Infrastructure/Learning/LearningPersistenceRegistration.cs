@@ -10,6 +10,7 @@ public static class LearningPersistenceRegistration
     {
         services.AddScoped<ICourseCatalog, DatabaseCourseCatalog>();
         services.AddScoped<ILearningWrites, EfLearningWrites>();
+        services.AddScoped<ISafetyPilotStore, EfSafetyPilotStore>();
         services.AddScoped<EfLearningReads>();
         services.AddScoped<ILearningAttemptReader>(provider => provider.GetRequiredService<EfLearningReads>());
         services.AddScoped<ILearningProgressReader>(provider => provider.GetRequiredService<EfLearningReads>());

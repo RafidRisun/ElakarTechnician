@@ -61,8 +61,8 @@ namespace ElakarTechnician.Infrastructure.Persistence.Migrations
                     b.Property<bool>("MustChangePassword")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("boolean")
-                        .HasColumnName("must_change_password")
-                        .HasDefaultValue(true);
+                        .HasDefaultValue(true)
+                        .HasColumnName("must_change_password");
 
                     b.Property<string>("PasswordHash")
                         .IsRequired()
@@ -686,8 +686,8 @@ namespace ElakarTechnician.Infrastructure.Persistence.Migrations
                     b.Property<bool>("QualifiesBadge")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("boolean")
-                        .HasColumnName("qualifies_badge")
-                        .HasDefaultValue(true);
+                        .HasDefaultValue(true)
+                        .HasColumnName("qualifies_badge");
 
                     b.Property<string>("QuizId")
                         .HasColumnType("text")
@@ -802,6 +802,26 @@ namespace ElakarTechnician.Infrastructure.Persistence.Migrations
                     b.ToTable("quiz_group_passes", (string)null);
                 });
 
+            modelBuilder.Entity("ElakarTechnician.Infrastructure.Persistence.SafetyPilotRow", b =>
+                {
+                    b.Property<Guid>("ProviderId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("provider_id");
+
+                    b.Property<string>("Conversation")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("conversation");
+
+                    b.Property<Guid>("Version")
+                        .HasColumnType("uuid")
+                        .HasColumnName("version");
+
+                    b.HasKey("ProviderId");
+
+                    b.ToTable("safety_pilot_sessions", (string)null);
+                });
+
             modelBuilder.Entity("ElakarTechnician.Infrastructure.Providers.ProviderRow", b =>
                 {
                     b.Property<Guid>("Id")
@@ -826,8 +846,8 @@ namespace ElakarTechnician.Infrastructure.Persistence.Migrations
                     b.Property<bool>("DemoVerified")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("boolean")
-                        .HasColumnName("demo_verified")
-                        .HasDefaultValue(false);
+                        .HasDefaultValue(false)
+                        .HasColumnName("demo_verified");
 
                     b.Property<string>("Gender")
                         .HasColumnType("text")
@@ -1097,6 +1117,15 @@ namespace ElakarTechnician.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("quiz_group_passes_provider_id_fkey");
+                });
+
+            modelBuilder.Entity("ElakarTechnician.Infrastructure.Persistence.SafetyPilotRow", b =>
+                {
+                    b.HasOne("ElakarTechnician.Infrastructure.Providers.ProviderRow", null)
+                        .WithMany()
+                        .HasForeignKey("ProviderId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
                 });
 #pragma warning restore 612, 618
         }
