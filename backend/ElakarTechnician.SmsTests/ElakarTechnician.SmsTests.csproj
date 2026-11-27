@@ -8,6 +8,6 @@
   </PropertyGroup>
   <ItemGroup>
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
-    <ProjectReference Include="../ElakarTechnician.Api/ElakarTechnician.Api.csproj" />
+    <ProjectReference Include="../ElakarTechnician.Infrastructure/ElakarTechnician.Infrastructure.csproj" />
   </ItemGroup>
 </Project>

@@ -1,4 +1,6 @@
 using ElakarTechnician.Api;
+using ElakarTechnician.Application.CourseAdmin;
+using ElakarTechnician.Infrastructure.Courses;
 
 // Application entry point: handle local maintenance commands, prepare storage,
 // then assemble the HTTP pipeline and route each feature to its endpoints.
@@ -17,16 +19,23 @@ if (command.ValidateContent)
 
 builder.AddApplicationServices();
 var app = builder.Build();
-// Migrations and the import-once catalog step finish before any request is served.
-// The importer leaves later database edits intact on subsequent starts.
-await app.Services.GetRequiredService<DatabaseMigrator>().Migrate(Path.Combine(app.Environment.ContentRootPath, "Sql"));
 var bundledCatalog = Path.GetFullPath("Content/courses.json", builder.Environment.ContentRootPath);
-await app.Services.GetRequiredService<ArchiveCatalogImporter>().Import(contentPath, contentPath == bundledCatalog);
-if (command.AdminUsername is not null)
+await using (var startupScope = app.Services.CreateAsyncScope())
 {
-    await app.Services.GetRequiredService<AdminSessionService>().Bootstrap(command.AdminUsername, command.CredentialsFile!);
-    Console.WriteLine($"Admin created. Initial credentials saved to {command.CredentialsFile}. Change the password at first login.");
-    return;
+    var schema = startupScope.ServiceProvider.GetRequiredService<DatabaseSchema>();
+    if (command.MigrateDatabase || builder.Configuration.GetValue<bool>("Database:MigrateOnStartup"))
+        await schema.Migrate(Path.Combine(app.Environment.ContentRootPath, "Sql"));
+    if (command.MigrateDatabase) return;
+    await schema.EnsureReady();
+
+    // Import once without changing later course edits.
+    await startupScope.ServiceProvider.GetRequiredService<ICourseArchiveImport>().Import(contentPath, contentPath == bundledCatalog);
+    if (command.AdminUsername is not null)
+    {
+        await startupScope.ServiceProvider.GetRequiredService<IAdminBootstrap>().Bootstrap(command.AdminUsername, command.CredentialsFile!);
+        Console.WriteLine($"Admin created. Initial credentials saved to {command.CredentialsFile}. Change the password at first login.");
+        return;
+    }
 }
 
 // Middleware runs in this order on the way in. Error handling wraps the later
@@ -36,24 +45,7 @@ app.UseCors();
 app.UseRateLimiter();
 app.UseMiddleware<SessionMiddleware>();
 app.UseStaticFiles();
-// Health checks exercise the database and published catalog, rather than only
-// proving that the HTTP process is running.
-app.MapGet("/api/health", async (Database db, ICourseCatalog catalog) =>
-{
-    await db.Scalar<int>("SELECT 1");
-    return Results.Ok(new HealthResponse("ok", builder.Configuration.GetValue<bool>("Demo:Enabled"), (await catalog.All()).Length));
-});
-// The common route group supplies the API prefix and per-client request limit.
-// Feature modules own their route contracts and account checks.
-var api = app.MapGroup("/api").RequireRateLimiting("api");
-api.MapGet("/config", () => new ApiConfigResponse(builder.Configuration["Maps:TileUrl"],
-    builder.Configuration.GetValue<bool>("Demo:Enabled"), BadgePaymentMode.IsManual(builder.Configuration) ? "manual" : "demo",
-    PhoneVerificationMode.Name(builder.Configuration)));
-AuthEndpoints.Map(api);
-ProviderEndpoints.Map(api);
-LearningEndpoints.Map(api);
-AdminEndpoints.Map(api);
-MapEndpoints.Map(api);
+app.MapControllers();
 app.Run();
 
 public partial class Program { }

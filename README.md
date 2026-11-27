@@ -98,10 +98,12 @@ cd "D:\Codes\Elakar Mechanic\ElakarMechanic"
 
 powershell -ExecutionPolicy Bypass -File scripts/start-local.ps1 -DatabaseOnly
 
+npm run backend:migrate
+
 dotnet run --project backend/ElakarTechnician.Api -- --urls http://0.0.0.0:5080
 ```
 
-Leave this terminal open. `-DatabaseOnly` prepares or reuses the project's separate database on `127.0.0.1:55432`. The second command starts the API on port **5080**, listening for connections from the local network. `0.0.0.0` is the API's listening address; use the PC's LAN address when opening it on the phone.
+Leave this terminal open. `-DatabaseOnly` prepares or reuses the project's separate database on `127.0.0.1:55432`. The migration command prepares the schema. The last command starts the API on port **5080**, listening for connections from the local network. Use the PC's LAN address when opening the API on the phone.
 
 ### 3. Verify the backend from iPhone Safari
 
@@ -173,6 +175,7 @@ No fake listings or earned badges are inserted automatically. Tests clean up the
 
 The Android emulator defaults to http://10.0.2.2:5080. Bind the API to a reachable interface for emulator/phone testing:
 
+    npm run backend:migrate
     dotnet run --project backend/ElakarTechnician.Api -- --urls http://0.0.0.0:5080
 
 For the current physical iPhone setup, follow [Current simulation: iPhone with Expo Go](#current-simulation-iphone-with-expo-go) above. Other physical devices also need EXPO_PUBLIC_API_URL set to the PC's current LAN address, a restarted Expo server, and network access to the API port.
@@ -193,6 +196,20 @@ Configure ConnectionStrings__Database, or copy backend/ElakarTechnician.Api/apps
 
 An existing PostgreSQL/PostGIS service can be used by setting its connection string. The Windows bootstrap never points at an existing data directory. For hosting, use a separate database role and provision PostGIS with appropriate privileges.
 
+### Apply database migrations
+
+The Windows launcher and `scripts/start-local.ps1` apply migrations to the configured development database. For a separate database, run `npm run backend:migrate` with its connection configured. A new database gets the EF Core baseline. An existing Elakar database is upgraded from its recorded SQL history, checked against the verified baseline, and then adopted without replaying the initial EF DDL. Back up an existing database and its upload folders before upgrading. The API otherwise requires the current schema at startup.
+
+Use an identity with schema-change permissions for migration. For future hosted upgrades, generate and review SQL from the deployed migration to the release migration and apply it separately from the API process. The runtime identity needs read access to the EF history table. The API uses PostgreSQL's `public` schema.
+
+To create a migration after editing the model, run these commands from the repository root.
+
+    dotnet tool restore
+    dotnet ef migrations add NameOfChange --project backend/ElakarTechnician.Infrastructure --startup-project backend/ElakarTechnician.Infrastructure --output-dir Persistence/Migrations
+    dotnet ef migrations script --project backend/ElakarTechnician.Infrastructure --startup-project backend/ElakarTechnician.Infrastructure
+
+The initial migration creates the PostgreSQL scoring function and phone trigger explicitly. Keep those operations and the original SQL history available for fresh installs and legacy adoption. Prepare the database before using the admin bootstrap command. Preserve existing profile uploads and admin-uploaded course images separately when deploying a new API artifact.
+
 ## Commands
 
     npm run lint
@@ -202,6 +219,8 @@ An existing PostgreSQL/PostGIS service can be used by setting its connection str
     npm run backend:build
     npm run content:validate
     npm run test:api
+    npm run test:architecture
+    npm run test:migrations
     npm run test:web
     npm run test:location
     npm run test:safe-area

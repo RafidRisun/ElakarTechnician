@@ -1,4 +1,5 @@
 """Integration tests against a fresh disposable PostGIS database; never uses demo records."""
+import base64
 import json
 import hashlib
 import os
@@ -6,6 +7,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 import subprocess
 import sys
+import tempfile
 import time
 import urllib.request
 import urllib.error
@@ -24,6 +26,7 @@ password = (root / ".local/db-password.txt").read_text().strip()
 database_port = os.environ.get("ELAKAR_TEST_DB_PORT", "55432")
 database = "elakar_test_" + uuid.uuid4().hex[:12]
 content = root / ".local" / (database + ".json")
+web_root = tempfile.TemporaryDirectory(prefix=database + "_", dir=root / ".local")
 log_path = root / ".local/api-test.log"
 base = "http://127.0.0.1:5099/api"
 env = {**os.environ, "PGPASSWORD": password}
@@ -70,11 +73,12 @@ def check(condition, label):
     print("PASS " + label, flush=True)
 
 # Treat expected HTTP failures as responses so status and public error-body contracts are tested.
-def request(path, method="GET", data=None, token=None, status=200, headers=None):
+def request(path, method="GET", data=None, token=None, status=200, headers=None, raw_data=None):
     h = {"Content-Type": "application/json", "X-Elakar-Client": "native"}
     if token: h["Authorization"] = "Bearer " + token
     if headers: h.update(headers)
-    req = urllib.request.Request(base + path, data=None if data is None else json.dumps(data).encode(), method=method, headers=h)
+    body = raw_data if raw_data is not None else (json.dumps(data).encode() if data is not None else None)
+    req = urllib.request.Request(base + path, data=body, method=method, headers=h)
     try:
         response = urllib.request.urlopen(req, timeout=25)
     except urllib.error.HTTPError as error:
@@ -98,6 +102,8 @@ def start(payment_mode="demo", bundled_catalog=False):
     log = log_path.open("a")
     server_env = {**env, "ConnectionStrings__Database": f"Host=127.0.0.1;Port={database_port};Database={database};Username=elakar;Password={password}",
         "ContentPath": str(api_dir / "Content/courses.json" if bundled_catalog else content),
+        "ASPNETCORE_WEBROOT": web_root.name,
+        "Database__MigrateOnStartup": "true",
         "Urls": "http://127.0.0.1:5099", "Geocoding__Enabled": "false", "Badges__PaymentMode": payment_mode,
         "Sms__Enabled": "false", "Demo__Enabled": "true",
         "PlaceSuggestions__Enabled": "true", "PlaceSuggestions__BaseUrl": f"http://127.0.0.1:{suggestion_server.server_port}/"}
@@ -253,6 +259,12 @@ try:
     check(get("/me", near["token"])["dateOfBirth"] == "0001-01-01", "date-only storage preserves the lower ISO boundary without an age gate")
     check(sql("SELECT date_of_birth::text FROM providers WHERE id='" + near["profile"]["id"] + "'") == "0001-01-01",
         "the earliest valid DOB is stored as a finite PostgreSQL calendar date")
+    malformed, _ = request("/me", "PUT", token=near["token"], status=400, raw_data=b'{"name":')
+    incomplete = {key: value for key, value in updated_body.items() if key != "latitude"}
+    missing_coordinate, _ = request("/me", "PUT", incomplete, near["token"], status=400)
+    check(malformed is None and missing_coordinate is None
+        and get("/me", near["token"])["dateOfBirth"] == "0001-01-01",
+        "malformed JSON and missing coordinates keep the bad-request response and leave Profile intact")
     # A caller-supplied larger radius cannot widen the product's fixed 500-metre discovery rule.
     names = [p["id"] for p in search("&radiusMeters=5000")]
     check(names == [near["profile"]["id"], far["profile"]["id"], inside["profile"]["id"]], "fixed 500 m boundary, verification, category, and distance ordering")
@@ -275,6 +287,13 @@ try:
         get("/me", hidden["token"])["presentAddress"] == "Hidden address", "private profile writes belong to the authenticated provider")
     post("/me/photo", {"base64": "aW52YWxpZA=="}, near["token"], status=400)
     check(True, "invalid photo bytes rejected")
+    png = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+a1iQAAAAASUVORK5CYII="
+    saved_photo = post("/me/photo", {"base64": png}, near["token"])
+    photo_url = saved_photo["photoUrl"]
+    check(photo_url.startswith("/uploads/") and get("/me", near["token"])["photoUrl"] == photo_url
+        and get("/me", hidden["token"])["photoUrl"] is None, "photo upload persists only for the authenticated provider")
+    with urllib.request.urlopen(base.removesuffix("/api") + photo_url, timeout=5) as response:
+        check(response.read() == base64.b64decode(png), "the public photo URL serves the uploaded bytes")
     get("/courses/fundamental", near["token"], status=404)
     check(True, "empty catalog cannot start a quiz")
     # Native bearer sessions and browser HttpOnly cookies share authorization rules but differ
@@ -415,3 +434,4 @@ finally:
     sql("SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE datname='" + database + "'", "postgres")
     sql('DROP DATABASE IF EXISTS "' + database + '"', "postgres")
     content.unlink(missing_ok=True)
+    web_root.cleanup()

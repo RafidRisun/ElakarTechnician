@@ -65,6 +65,7 @@ try:
     log_path.parent.mkdir(parents=True, exist_ok=True)
     with log_path.open('w') as log:
         server = subprocess.Popen(['dotnet', str(dll)], cwd=api_dir, env={**env,
+            'Database__MigrateOnStartup': 'true',
             'ConnectionStrings__Database': f'Host=127.0.0.1;Port={database_port};Database={database};Username=elakar;Password={password}',
             'Badges__PaymentMode': 'demo',
             'Cors__Origins__0': os.environ.get('ELAKAR_WEB_URL', 'http://localhost:8082'),

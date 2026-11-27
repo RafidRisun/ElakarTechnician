@@ -26,7 +26,7 @@ Historical planning update 2026-10-30 (public-web scope superseded 2026-10-31; b
         +-- Expo Location and ImagePicker
         +-- iframe / WebView --> backend-served Leaflet + OSM
         +-- .NET 10 API
-              +-- Npgsql --> PostgreSQL 18 + PostGIS 3.6
+              +-- EF Core + Npgsql --> PostgreSQL 18 + PostGIS 3.6
               +-- cached, coordinated Nominatim proxy
               +-- cached Photon place suggestions
               +-- backend-only course catalog
@@ -58,9 +58,11 @@ Frontend source stays in src. The API is alongside it under backend/ElakarTechni
 
 Start from its route in `src/app`, which adapts the URL to a feature screen. Each feature under `src/features` owns its screens, API functions, query hooks and local workflow components. Shared visual primitives remain in `src/components`. `src/domain` defines stable service/badge keys, coordinates and rich lesson blocks without importing image metadata. HTTP/error/token mechanics live in `src/lib/http`; the API base initializer remains in `src/lib/api.ts` because the development launcher inspects that exact configuration.
 
-For discovery, follow `src/app/mechanics.tsx` -> `features/discovery/nearby-providers-screen.tsx` -> `use-nearby-providers.ts` -> `discovery-api.ts` -> backend `Features/Providers/ProviderEndpoints.cs` -> `ProviderQueries.cs` -> PostGIS. It uses `useInfiniteQuery`, exact coordinate keys and 30-second freshness; changing service/pin changes the query, and appended pages deduplicate provider IDs.
+For discovery, follow `src/app/mechanics.tsx` through `discovery-api.ts` to `ProvidersController`, `FindNearbyProviders`, and `EfNearbyProviderSearch`. PostGIS applies the radius and ordering. The app uses `useInfiniteQuery` with exact coordinate keys and 30-second freshness. Changing the service or pin changes the query, and appended pages deduplicate provider IDs.
 
-For learning, follow the existing badge/lesson/quiz route adapters -> `features/learning` screens/hooks -> `learning-api.ts` -> `Features/Learning/LearningEndpoints.cs` -> `LearningWorkflows.cs`. Workflow helpers accept the transaction's existing connection; extracting a helper does not split a progress/award transaction.
+The API follows the [Clean Architecture rebuild](backend-rebuild-plan.md). Controllers handle the HTTP contract. Application owns use cases and the interfaces their data operations require. Domain holds shared rules such as Profile validation and quiz scoring. Infrastructure owns EF Core, PostgreSQL commands, and external integrations. `Program.cs` connects the layers through registration. `npm run test:architecture` checks the inner assemblies and controller dependency boundaries.
+
+For learning, follow the feature screens and hooks through `learning-api.ts` to `LearningController` or `BadgeInvoicesController`. Application use cases invoke Infrastructure operations that keep EF and PostgreSQL commands on the same transaction for coordinated writes.
 
 For admin authoring, follow `/admin/courses/[id]` -> `features/admin/components/course-editor.tsx` -> named admin API functions -> `Features/CourseAdmin` endpoints/editor/draft store/publication. Confirmed server snapshots are cached; unsaved content stays local. A background session expiry clears the admin cache and hides the mounted editor behind reauthentication. The same administrator can recover their working draft; another administrator receives a fresh editor. Old-generation writes cannot apply afterward.
 
@@ -203,7 +205,7 @@ The current frontend uses Expo SDK 58, React Native 0.88 and React 19.3. Use the
 
 The Windows bootstrap creates .local/pgsql and .local/pgdata on port 55432 without changing the existing PostgreSQL service. Credentials are generated locally and ignored. A Docker alternative is provided but untested on this computer.
 
-SQL migrations run transactionally under an advisory lock and are recorded in schema_migrations. Add subsequent migration files instead of changing an applied migration.
+EF Core migrations own the schema and record changes in `__EFMigrationsHistory`. The migration command serializes changes with the original advisory lock. It applies remaining legacy scripts, compares the schema with the verified EF baseline, and records adoption in one transaction. The legacy `schema_migrations` table remains as upgrade history. Review the generated SQL for subsequent migrations. See the [README](../README.md#apply-database-migrations).
 
 Back up the database and wwwroot/uploads. Generated runtime data, secrets, photos, bin/obj and exports are Git-ignored. The backend-only course catalog is intentionally source-controlled.
 

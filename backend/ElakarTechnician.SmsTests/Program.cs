@@ -1,6 +1,8 @@
 using System.Net;
 using System.Text;
-using ElakarTechnician.Api;
+using ElakarTechnician.Application.Auth;
+using ElakarTechnician.Application.Common;
+using ElakarTechnician.Infrastructure.Auth.Sms;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;

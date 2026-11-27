@@ -22,6 +22,7 @@ def run_course(course_id):
         sql('CREATE DATABASE "'+database+'"');created=True
         with (workspace/'test-api.log').open('w',encoding='utf-8') as log:
             server=subprocess.Popen(['dotnet',str(api_dll)],cwd=api,env={**env,
+                'Database__MigrateOnStartup':'true',
                 'ConnectionStrings__Database':f'Host=127.0.0.1;Port={database_port};Database={database};Username=elakar;Password={password}',
                 'Badges__PaymentMode':'demo',
                 'Cors__Origins__0':'http://localhost:8082','ContentPath':str(api/'Content/courses.json'),'Urls':'http://127.0.0.1:5101','Geocoding__Enabled':'false'},stdout=log,stderr=log,creationflags=subprocess.CREATE_NO_WINDOW)

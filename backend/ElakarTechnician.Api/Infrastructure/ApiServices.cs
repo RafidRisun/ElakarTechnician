@@ -1,5 +1,12 @@
+using ElakarTechnician.Application.Providers;
+using ElakarTechnician.Application.Maps;
+using ElakarTechnician.Infrastructure.Files;
+using ElakarTechnician.Infrastructure.Persistence;
+using ElakarTechnician.Infrastructure.Providers;
+using ElakarTechnician.Infrastructure.Learning;
+using ElakarTechnician.Infrastructure.Maps;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
-using Npgsql;
 using System.Threading.RateLimiting;
 
 namespace ElakarTechnician.Api;
@@ -13,39 +20,33 @@ public static class ApiServices
         var connection = builder.Configuration.GetConnectionString("Database");
         if (string.IsNullOrWhiteSpace(connection))
             throw new InvalidOperationException("Set ConnectionStrings__Database or run scripts/start-local.ps1. See README.md.");
-        // The data source owns PostgreSQL connection pooling. Singleton workflows
-        // open short-lived connections per operation instead of sharing one connection.
-        builder.Services.AddSingleton(NpgsqlDataSource.Create(connection));
+        builder.Services.AddElakarPersistence(connection);
+        builder.Services.AddScoped(_ => new ProviderReadMode(
+            BadgePaymentMode.IsManual(builder.Configuration), PhoneVerificationMode.IsSms(builder.Configuration)));
+        builder.Services.AddScoped(_ => new ApiConfigResponse(builder.Configuration["Maps:TileUrl"],
+            builder.Configuration.GetValue<bool>("Demo:Enabled"),
+            BadgePaymentMode.IsManual(builder.Configuration) ? "manual" : "demo",
+            PhoneVerificationMode.Name(builder.Configuration)));
+        builder.Services.AddSingleton(TimeProvider.System);
+        builder.Services.AddScoped<UpdateProfile>();
+        builder.Services.AddScoped<UpdateProfilePhoto>();
+        builder.Services.AddScoped<FindNearbyProviders>();
+        builder.Services.AddSingleton<IProfilePhotoFiles>(_ => new ProfilePhotoStorage(builder.Environment.WebRootPath));
+        builder.Services.AddControllers(options => options.SuppressImplicitRequiredAttributeForNonNullableReferenceTypes = true)
+            .ConfigureApiBehaviorOptions(options =>
+            {
+                options.SuppressMapClientErrors = true;
+                options.InvalidModelStateResponseFactory = _ => new BadRequestResult();
+            });
         builder.Services.AddSingleton<Database>();
-        builder.Services.AddSingleton<DatabaseMigrator>();
-        builder.Services.AddSingleton<ArchiveCatalogImporter>();
-        builder.Services.AddSingleton<DatabaseCourseCatalog>();
-        builder.Services.AddSingleton<ICourseCatalog>(services => services.GetRequiredService<DatabaseCourseCatalog>());
-        builder.Services.AddSingleton<SessionService>();
-        builder.Services.AddSingleton<AdminSessionService>();
-        builder.Services.AddSingleton<AuthWorkflows>();
-        builder.Services.AddSingleton<PhoneCodeDelivery>();
-        builder.Services.AddHostedService(services => services.GetRequiredService<PhoneCodeDelivery>());
-        builder.Services.AddSingleton<PhoneVerification>();
-        builder.Services.AddSingleton<ProviderQueries>();
-        builder.Services.AddSingleton<ProviderWorkflows>();
-        builder.Services.AddSingleton<ProfilePhotoStorage>();
-        builder.Services.AddSingleton<CourseImageStorage>();
-        builder.Services.AddSingleton<LearningQueries>();
-        builder.Services.AddSingleton<BadgeInvoices>();
-        builder.Services.AddSingleton<LearningWorkflows>();
-        builder.Services.AddSingleton<CourseEditor>();
-        builder.Services.AddSingleton<BadgeReview>();
+        builder.AddProviderIdentity();
+        builder.Services.AddCourseAdminFeature(builder.Environment.WebRootPath);
+        builder.Services.AddLearningFeature(builder.Configuration);
         // These services must be shared within this process: their semaphores and
         // next-request times coordinate all calls to each external place service.
-        builder.Services.AddSingleton<Geocoder>();
-        builder.Services.AddSingleton<PlaceSuggestions>();
+        builder.Services.AddSingleton<IGeocoder, Geocoder>();
+        builder.Services.AddSingleton<IPlaceSuggestions, PlaceSuggestions>();
         builder.Services.AddHttpClient();
-        builder.Services.AddSms(builder.Configuration);
-        builder.Services.AddOptions<SmsBdOptions>()
-            .Validate(options => !options.Enabled || PhoneVerification.ValidKey(options.VerificationKey),
-                "Set the private backend Sms__VerificationKey to 32 random bytes encoded as Base64 before enabling SMS.")
-            .ValidateOnStart();
         builder.Services.AddMemoryCache();
         // Credentialed browser requests are allowed only from configured origins.
         // SessionMiddleware separately checks write origins before changing data.

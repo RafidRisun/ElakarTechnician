@@ -4,6 +4,7 @@ using System.Security.Cryptography;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using ElakarTechnician.Api;
+using ElakarTechnician.Application.Auth;
 
 namespace PhoneVerificationTests;
 

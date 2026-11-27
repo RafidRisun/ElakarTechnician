@@ -14,7 +14,8 @@ database_port = os.environ.get('ELAKAR_TEST_DB_PORT', '55432')
 database = 'elakar_admin_test_' + uuid.uuid4().hex[:12]
 env = {**os.environ, 'PGPASSWORD': password,
        'ConnectionStrings__Database': f'Host=127.0.0.1;Port={database_port};Database={database};Username=elakar;Password={password}',
-       'Cors__Origins__0': 'http://localhost:8082', 'Geocoding__Enabled': 'false', 'Badges__PaymentMode': 'demo'}
+       'Database__MigrateOnStartup': 'true', 'Cors__Origins__0': 'http://localhost:8082',
+       'Geocoding__Enabled': 'false', 'Badges__PaymentMode': 'demo'}
 new_dll = Path(os.environ.get('ELAKAR_TEST_API_DLL', str(api_dir / 'bin/Debug/net10.0/ElakarTechnician.Api.dll')))
 baseline_dll = work / 'pre-migration-api/ElakarTechnician.Api.dll'
 old_dll = Path(os.environ.get('ELAKAR_OLD_API_DLL', str(baseline_dll if baseline_dll.exists() else new_dll)))
@@ -261,6 +262,8 @@ def run(browser=False):
         draft['quizzes'][0]['questions'] = []
         created_draft = post('/admin/courses', {'course': draft}, token, status=201)
         check(created_draft['publishedRevision'] is None, 'incomplete new course can save privately as a draft')
+        duplicate = post('/admin/courses', {'course': draft}, token, status=409)
+        check(duplicate == {'code': 'already_exists'}, 'duplicate course retains the public conflict response')
         check(get('/courses/safety', accounts['TV Mechanic']['token'])['id'] == 'common-safety', 'draft does not replace learner content')
         error = post('/admin/courses/admin-test-safety-tv/publish', {'version': created_draft['version']}, token, status=400)
         check(error['code'] == 'invalid_course' and error.get('issues'), 'publication rejects incomplete content with readable issues')

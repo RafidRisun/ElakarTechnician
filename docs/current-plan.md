@@ -1,5 +1,19 @@
 # Current plan: Elakar Technician
 
+## Five-question conversational quizzes (2026-11-27)
+
+The owner selected a live, lesson-based conversation. When the technician starts a quiz, AI asks five open-ended questions and judges understanding from the replies, including Banglish. The [conversational quiz plan](conversational-quiz-plan.md) covers generation, grading, the model cost comparison and rollout.
+
+Start with a Common Safety group and reviewer-scored Bengali, English and Banglish transcripts. The proposed pass rule is four demonstrated targets out of five. Model choice, safety-critical scoring, transcript retention and spending limits remain open. The feature is in planning.
+
+## Completed backend rebuild (2026-11-27)
+
+The API uses controllers with feature-specific Application operations, shared Domain rules, and EF Core data access in Infrastructure. Identity, learning, Course Studio, badge review, maps, Profile, and discovery are migrated. Infrastructure retains parameterized PostgreSQL commands where row locks, advisory locks, or atomic upserts are part of the operation. See the [backend rebuild plan](backend-rebuild-plan.md).
+
+The .NET build and architecture checks passed. Disposable PostgreSQL/PostGIS databases passed 137 API checks, 47 modular learning checks, 52 old-to-new Course Studio checks, 21 manual badge review checks, 12 phone verification and recovery scenarios, and 11 migration checks. The 18 browser checks covered registration, Profile saves and photos, session recovery, and guest discovery. The offline sender passed 73 checks, and the Windows launcher passed 46 contract checks.
+
+The clean EF schema matches the legacy schema. Adoption preserves existing data and invoice numbering and rejects schema drift, including changed row-level security settings. A generated additive migration ran on both database paths, and the preceding API build booted against the adopted test database. A fresh publish migrated and booted with the catalog and map assets. The artifact excluded local settings and user-uploaded media. The [README migration guide](../README.md#apply-database-migrations) records the release procedure. Hosted database rollout, physical devices, and live SMS remain release work.
+
 ## Profile save feedback and code review (2026-11-25)
 
 The Profile editor keeps Save and its feedback visible while fields scroll. Full Profile confirms a successful save. The [frontend and backend review](codebase-review-2026-11-25.md) records the browser results, API packaging issue and recommended follow-up work.

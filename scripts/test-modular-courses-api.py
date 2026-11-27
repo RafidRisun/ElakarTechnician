@@ -65,7 +65,9 @@ def start():
     log = log_path.open('a', encoding='utf-8')
     server = subprocess.Popen(['dotnet', dll], cwd=api_dir, env={**env,
         'ConnectionStrings__Database': f'Host=127.0.0.1;Port={database_port};Database={database};Username=elakar;Password={password}',
-        'ContentPath': str(content), 'Urls': 'http://127.0.0.1:5109', 'Geocoding__Enabled': 'false', 'Badges__PaymentMode': 'demo'},
+        'ContentPath': str(content), 'Urls': 'http://127.0.0.1:5109',
+        'Database__MigrateOnStartup': 'true', 'Geocoding__Enabled': 'false',
+        'Badges__PaymentMode': 'demo', 'Demo__Enabled': 'true', 'Sms__Enabled': 'false'},
         stdout=log, stderr=log, creationflags=subprocess.CREATE_NO_WINDOW)
     for _ in range(100):
         if server.poll() is not None: raise RuntimeError('API stopped; read ' + str(log_path))

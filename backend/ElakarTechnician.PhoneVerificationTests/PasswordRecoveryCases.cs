@@ -1,4 +1,5 @@
 using ElakarTechnician.Api;
+using ElakarTechnician.Application.Auth;
 
 namespace PhoneVerificationTests;
 

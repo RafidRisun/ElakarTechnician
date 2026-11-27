@@ -15,4 +15,7 @@ if (Test-Path -LiteralPath $bundledPython) {
 }
 if ($LASTEXITCODE -ne 0) { throw 'Database setup failed.' }
 # The ordinary invocation keeps dotnet attached to this terminal for its server lifetime.
-if (!$DatabaseOnly) { dotnet run --project backend/ElakarTechnician.Api }
+if (!$DatabaseOnly) {
+    $env:Database__MigrateOnStartup = 'true'
+    dotnet run --project backend/ElakarTechnician.Api
+}

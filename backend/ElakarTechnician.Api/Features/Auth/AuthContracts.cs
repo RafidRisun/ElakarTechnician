@@ -1,3 +1,4 @@
+using ElakarTechnician.Application.Providers;
 using System.Text.Json.Serialization;
 namespace ElakarTechnician.Api;
 
@@ -8,7 +9,10 @@ public sealed record RegisterRequest(string Name, string Phone, string Password,
 {
     public override string ToString() => nameof(RegisterRequest);
 }
-public sealed record LoginRequest(string Phone, string Password);
+public sealed record LoginRequest(string Phone, string Password)
+{
+    public override string ToString() => nameof(LoginRequest);
+}
 public sealed record SendPhoneCodeRequest(string? Phone);
 public sealed record ResetPasswordRequest(string? Phone, Guid? ChallengeId, string? Code, string? NewPassword)
 {
@@ -18,8 +22,10 @@ public sealed record ConfirmPhoneRequest(Guid? ChallengeId, string? Code)
 {
     public override string ToString() => nameof(ConfirmPhoneRequest);
 }
-public sealed record PhoneChallengeResponse(Guid ChallengeId, DateTime ExpiresAt, DateTime ResendAt, string Delivery);
 
 // Native clients receive a token to store securely; browser clients receive
 // a null token because the actual session is carried by an HttpOnly cookie.
-public sealed record ProviderSessionResponse(string? Token, ProviderProfile Profile);
+public sealed record ProviderSessionResponse(string? Token, ProfileView Profile)
+{
+    public override string ToString() => nameof(ProviderSessionResponse);
+}

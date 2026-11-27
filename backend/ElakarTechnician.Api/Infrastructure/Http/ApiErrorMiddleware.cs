@@ -1,3 +1,5 @@
+using ElakarTechnician.Application.Providers;
+using ElakarTechnician.Domain.Providers;
 using Npgsql;
 
 namespace ElakarTechnician.Api;
@@ -22,9 +24,19 @@ public sealed class ApiErrorMiddleware(RequestDelegate next, ILogger<ApiErrorMid
         }
         catch (ApiError error)
         {
-            LogFailure(context, requestId, error.Status, error.Code);
-            context.Response.StatusCode = error.Status;
-            await context.Response.WriteAsJsonAsync(new ApiErrorResponse(error.Code));
+            await WriteError(context, requestId, error.Status, error.Code);
+        }
+        catch (InvalidProfileInput error)
+        {
+            await WriteError(context, requestId, 400, error.Code);
+        }
+        catch (ProviderValidationException error)
+        {
+            await WriteError(context, requestId, 400, error.Code);
+        }
+        catch (ProfileUnavailable)
+        {
+            await WriteError(context, requestId, 401, "session_expired");
         }
         // Authoring errors include field paths and both language messages so the
         // editor can point to specific invalid content instead of losing the draft.
@@ -38,15 +50,11 @@ public sealed class ApiErrorMiddleware(RequestDelegate next, ILogger<ApiErrorMid
         // to create the same value; translate that conflict into an HTTP 409 response.
         catch (PostgresException error) when (error.SqlState == "23505")
         {
-            LogFailure(context, requestId, 409, "already_exists");
-            context.Response.StatusCode = 409;
-            await context.Response.WriteAsJsonAsync(new ApiErrorResponse("already_exists"));
+            await WriteError(context, requestId, 409, "already_exists");
         }
         catch (BadHttpRequestException)
         {
-            LogFailure(context, requestId, 400, "invalid_request");
-            context.Response.StatusCode = 400;
-            await context.Response.WriteAsJsonAsync(new ApiErrorResponse("invalid_request"));
+            await WriteError(context, requestId, 400, "invalid_request");
         }
         catch (Exception error)
         {
@@ -59,6 +67,13 @@ public sealed class ApiErrorMiddleware(RequestDelegate next, ILogger<ApiErrorMid
                 await context.Response.WriteAsJsonAsync(new ApiErrorResponse("service_unavailable"));
             }
         }
+    }
+
+    private Task WriteError(HttpContext context, string requestId, int status, string code)
+    {
+        LogFailure(context, requestId, status, code);
+        context.Response.StatusCode = status;
+        return context.Response.WriteAsJsonAsync(new ApiErrorResponse(code));
     }
 
     private void LogFailure(HttpContext context, string requestId, int status, string code) =>

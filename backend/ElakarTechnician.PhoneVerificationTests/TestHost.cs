@@ -5,6 +5,8 @@ using System.Net.Http.Json;
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
 using ElakarTechnician.Api;
+using ElakarTechnician.Application.Auth;
+using ElakarTechnician.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.Configuration;
@@ -65,7 +67,12 @@ sealed class TestDatabase : IAsyncDisposable
         await create.ExecuteNonQueryAsync();
         try
         {
-            await new DatabaseMigrator(db.Db).Migrate(Path.GetFullPath("backend/ElakarTechnician.Api/Sql"));
+            var services = new ServiceCollection();
+            services.AddElakarPersistence(db.ConnectionString);
+            await using var provider = services.BuildServiceProvider();
+            await using var scope = provider.CreateAsyncScope();
+            await scope.ServiceProvider.GetRequiredService<DatabaseSchema>()
+                .Migrate(Path.GetFullPath("backend/ElakarTechnician.Api/Sql"));
             return db;
         }
         catch
@@ -95,7 +102,10 @@ sealed class TestHost(WebApplication app, HttpClient client, SmsInbox sms) : IAs
 
     public static async Task<TestHost> Start(string connection, string verificationKey, bool smsEnabled = true, bool demo = false)
     {
-        var builder = WebApplication.CreateBuilder();
+        var builder = WebApplication.CreateBuilder(new WebApplicationOptions
+        {
+            ApplicationName = typeof(ProvidersController).Assembly.GetName().Name,
+        });
         builder.Configuration.Sources.Clear();
         builder.Configuration.AddInMemoryCollection(new Dictionary<string, string?>
         {
@@ -113,9 +123,7 @@ sealed class TestHost(WebApplication app, HttpClient client, SmsInbox sms) : IAs
         app.UseMiddleware<ApiErrorMiddleware>();
         app.UseRateLimiter();
         app.UseMiddleware<SessionMiddleware>();
-        var api = app.MapGroup("/api").RequireRateLimiting("api");
-        AuthEndpoints.Map(api);
-        ProviderEndpoints.Map(api);
+        app.MapControllers();
         await app.StartAsync();
         var client = new HttpClient(new HttpClientHandler { UseCookies = false }) { BaseAddress = new Uri(app.Urls.Single()) };
         client.DefaultRequestHeaders.Add("X-Elakar-Client", "native");

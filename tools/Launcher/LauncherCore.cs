@@ -309,6 +309,7 @@ namespace ElakarLauncher
                 owned.Run(dotnet,new[]{"build",Path.Combine(project,"ElakarTechnician.Api.csproj"),"--nologo","--output",build},root,env,180000,token);
                 token.ThrowIfCancellationRequested();
                 var apiEnv = new Dictionary<string,string>(env) { {"Urls","http://0.0.0.0:5080"}, {"ContentPath",Path.Combine(project,"Content","courses.json")}, {"Cors__Origins__0","http://localhost:8081"}, {"Cors__Origins__1","http://127.0.0.1:8081"}, {"Cors__Origins__2",expo} };
+                apiEnv["Database__MigrateOnStartup"] = "true";
                 apiProcess = owned.Start(dotnet,new[]{Path.Combine(build,"ElakarTechnician.Api.dll")},project,apiEnv);
             }
             WaitFor("Backend",() => IsElakarHealth(TryText(api + "/api/health",false)),apiProcess,45,token);
