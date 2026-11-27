@@ -107,6 +107,7 @@ export function useLearningActions() {
       course: Course,
       answers: number[],
       signal?: AbortSignal,
+      drawId?: string,
     ) => {
       if (!current()) return null;
       try {
@@ -114,6 +115,7 @@ export function useLearningActions() {
           course,
           answers,
           signal,
+          drawId,
         );
         await applyQuizAttempt(client, owner, attempt);
         return current() ? attempt : null;
@@ -127,6 +129,16 @@ export function useLearningActions() {
       const updated = await learningApi.payDemo(attempt.id, signal);
       await applyBadgePayment(client, owner, attempt, updated);
       return current() ? updated : null;
+    },
+    createInvoice: async (attempt: Attempt, signal?: AbortSignal) => {
+      if (!current()) return null;
+      const invoice = await learningApi.createInvoice(attempt.id, signal);
+      if (!current()) return null;
+      const keys = learningKeys(owner);
+      client.setQueryData(keys.invoice(invoice.reference), invoice);
+      void client.invalidateQueries({ queryKey: keys.invoices, exact: true });
+      void client.invalidateQueries({ queryKey: keys.pending, exact: true });
+      return invoice;
     },
     isCurrentSession: current,
   };

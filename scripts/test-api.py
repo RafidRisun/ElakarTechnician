@@ -11,6 +11,7 @@ import urllib.request
 import urllib.error
 import uuid
 import threading
+from concurrent.futures import ThreadPoolExecutor
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlparse
 
@@ -92,11 +93,13 @@ def post(path, data, token=None, status=200):
 
 # Start only the fixture API and poll health, failing early if its owned process exits.
 # Repeated start/stop cycles retain the same disposable database for persistence assertions.
-def start():
+def start(payment_mode="demo", bundled_catalog=False):
     global server, log
     log = log_path.open("a")
     server_env = {**env, "ConnectionStrings__Database": f"Host=127.0.0.1;Port={database_port};Database={database};Username=elakar;Password={password}",
-        "ContentPath": str(content), "Urls": "http://127.0.0.1:5099", "Geocoding__Enabled": "false",
+        "ContentPath": str(api_dir / "Content/courses.json" if bundled_catalog else content),
+        "Urls": "http://127.0.0.1:5099", "Geocoding__Enabled": "false", "Badges__PaymentMode": payment_mode,
+        "Sms__Enabled": "false", "Demo__Enabled": "true",
         "PlaceSuggestions__Enabled": "true", "PlaceSuggestions__BaseUrl": f"http://127.0.0.1:{suggestion_server.server_port}/"}
     server = subprocess.Popen(["dotnet", os.environ.get("ELAKAR_TEST_API_DLL", str(api_dir / "bin/Debug/net10.0/ElakarTechnician.Api.dll"))],
         cwd=api_dir, env=server_env, stdout=log, stderr=log, creationflags=subprocess.CREATE_NO_WINDOW)
@@ -217,7 +220,8 @@ try:
     check({key: near["profile"].get(key) for key in private_fields} == expected_details,
         "registration returns normalized private details and leap-day DOB")
     check(set(near) == {"token", "profile"} and set(near["profile"]) == {
-        "id", "name", "phone", "service", "area", "latitude", "longitude", "photoUrl", "demoVerified", "badges", *private_fields},
+        "id", "name", "phone", "service", "area", "latitude", "longitude", "photoUrl", "demoVerified", "badges",
+        "phoneVerified", "verificationMode", *private_fields},
         "named session and private profile contracts retain their exact JSON fields")
     check({key: get("/me", near["token"])[key] for key in private_fields} == expected_details,
         "authenticated profile reads persisted private details")
@@ -323,6 +327,24 @@ try:
     check(get("/me", far["token"])["badges"] == [], "pass alone does not award a badge")
     pending = get("/me/pending-badges", far["token"])
     check(pending[0]["id"] == passed["id"], "unfinished simulated payment can be resumed")
+    invoice_path = "/attempts/" + passed["id"] + "/invoice"
+    post(invoice_path, {}, far["token"], status=403)
+    stop(); start("manual")
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        invoices = list(pool.map(lambda _: post(invoice_path, {}, far["token"]), range(2)))
+    invoice = invoices[0]
+    check(invoice == invoices[1] and invoice["reference"] and invoice["amountBdt"] == 200
+          and invoice["recipient"] == invoice["supportPhone"] == "01671048227"
+          and invoice["badge"] == "fundamental" and invoice["courseRevision"] == course["revision"],
+          "concurrent Pay requests return the same invoice for the completed revision")
+    invoice_read = "/me/invoices/" + invoice["reference"]
+    check(get(invoice_read, far["token"]) == invoice and get("/me", far["token"])["badges"] == [],
+          "the owner can reopen the invoice without receiving a badge")
+    get(invoice_read, near["token"], status=404)
+    get(invoice_read, status=401)
+    post(invoice_path, {}, near["token"], status=404)
+    post("/attempts/" + fail["id"] + "/invoice", {}, far["token"], status=409)
+    stop(); start()
     get("/attempts/" + passed["id"], near["token"], status=404)
     post("/attempts/" + passed["id"] + "/pay-demo", {"confirmSimulation": True}, near["token"], status=404)
     check(True, "attempt and payment ownership enforced")
@@ -333,6 +355,8 @@ try:
     pass_and_pay(near["token"])
     check(search()[0]["id"] == near["profile"]["id"], "equal badge counts use nearest first")
     pass_and_pay(far["token"], "safety")
+    review(inside["token"])
+    pass_before_republication = post("/courses/fundamental/quiz", {"answers": [0]*10}, inside["token"])["id"]
     check(search()[0]["id"] == far["profile"]["id"], "two distinct badges outrank one")
     stop(); start()
     check(len(get("/me", far["token"])["badges"]) == 2, "badge awards survive API restart")
@@ -349,6 +373,39 @@ try:
     sql("TRUNCATE courses CASCADE; DELETE FROM course_catalog_imports")
     start()
     check(get("/health")["courseCount"] == len(shipping), "published shipping catalog validates and loads its actual course count")
+    stop(); start("manual")
+    check(get("/config")["badgePaymentMode"] == "manual", "client config selects the manual invoice experience")
+    check(get("/me", far["token"])["badges"] == [] and all(not p["badges"] for p in search()),
+          "demo awards are excluded from manual profiles and discovery")
+    check(not get("/attempts/" + passed["id"], far["token"])["paid"]
+          and [p["badge"] for p in get("/me/pending-badges", far["token"])] == ["safety"],
+          "a historical demo payment leaves live learning qualification available")
+    post("/attempts/" + passed["id"] + "/pay-demo", {"confirmSimulation":True}, far["token"], status=403)
+    check(get("/me/invoices", far["token"]) == [invoice] and not invoice["enabled"], "owner can reopen the pending invoice from profile")
+    check(post(invoice_path, {}, far["token"]) == invoice and get(invoice_read, far["token"]) == invoice,
+          "the original invoice and qualification survive restart and a changed course")
+    check(post("/attempts/" + pass_before_republication + "/invoice", {}, inside["token"])["courseRevision"] == course["revision"],
+          "a first invoice can be requested using a pass earned before republication")
+    stop()
+    for shipped_course in shipping:
+        for group in shipped_course["quizzes"]:
+            group["questions"] = group["questions"][:group.pop("attemptSize")]
+    content.write_text(json.dumps(shipping, ensure_ascii=False), encoding="utf-8")
+    sql("TRUNCATE courses CASCADE; DELETE FROM course_catalog_imports")
+    start("manual")
+    old_revision = get("/courses/safety", far["token"])["revision"]
+    sql("UPDATE courses SET title='A private editor draft',version=version+1 WHERE id='fundamental-ac'")
+    stop(); start("manual", bundled_catalog=True)
+    upgraded = get("/courses/safety", far["token"])
+    check(upgraded["revision"] != old_revision and upgraded["quizzes"][0]["attemptSize"] == 5,
+          "an existing original publication upgrades to the expanded bank")
+    check(sql("SELECT title FROM courses WHERE id='fundamental-ac'") == "A private editor draft"
+          and sql("SELECT count(*) FROM course_publications WHERE course_id='fundamental-ac'") == "1",
+          "a locally edited draft is preserved during the bundled question-bank upgrade")
+    stop(); start("manual", bundled_catalog=True)
+    check(get("/courses/safety", far["token"])["revision"] == upgraded["revision"]
+          and sql("SELECT count(*) FROM course_publications WHERE course_id='common-safety'") == "2",
+          "restarting preserves both old and new publications without reapplying the upgrade")
     print(f"\n{checks} integration checks passed against PostgreSQL/PostGIS.", flush=True)
 # Stop fixture services before disconnecting/dropping their database and removing the temp catalog.
 finally:

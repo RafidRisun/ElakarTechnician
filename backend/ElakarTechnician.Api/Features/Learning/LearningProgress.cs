@@ -8,8 +8,16 @@ internal static class LearningProgress
 {
     // This fixed server-owned column list is reused in SQL and ReadAttempt.
     // Interpolated SQL uses this constant; client values remain separate parameters.
-    internal const string AttemptColumns = "id,badge,score,paid_at IS NOT NULL,total,quiz_id,qualifies_badge";
-    internal static LearningAttempt ReadAttempt(NpgsqlDataReader reader) => new(reader.GetGuid(0), reader.GetString(1), reader.GetInt32(2), reader.GetInt32(2) * 100 >= reader.GetInt32(4) * 80, reader.GetBoolean(3), 200, reader.GetInt32(4), reader.IsDBNull(5) ? null : reader.GetString(5), reader.GetBoolean(6));
+    internal static string AttemptColumns(bool manual) => manual
+        ? """
+          q.id,q.badge,q.score,(q.qualifies_badge AND q.score >= quiz_pass_score(q.total) AND
+            EXISTS(SELECT 1 FROM manual_badges b WHERE b.provider_id=q.provider_id AND b.badge=q.badge AND b.enabled)),
+          q.total,q.quiz_id,q.qualifies_badge
+          """
+        : "q.id,q.badge,q.score,q.paid_at IS NOT NULL,q.total,q.quiz_id,q.qualifies_badge";
+    // At 80% at most one answer in five can be wrong. This matches PostgreSQL's quiz_pass_score.
+    internal static int PassScore(int questionCount) => questionCount - questionCount / 5;
+    internal static LearningAttempt ReadAttempt(NpgsqlDataReader reader) => new(reader.GetGuid(0), reader.GetString(1), reader.GetInt32(2), reader.GetInt32(2) >= PassScore(reader.GetInt32(4)), reader.GetBoolean(3), 200, reader.GetInt32(4), reader.IsDBNull(5) ? null : reader.GetString(5), reader.GetBoolean(6));
     internal static PublicQuestion ToPublicQuestion(Question question) => new(question.QuestionText, question.QuestionBn, question.Options, question.OptionsBn);
     // Schema 2 writes must refer to the exact content shown to the learner.
     // A changed publication yields 409 rather than applying stale progress or answers.

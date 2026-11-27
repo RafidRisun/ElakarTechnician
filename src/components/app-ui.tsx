@@ -139,14 +139,18 @@ export function HeadingText({ style, ...props }: TextProps) {
 type ScreenProps = PropsWithChildren<{
   scroll?: boolean;
   keyboard?: boolean;
+  keyboardVerticalOffset?: number;
   contentStyle?: ViewProps["style"];
+  footer?: ReactNode;
 }>;
 
 export function Screen({
   children,
   scroll = false,
   keyboard = false,
+  keyboardVerticalOffset,
   contentStyle,
+  footer,
 }: ScreenProps) {
   // Keep responsive width/padding on the content itself. The outer safe-area
   // container protects the device edges without changing a feature's inner layout.
@@ -174,6 +178,16 @@ export function Screen({
     </View>
   );
 
+  const body = (
+    <>
+      {content}
+      {footer && (
+        <View style={[tw`w-full self-center px-5`, { maxWidth: 760 }]}>
+          {footer}
+        </View>
+      )}
+    </>
+  );
   return (
     <ScreenSafeArea
       style={tw`flex-1 bg-white`}
@@ -183,11 +197,12 @@ export function Screen({
         <KeyboardAvoidingView
           style={tw`flex-1`}
           behavior={Platform.OS === "ios" ? "padding" : undefined}
+          keyboardVerticalOffset={keyboardVerticalOffset}
         >
-          {content}
+          {body}
         </KeyboardAvoidingView>
       ) : (
-        content
+        body
       )}
     </ScreenSafeArea>
   );

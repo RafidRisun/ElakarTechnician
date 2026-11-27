@@ -11,14 +11,14 @@ const output = path.resolve(__dirname, '../.local/module-progress/ui');
 let checks = 0;
 const check = (value, label) => { assert.ok(value, label); checks++; console.log('PASS ' + label); };
 const texts = language => ({ ...copy[language],
-  done: language === 'en' ? 'Done' : 'সম্পন্ন',
+  done: language === 'en' ? 'Done' : 'শেষ',
   back: language === 'en' ? 'Go back' : 'পেছনে যান',
 });
 // Assert both the hub route and localized progress label after each completed step.
 async function hub(page, percent, language) {
   await page.waitForURL('**/badge-intro?badge=fundamental');
   const value = language === 'bn' ? String(percent).replace(/\d/g, d => '০১২৩৪৫৬৭৮৯'[d]) : String(percent);
-  await page.getByText(language === 'bn' ? `অগ্রগতি (${value}%)` : `Progress (${value}%)`, { exact: true }).waitFor();
+  await page.getByText(language === 'bn' ? `${value}% শেষ` : `Progress (${value}%)`, { exact: true }).waitFor();
 }
 async function openNext(page) { await page.getByTestId('module-next-step').click(); }
 async function completeLesson(page, c, percent, language) {
@@ -33,13 +33,13 @@ async function journey(language) {
   try {
     await page.getByTestId('profile-badge-fundamental').getByRole('button').click();
     await hub(page, 0, language);
-    await button(page, language === 'en' ? 'Start Lesson 1' : 'পাঠ ১ শুরু করুন').waitFor();
+    await button(page, language === 'en' ? 'Start Lesson 1' : 'অধ্যায় ১ শুরু করুন').waitFor();
     check(await page.locator('img[src*="/logo."]').count() === 0, language + ': module top bar has no app logo');
-    await page.getByText(language === 'en' ? '4 Lessons' : '৪টি পাঠ', { exact: true }).waitFor();
+    await page.getByText(language === 'en' ? '4 Lessons' : '৪টি অধ্যায়', { exact: true }).waitFor();
     await page.getByText(language === 'en' ? '3 Quizzes' : '৩টি কুইজ', { exact: true }).waitFor();
     check(true, language + ': module derives actual lesson and combined quiz counts');
     check(await page.getByTestId('module-quiz-2').getAttribute('aria-label') === (language === 'en' ? 'Quiz 2 · Pending' : 'কুইজ ২ · বাকি'), language + ': unpassed combined quiz stays pending');
-    await page.getByText(language === 'en' ? 'Lessons 2–3' : 'পাঠ ২–৩', { exact: true }).waitFor();
+    await page.getByText(language === 'en' ? 'Lessons 2–3' : 'অধ্যায় ২–৩', { exact: true }).waitFor();
     await page.screenshot({ path: path.join(output, `module-${language}-zero-mobile.png`), fullPage: true });
     await openNext(page, c);
     await page.getByText(language === 'en' ? 'Read this fixture carefully.' : 'এই পরীক্ষার পাঠটি মনোযোগ দিয়ে পড়ুন।', { exact: true }).waitFor();
@@ -54,7 +54,7 @@ async function journey(language) {
     check(header.x === row.x && header.width === row.width, language + ': table headers and cells stay aligned');
     await completeLesson(page, c, 14, language);
     await button(page, language === 'en' ? 'Start Quiz 1' : 'কুইজ ১ শুরু করুন').waitFor();
-    check(await page.getByTestId('module-lesson-1').getAttribute('aria-label') === (language === 'en' ? 'Lesson 1 · Completed' : 'পাঠ ১ · সম্পন্ন'), language + ': reviewed lesson receives completed status');
+    check(await page.getByTestId('module-lesson-1').getAttribute('aria-label') === (language === 'en' ? 'Lesson 1 · Completed' : 'অধ্যায় ১ · সম্পন্ন'), language + ': reviewed lesson receives completed status');
     await openNext(page, c);
     await page.getByText(language === 'en' ? 'Question 1 of 5' : 'প্রশ্ন ১ / ৫', { exact: true }).waitFor();
     await button(page, c.zero).click(); await button(page, c.language).click();
@@ -71,14 +71,14 @@ async function journey(language) {
     check(state.posts.filter(p => p.path.endsWith('/quizzes/first')).length === 2, language + ': duplicate finish cannot submit a second attempt');
     check(await button(page, c.pay).count() === 0, language + ': intermediate pass offers only Done');
     await button(page, c.done).click(); await hub(page, 29, language);
-    await button(page, language === 'en' ? 'Start Lesson 2' : 'পাঠ ২ শুরু করুন').waitFor();
+    await button(page, language === 'en' ? 'Start Lesson 2' : 'অধ্যায় ২ শুরু করুন').waitFor();
     await page.screenshot({ path: path.join(output, `module-${language}-partial-mobile.png`), fullPage: true });
     // Reload forces a fresh app instance to derive progress from the fixture API state.
     await page.reload(); if (language === 'en') await button(page, 'ইংরেজিতে দেখুন').click();
     await hub(page, 29, language);
     check(true, language + ': module progress survives reload');
     await openNext(page, c); await completeLesson(page, c, 43, language);
-    await button(page, language === 'en' ? 'Start Lesson 3' : 'পাঠ ৩ শুরু করুন').waitFor();
+    await button(page, language === 'en' ? 'Start Lesson 3' : 'অধ্যায় ৩ শুরু করুন').waitFor();
     await openNext(page, c);
     await page.getByText(language === 'en' ? 'Lesson 3 of 4' : 'পাঠ ৩ / ৪', { exact: true }).waitFor();
     check(await button(page, c.start).count() === 0, language + ': combined group continues to lesson 3 before quiz');
@@ -105,12 +105,12 @@ async function journey(language) {
     check(new URL(page.url()).searchParams.get('payment') === '1', language + ': complete module opens explicit qualifying payment');
     await button(page, c.later).click(); await hub(page, 100, language);
     await button(page, c.back).click(); await page.waitForURL('**/profile');
-    await page.getByRole('button', { name: language === 'en' ? /Complete pending badge/ : /অসম্পূর্ণ ব্যাজ অর্জন শেষ করুন/ }).click();
+    await page.getByRole('button', { name: language === 'en' ? /Complete pending badge/ : /ব্যাজের পেমেন্টে যান/ }).click();
     await button(page, c.pay).evaluate(el => { el.click(); el.click(); });
-    await page.getByText(language === 'en' ? 'Badge earned' : 'ব্যাজ অর্জিত হয়েছে', { exact: true }).waitFor();
+    await page.getByText(language === 'en' ? 'Badge earned' : 'আপনি ব্যাজ পেয়েছেন', { exact: true }).waitFor();
     check(state.payments === 1, language + ': pending profile recovery and duplicate payment guard remain usable');
     await button(page, c.done).click(); await hub(page, 100, language);
-    await page.getByText(language === 'en' ? 'FUNDAMENTAL BADGE EARNED!' : 'মৌলিক দক্ষতা ব্যাজ অর্জিত!', { exact: true }).waitFor();
+    await page.getByText(language === 'en' ? 'FUNDAMENTAL BADGE EARNED!' : 'প্রাথমিক দক্ষতা ব্যাজ আনলক হয়েছে!', { exact: true }).waitFor();
     await button(page, c.done).click(); await page.waitForURL('**/profile');
     await page.getByTestId('profile-badge-fundamental').getByRole('button', { name: language === 'en' ? 'View module' : 'মডিউল দেখুন', exact: true }).click();
     await hub(page, 100, language);
@@ -133,8 +133,8 @@ async function states() {
     check(await safetyScreen.page.getByRole('progressbar').getAttribute('aria-valuenow') === '50', 'Safety uses its actual three lessons/three quizzes and accessible percentage');
     await safetyScreen.page.screenshot({ path: path.join(output, 'module-safety-en-mobile.png'), fullPage: true });
     await button(safetyScreen.page, 'বাংলায় দেখুন').click();
-    await safetyScreen.page.getByText('নিরাপত্তা ব্যাজ অর্জন করুন!', { exact: true }).waitFor();
-    await safetyScreen.page.getByText('অগ্রগতি (৫০%)', { exact: true }).waitFor();
+    await safetyScreen.page.getByText('প্রাথমিক নিরাপত্তা ব্যাজ আনলক করুন!', { exact: true }).waitFor();
+    await safetyScreen.page.getByText('৫০% শেষ', { exact: true }).waitFor();
     await safetyScreen.page.screenshot({ path: path.join(output, 'module-safety-bn-mobile.png'), fullPage: true });
     check(true, 'Safety module reference layout and checklist translate into Bengali');
   } finally { await safetyScreen.context.close(); }

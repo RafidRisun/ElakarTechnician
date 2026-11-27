@@ -17,7 +17,7 @@ const draft = {
     { type: 'heading', level: 2, text: '', textBn: '' },
     { type: 'paragraph', text: '', textBn: '' },
   ] }],
-  quizzes: [{ id: 'lesson-1-check', title: '', titleBn: '', lessonIds: ['lesson-1'],
+  quizzes: [{ id: 'lesson-1-check', title: '', titleBn: '', lessonIds: ['lesson-1'], attemptSize: 5,
     questions: Array.from({ length: 5 }, () => ({
       questionText: '', questionBn: '', options: ['', '', '', ''], optionsBn: ['', '', '', ''], answer: -1,
     })),

@@ -4,8 +4,7 @@ using Microsoft.Extensions.Options;
 
 namespace ElakarTechnician.Api;
 
-// Feature-owned transport only. Durable challenge/abuse/spend accounting belongs
-// in the future verification workflow, before it is exposed through any endpoint.
+// Phone verification reserves a durable send before calling this transport.
 public sealed class SmsBdSender(IHttpClientFactory clients, IOptions<SmsBdOptions> options) : ISmsSender
 {
     private readonly SmsBdOptions settings = options.Value;

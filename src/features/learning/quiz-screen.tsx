@@ -19,12 +19,16 @@ import { useProviderSession } from "@/features/auth/provider-session";
 import { useI18n } from "@/context/i18n-context";
 import { useCourse } from "./use-course";
 import { useModuleNavigation } from "./use-module-navigation";
-import { isModularCourse, type Course } from "./learning-model";
+import { isModularCourse, type Course, type QuizDraw } from "./learning-model";
+import { useQuery } from "@tanstack/react-query";
+import { learningKeys } from "./learning-cache";
+import { startQuizDraw } from "./learning-api";
 import { useLearningActions } from "./use-learning-resources";
 import { courseProgress } from "./course-progress";
 import {
   Stack,
   useFocusEffect,
+  useIsFocused,
   useLocalSearchParams,
   useRouter,
 } from "expo-router";
@@ -37,6 +41,7 @@ export default function QuizScreen() {
   const { profile } = useProviderSession();
   const { t } = useI18n();
   const { course, loading, error, reload } = useCourse(badge);
+  const progress = course && courseProgress(course);
   const back = useModuleNavigation(badge);
   if (!profile) return <SessionGate />;
   return (
@@ -58,17 +63,26 @@ export default function QuizScreen() {
         course && (
           <>
             <ErrorNotice code={error} />
-            <CourseAssessment
-              key={[
-                profile.id,
-                badge,
-                course.id,
-                course.revision,
-                courseProgress(course).quiz?.id,
-              ].join(":")}
-              course={course}
-              reload={reload}
-            />
+            {progress?.quizDue && progress.quiz?.attemptSize ? (
+              <BankAssessment
+                key={[profile.id, course.revision, progress.quiz.id].join(":")}
+                quizId={progress.quiz.id}
+                course={course}
+                reload={reload}
+              />
+            ) : (
+              <CourseAssessment
+                key={[
+                  profile.id,
+                  badge,
+                  course.id,
+                  course.revision,
+                  courseProgress(course).quiz?.id,
+                ].join(":")}
+                course={course}
+                reload={reload}
+              />
+            )}
           </>
         )
       )}
@@ -76,19 +90,74 @@ export default function QuizScreen() {
   );
 }
 
-function CourseAssessment({
+function BankAssessment({
   course,
+  quizId,
   reload,
 }: {
   course: Course;
+  quizId: string;
   reload: () => void;
+}) {
+  const { t } = useI18n();
+  const { profile, generation } = useProviderSession();
+  const focused = useIsFocused();
+  const query = useQuery({
+    queryKey: [
+      ...learningKeys({ providerId: profile!.id, generation }).course(
+        course.badge,
+      ),
+      course.revision,
+      quizId,
+      "draw",
+    ],
+    enabled: focused,
+    queryFn: ({ signal }) => startQuizDraw(course, quizId, signal),
+    gcTime: 0,
+    staleTime: 0,
+  });
+  if (query.error) {
+    const code = errorCode(query.error);
+    const reloadCourse =
+      code === "content_changed" || code === "review_lessons";
+    return (
+      <>
+        <ErrorNotice code={code} />
+        <Button
+          label={t(reloadCourse ? "reloadCourse" : "retry")}
+          onPress={reloadCourse ? reload : () => void query.refetch()}
+        />
+      </>
+    );
+  }
+  // A previous mount may have finished this group. Confirm the current draw
+  // before offering answers from a cached entry.
+  if (!query.data || !query.isFetchedAfterMount) return <Loading />;
+  return (
+    <CourseAssessment
+      key={query.data.id}
+      course={course}
+      reload={reload}
+      draw={query.data}
+    />
+  );
+}
+
+function CourseAssessment({
+  course,
+  reload,
+  draw,
+}: {
+  course: Course;
+  reload: () => void;
+  draw?: QuizDraw;
 }) {
   const { t, language, formatNumber } = useI18n();
   const router = useRouter();
   const { submitQuizGroup, isCurrentSession } = useLearningActions();
   const { quiz, finished, quizDue } = courseProgress(course);
   const questions = isModularCourse(course)
-    ? (quiz?.questions ?? [])
+    ? (draw?.questions ?? quiz?.questions ?? [])
     : course.questions;
   const [index, setIndex] = useState(0);
   // Use option indexes rather than translated text, so changing interface
@@ -149,7 +218,12 @@ function CourseAssessment({
     setBusy(true);
     setActionError(null);
     try {
-      const attempt = await submitQuizGroup(course, answers, controller.signal);
+      const attempt = await submitQuizGroup(
+        course,
+        answers,
+        controller.signal,
+        draw?.id,
+      );
       if (attempt && !controller.signal.aborted && isCurrentSession())
         router.replace({
           pathname: "/badge-complete",

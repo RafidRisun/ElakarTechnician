@@ -2,7 +2,7 @@
  * Focused course reader scoped to provider account and authentication generation.
  * It revalidates stale progress while retaining readable content through transient failures.
  */
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useIsFocused } from "expo-router";
 import { useProviderSession } from "@/features/auth/provider-session";
 import { errorCode } from "@/lib/http/api-error";
@@ -13,11 +13,13 @@ export function useCourse(badge: string | undefined) {
   const { profile, generation, isCurrentSession } = useProviderSession();
   const focused = useIsFocused();
   const valid = badge === "fundamental" || badge === "safety";
+  const client = useQueryClient();
+  const queryKey = learningKeys({
+    generation,
+    providerId: profile?.id ?? "",
+  }).course(badge ?? "");
   const query = useQuery({
-    queryKey: learningKeys({
-      generation,
-      providerId: profile?.id ?? "",
-    }).course(badge ?? ""),
+    queryKey,
     enabled: !!profile && valid && focused,
     queryFn: ({ signal }) =>
       getCourse(badge as "fundamental" | "safety", signal),
@@ -36,6 +38,11 @@ export function useCourse(badge: string | undefined) {
   return {
     course: unavailable ? null : (query.data ?? null),
     loading: !!profile && valid && query.isPending,
+    // A failed or passed quiz invalidates the next step. Keep the checklist visible
+    // while the focused hub fetches the authoritative group and lesson boundary.
+    progressUnconfirmed:
+      query.isFetching ||
+      client.getQueryState(queryKey)?.isInvalidated === true,
     error,
     reload: () => {
       if (profile && valid && isCurrentSession()) void query.refetch();

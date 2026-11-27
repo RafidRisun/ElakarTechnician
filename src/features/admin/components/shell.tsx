@@ -95,6 +95,12 @@ export function AdminShell() {
         onPress={() => navigate(() => router.push("/admin"))}
       />
       <AdminButton
+        label={t("reviewProviders")}
+        secondary={!pathname.startsWith("/admin/providers")}
+        disabled={user?.mustChangePassword || busy}
+        onPress={() => navigate(() => router.push("/admin/providers"))}
+      />
+      <AdminButton
         label={t("adminAccount")}
         secondary={pathname !== "/admin/password"}
         disabled={busy}

@@ -1,6 +1,6 @@
 /**
- * Loads an owned quiz attempt to show its result or explicit badge-payment
- * simulation. The server attempt supplies badge/eligibility; URL payment mode only selects UI.
+ * Shows an owned invoice or assessment result. The API selects manual or demo
+ * payment mode and determines which badge the provider has qualified for.
  */
 import { SessionGate } from "@/features/auth/session-gate";
 import {
@@ -17,12 +17,25 @@ import { useI18n } from "@/context/i18n-context";
 import { useAttempt, useLearningActions } from "./use-learning-resources";
 import { useModuleNavigation } from "./use-module-navigation";
 import { Attempt } from "@/features/learning/learning-model";
-import { Stack, useFocusEffect, useLocalSearchParams } from "expo-router";
+import {
+  Stack,
+  useFocusEffect,
+  useLocalSearchParams,
+  useRouter,
+} from "expo-router";
+import { InvoiceScreen } from "./invoice-screen";
+import { useBadgeInvoices, useBadgePaymentMode } from "./use-badge-invoices";
 import { useCallback, useRef, useState } from "react";
 import { View } from "react-native";
 import tw from "twrnc";
 
 export default function BadgeCompleteScreen() {
+  const { invoice } = useLocalSearchParams<{ invoice?: string }>();
+  if (invoice) return <InvoiceScreen key={invoice} reference={invoice} />;
+  return <AttemptScreen />;
+}
+
+function AttemptScreen() {
   const {
     attempt: attemptId,
     badge,
@@ -83,7 +96,15 @@ function AttemptResult({
   paymentMode: boolean;
   onDone: () => void;
 }) {
-  const { payDemo, isCurrentSession } = useLearningActions();
+  const { payDemo, createInvoice, isCurrentSession } = useLearningActions();
+  const router = useRouter();
+  const mode = useBadgePaymentMode();
+  const demo = mode.data === "demo" && !mode.error;
+  const paid = demo && attempt.paid;
+  const qualifies = attempt.qualifiesBadge ?? true;
+  const manual = mode.data === "manual" && !mode.error;
+  const invoices = useBadgeInvoices(manual && attempt.passed && qualifies);
+  const issued = invoices.data?.find((item) => item.badge === attempt.badge);
   const { t, formatNumber } = useI18n();
   const [busy, setBusy] = useState(false);
   const [actionError, setError] = useState<string | null>(null);
@@ -102,16 +123,31 @@ function AttemptResult({
   );
   // Missing eligibility keeps the legacy single-final-quiz behavior. Modular
   // intermediate passes explicitly return false and cannot open a payable simulation.
-  const qualifies = attempt.qualifiesBadge ?? true;
   const pay = async () => {
-    if (request.current || !attempt.passed || !qualifies || attempt.paid)
+    if (
+      request.current ||
+      !attempt.passed ||
+      !qualifies ||
+      paid ||
+      mode.error ||
+      !mode.data
+    )
       return;
     const controller = new AbortController();
     request.current = controller;
     setBusy(true);
     setError(null);
     try {
-      await payDemo(attempt, controller.signal);
+      if (demo) {
+        await payDemo(attempt, controller.signal);
+      } else {
+        const invoice = await createInvoice(attempt, controller.signal);
+        if (invoice && !controller.signal.aborted && isCurrentSession())
+          router.replace({
+            pathname: "/badge-complete",
+            params: { invoice: invoice.reference },
+          });
+      }
     } catch (e) {
       if (!controller.signal.aborted && isCurrentSession())
         setError(errorCode(e));
@@ -126,7 +162,7 @@ function AttemptResult({
     <>
       <Header
         title={
-          attempt.paid
+          paid
             ? t("badgeAwarded")
             : attempt.passed
               ? paymentMode && qualifies
@@ -140,7 +176,7 @@ function AttemptResult({
         <Text style={tw`text-5xl font-bold text-center text-teal-800 my-5`}>
           {formatNumber(attempt.score)}/{formatNumber(attempt.total ?? 10)}
         </Text>
-        {attempt.paid ? (
+        {paid ? (
           <>
             <Text style={tw`text-gray-600 leading-7`}>
               {t("badgeAwardedDetail")}
@@ -154,22 +190,49 @@ function AttemptResult({
             </Text>
             <Button label={t("reviewLessons")} onPress={onDone} />
           </>
-        ) : !qualifies || !paymentMode ? (
+        ) : !qualifies || (!paymentMode && !manual) ? (
           <>
             <Text style={tw`text-gray-600 leading-7`}>
               {t("groupPassedDetail")}
             </Text>
             <Button label={t("moduleDone")} onPress={onDone} />
           </>
+        ) : mode.error ? (
+          <>
+            <ErrorNotice code={errorCode(mode.error)} />
+            <Button label={t("retry")} onPress={() => void mode.refetch()} />
+          </>
+        ) : manual && invoices.error ? (
+          <>
+            <ErrorNotice code={errorCode(invoices.error)} />
+            <Button
+              label={t("retry")}
+              onPress={() => void invoices.refetch()}
+            />
+          </>
+        ) : !mode.data || (manual && invoices.isPending) ? (
+          <Loading />
+        ) : manual && issued ? (
+          <Button
+            label={t("invoiceView")}
+            onPress={() =>
+              router.replace({
+                pathname: "/badge-complete",
+                params: { invoice: issued.reference },
+              })
+            }
+          />
         ) : (
           <>
             <View style={tw`bg-amber-50 p-5`}>
               <Text style={tw`text-amber-900 leading-7`}>
-                {t("demoPaymentNotice")}
+                {t(demo ? "demoPaymentNotice" : "invoicePayHelp")}
               </Text>
             </View>
             <Button
-              label={busy ? t("loading") : t("demoUnlock")}
+              label={
+                busy ? t("loading") : t(demo ? "demoUnlock" : "invoicePay")
+              }
               onPress={() => void pay()}
               disabled={busy}
             />

@@ -17,6 +17,7 @@ pgbin = root / '.local/pgsql/bin'
 database = 'elakar_learning_browser_' + uuid.uuid4().hex[:10]
 content = root / '.local' / (database + '.json')
 password = (root / '.local/db-password.txt').read_text().strip()
+database_port = os.environ.get('ELAKAR_TEST_DB_PORT', '55432')
 env = {**os.environ, 'PGPASSWORD': password}
 dll = os.environ.get('ELAKAR_TEST_API_DLL', str(api_dir / 'bin/Debug/net10.0/ElakarTechnician.Api.dll'))
 node = os.environ.get('ELAKAR_NODE') or shutil.which('node')
@@ -29,9 +30,16 @@ course = {'schemaVersion': 2, 'id': 'browser-fixture', 'badge': 'fundamental', '
           'title': 'Disposable course fixture', 'titleBn': 'অস্থায়ী পরীক্ষার পাঠ',
           'lessons': [{'id': f'lesson-{i}', 'title': f'Lesson {i}', 'titleBn': f'পাঠ {i}',
                        'blocks': [{'type': 'paragraph', 'text': 'Read the test lesson.', 'textBn': 'পরীক্ষার পাঠটি পড়ুন।'}]} for i in range(1, 5)],
-          'quizzes': [{'id': name, 'title': name, 'titleBn': 'পরীক্ষার কুইজ', 'lessonIds': ids,
-                       'questions': [question for _ in range(total)]} for name, ids, total in
-                      [('first', ['lesson-1'], 5), ('combined', ['lesson-2', 'lesson-3'], 10), ('last', ['lesson-4'], 5)]]}
+          'quizzes': []}
+for name, ids, bank_size, draw_size in [('first', ['lesson-1'], 30, 5),
+                                        ('combined', ['lesson-2', 'lesson-3'], 11, 7),
+                                        ('last', ['lesson-4'], 5, None)]:
+    group = {'id': name, 'title': name, 'titleBn': 'পরীক্ষার কুইজ', 'lessonIds': ids,
+             'questions': [{**question, 'questionText': f'Fixture question {i + 1}',
+                            'questionBn': f'পরীক্ষার প্রশ্ন {i + 1}'} for i in range(bank_size)]}
+    if draw_size is not None:
+        group['attemptSize'] = draw_size
+    course['quizzes'].append(group)
 # Legacy mode uses the older whole-course quiz browser journey on its separate API port.
 legacy = '--legacy' in sys.argv
 port = 5099 if legacy else 5101
@@ -43,7 +51,7 @@ if legacy:
 
 # Credentials stay in the child environment; SQL targets only explicitly named fixture databases.
 def sql(query, db='postgres'):
-    subprocess.run([str(pgbin / 'psql.exe'), '-h', '127.0.0.1', '-p', '55432', '-U', 'elakar', '-d', db,
+    subprocess.run([str(pgbin / 'psql.exe'), '-h', '127.0.0.1', '-p', database_port, '-U', 'elakar', '-d', db,
                     '-v', 'ON_ERROR_STOP=1', '-Atc', query], env=env, capture_output=True, check=True)
 
 
@@ -57,7 +65,8 @@ try:
     log_path.parent.mkdir(parents=True, exist_ok=True)
     with log_path.open('w') as log:
         server = subprocess.Popen(['dotnet', str(dll)], cwd=api_dir, env={**env,
-            'ConnectionStrings__Database': f'Host=127.0.0.1;Port=55432;Database={database};Username=elakar;Password={password}',
+            'ConnectionStrings__Database': f'Host=127.0.0.1;Port={database_port};Database={database};Username=elakar;Password={password}',
+            'Badges__PaymentMode': 'demo',
             'Cors__Origins__0': os.environ.get('ELAKAR_WEB_URL', 'http://localhost:8082'),
             'ContentPath': str(content), 'Urls': f'http://127.0.0.1:{port}', 'Geocoding__Enabled': 'false'},
             stdout=log, stderr=log, creationflags=subprocess.CREATE_NO_WINDOW)

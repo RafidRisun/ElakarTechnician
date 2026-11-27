@@ -14,6 +14,7 @@ import { useI18n } from "@/context/i18n-context";
 import { ProfileFeedback } from "@/features/profile/profile-feedback";
 import { useProfileFlow } from "@/features/profile/profile-flow";
 import { ProfileSummary } from "@/features/profile/profile-overview";
+import { useHeaderHeight } from "expo-router/react-navigation";
 import { View } from "react-native";
 import tw from "twrnc";
 
@@ -30,8 +31,34 @@ export default function EditProfileScreen() {
     changeLocation,
   } = useProfileFlow();
   const { t } = useI18n();
+  const headerHeight = useHeaderHeight();
   return (
-    <Screen scroll keyboard contentStyle={tw`pt-4`}>
+    <Screen
+      scroll
+      keyboard
+      keyboardVerticalOffset={headerHeight}
+      contentStyle={tw`pt-4 pb-4`}
+      footer={
+        <View style={tw`border-t border-gray-200 bg-white py-2`}>
+          <ProfileFeedback />
+          <View style={tw`flex-row items-center gap-2`}>
+            <Button
+              label={t("cancel")}
+              disabled={busy}
+              variant="text"
+              onPress={cancel}
+            />
+            <View style={tw`flex-1 min-w-0`}>
+              <Button
+                label={t("save")}
+                disabled={busy || !draft.location}
+                onPress={() => void save()}
+              />
+            </View>
+          </View>
+        </View>
+      }
+    >
       <HeadingText
         accessibilityRole="header"
         style={tw`text-2xl font-bold mb-5`}
@@ -53,7 +80,6 @@ export default function EditProfileScreen() {
         />
         <AppText style={tw`text-xs text-gray-500`}>{t("photoHint")}</AppText>
       </View>
-      <ProfileFeedback />
       <Field
         label={t("fullName")}
         icon="name"
@@ -80,19 +106,6 @@ export default function EditProfileScreen() {
         disabled={busy}
         onPress={changeLocation}
       />
-      <View style={tw`gap-3 mt-4`}>
-        <Button
-          label={t("save")}
-          disabled={busy || !draft.location}
-          onPress={() => void save()}
-        />
-        <Button
-          label={t("cancel")}
-          disabled={busy}
-          variant="text"
-          onPress={cancel}
-        />
-      </View>
     </Screen>
   );
 }

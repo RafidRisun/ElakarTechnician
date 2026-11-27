@@ -25,6 +25,7 @@ export type AdminQuiz = {
   titleBn: string;
   lessonIds: string[];
   questions: AdminQuestion[];
+  attemptSize?: number;
 };
 export type AdminCourse = {
   schemaVersion: 2;
@@ -259,11 +260,12 @@ export function adminIssueLocation(
     service: "adminService",
     id: "adminReference",
     lessonIds: "adminLessonRange",
+    attemptSize: "adminAttemptSize",
   };
   const field = fields[property];
   if (field) parts.push(t(field));
   else if (property === "questions" && questionIndex === null)
-    parts.push(t("adminQuestionCount"));
+    parts.push(t(quizIndex !== null && course.quizzes[quizIndex]?.attemptSize != null ? "adminBankSize" : "adminQuestionCount"));
   else if (property === "blocks" && blockIndex === null)
     parts.push(t("adminContent"));
   else if (

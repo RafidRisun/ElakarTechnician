@@ -74,7 +74,11 @@ async function adminGet(context,id){const r=await context.request.get(api+'/admi
         await pair(page,copy,copy.adminTitle,'Combined lessons check','যৌথ পাঠের কুইজ');
         await page.getByLabel(copy.adminFirstLesson,{exact:true}).selectOption({index:1});
         await page.getByLabel(copy.adminLastLesson,{exact:true}).selectOption({index:2});
-        for(let i=0;i<5;i++){
+        const drawSize = page.getByLabel(copy.adminAttemptSize, { exact: true });
+        check(await drawSize.inputValue() === '5', 'new quiz groups default to a random five-question draw');
+        await page.getByTestId('admin-add-five-questions').click();
+        await drawSize.selectOption('7');
+        for(let i=0;i<10;i++){
           await pair(page,copy,copy.adminQuestion,'Question '+(i+1),'প্রশ্ন '+(i+1),i);
           for(let n=0;n<4;n++)await pair(page,copy,copy.adminOption+' '+(n+1),'Answer '+(i+1)+' option '+(n+1),'উত্তর '+(i+1)+' বিকল্প '+(n+1),i);
           await page.getByRole('radiogroup').nth(i).getByRole('radio').nth(i%4).click();
@@ -82,7 +86,7 @@ async function adminGet(context,id){const r=await context.request.get(api+'/admi
         await page.getByTestId('admin-save-draft').click();await saved(page,copy);
         const detail=await adminGet(context,'fundamental-all');
         check(detail.course.lessons.length===2&&detail.course.lessons[0].blocks.length===5,'forms save ordered lessons and every rich block type to database');
-        check(detail.course.quizzes[0].lessonIds.length===2&&detail.course.quizzes[0].questions.every((q,i)=>q.answer===i%4),'combined quiz range and explicit correct answers persist');
+        check(detail.course.quizzes[0].lessonIds.length===2&&detail.course.quizzes[0].attemptSize===7&&detail.course.quizzes[0].questions.length===10&&detail.course.quizzes[0].questions.every((q,i)=>q.answer===i%4),'combined quiz range, seven-question draw and all ten answer keys persist');
         check(!detail.publishedRevision,'saving a complete draft still does not publish it');
         await publish(page,copy);
         check(!!(await adminGet(context,'fundamental-all')).publishedRevision,'Publish exposes a validated complete database revision');
@@ -92,6 +96,31 @@ async function adminGet(context,id){const r=await context.request.get(api+'/admi
         await tab(page,copy,'adminAssessment');
         const selected=await page.getByLabel(copy.adminLastLesson,{exact:true}).locator('option:checked').textContent();
         check(selected.includes('২.')&&selected.includes('দ্বিতীয় পাঠ'),'Bengali editor shows saved combined lesson boundary');
+        const drawSize = page.getByLabel(copy.adminAttemptSize, { exact: true });
+        const format = page.getByLabel(copy.adminQuizFormat, { exact: true });
+        const previous = (await adminGet(context, 'fundamental-all')).course.quizzes[0];
+        check(await drawSize.inputValue() === '7', 'Bengali editor reopens the saved random draw size');
+        for (let batch = 0; batch < 4; batch++) await page.getByTestId('admin-add-five-questions').click();
+        check(await drawSize.inputValue() === '7', 'expanding the bank to thirty leaves the draw size unchanged');
+        await drawSize.selectOption('30');
+        check(await page.getByTestId('admin-remove-last-question').isDisabled(), 'a bank cannot shrink below its selected draw size');
+        await drawSize.selectOption('1');
+        await drawSize.selectOption('5');
+        await page.getByTestId('admin-save-draft').click(); await saved(page, copy);
+        const expanded = (await adminGet(context, 'fundamental-all')).course.quizzes[0];
+        assert.deepEqual(expanded.questions.slice(0, 10), previous.questions);
+        check(expanded.attemptSize === 5 && expanded.questions.length === 30, 'Bengali editor saves a five-from-thirty draft with all authored questions intact');
+        await page.getByTestId('admin-remove-last-question').click();
+        await button(page, copy.adminKeepEditing).click();
+        check(await page.getByRole('radiogroup').count() === 30, 'cancelling bank reduction retains every question');
+        await format.selectOption('10');
+        await button(page, copy.adminDelete).last().click();
+        await format.selectOption('bank');
+        await drawSize.selectOption('5');
+        await page.getByTestId('admin-save-draft').click(); await saved(page, copy);
+        const converted = (await adminGet(context, 'fundamental-all')).course.quizzes[0];
+        assert.deepEqual(converted.questions, previous.questions);
+        check(converted.attemptSize === 5, 'confirmed fixed conversion and conversion back to a bank preserve the selected ten questions');
         await tab(page,copy,'adminContent');
         await page.getByRole('button',{name:'১. প্রথম পাঠ',exact:true}).click();
         await page.getByLabel(`${copy.adminText} · ${copy.adminBengali}`,{exact:true}).last().fill('হালনাগাদ বাংলা পাঠ।');
@@ -106,7 +135,8 @@ async function adminGet(context,id){const r=await context.request.get(api+'/admi
       check(true,language+': learner-renderer preview contains bilingual rich content and uploaded image');
       await page.screenshot({path:path.join(work,'preview-'+language+'-desktop.png'),fullPage:true});
       await page.setViewportSize({width:390,height:844});
-      check(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),language+': dashboard preview fits phone viewport');
+      await page.waitForFunction(()=>document.documentElement.scrollWidth<=innerWidth);
+      check(true,language+': dashboard preview fits phone viewport');
       await page.screenshot({path:path.join(work,'preview-'+language+'-mobile.png'),fullPage:true});
       await page.setViewportSize({width:1280,height:900});await tab(page,copy,'adminContent');
       await page.getByRole('button',{name:language==='en'?'1. First lesson':'১. প্রথম পাঠ',exact:true}).click();

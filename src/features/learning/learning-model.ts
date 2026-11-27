@@ -17,7 +17,9 @@ export type CourseQuiz = {
   titleBn: string;
   lessonIds: string[];
   questions: CourseQuestion[];
+  attemptSize?: number;
 };
+export type QuizDraw = { id: string; questions: CourseQuestion[] };
 export type Course = {
   id?: string;
   revision?: string;
@@ -51,6 +53,19 @@ export type Attempt = {
   total?: number;
   quizId?: string | null;
   qualifiesBadge?: boolean;
+};
+
+export type BadgeInvoice = {
+  reference: string;
+  providerName: string;
+  badge: BadgeType;
+  courseRevision: string;
+  amountBdt: number;
+  recipient: string;
+  supportPhone: string;
+  createdAt: string;
+  enabled: boolean;
+  version: number;
 };
 
 // Missing/schema1 version retains the original single final quiz contract.

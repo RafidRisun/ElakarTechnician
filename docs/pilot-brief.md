@@ -1,6 +1,8 @@
 # SMS-first live/store launch brief
 
-Started and revised 2026-10-30 at the owner's request. **Status: SMS-first launch planning; Phase 0 evidence outstanding.** The latest direction supersedes the paid-pilot requirement: release the core app with SMS verification and badges "Coming soon", then do badge functionality and bKash at the very end after launch. Practical evidence collection is in [launch prerequisites](pilot-prerequisites.md); engineering gates are in the [roadmap](pilot-roadmap.md). Blank decisions remain open.
+Started 2026-10-30; scope updated 2026-11-23. **Current status: SMS-first launch planning with temporary manual bKash payments/admin badges required for first release; implementation incomplete.** The owner confirms BDT 200 per badge, invoices with unique references, personal Send Money recipient 01671048227 and admin user/reference/completion visibility plus enable/disable controls. See the [accepted requirement](manual-bkash-requirements.md), [current PRD](prd.md) and [implementation checklist](implementation-checklist.md). Automated gateway integration remains later work; real SMS, mobile-only distribution and core release checks remain required.
+
+The worksheet below preserves the prior Phase 0 brief and its evidence. Its "Coming soon"/post-launch-only learning/badge/payment scope, open badge price and excluded manual-review gates are superseded by the 2026-11-23 requirement. BDT 200 price and first-release timing are settled; review/refund policies and permitted native payment arrangements are not. Existing evidence/prerequisites remain in [launch prerequisites](pilot-prerequisites.md) and the [roadmap](pilot-roadmap.md); unanswered unrelated decisions stay open.
 
 ## Confirmed scope
 
@@ -25,7 +27,7 @@ The owner confirms launch/product choices and, on 2026-10-31, takes sole respons
 | SMS | sms.bd Basic non-masking OTP selected. On 2026-11-07 the owner confirms an account/key and free balance, runs one guided VPS API request and reports handset receipt; temporary shell credentials/recipient cleared | Confirm account-specific OTP/template requirements, billing/fees/segments/failed sends, numerical trial/spending caps and broader operator delivery. App verification/recovery remains unimplemented; no paid recharge selected | Project owner |
 | Badge availability | "Coming soon" for first release | Verify disabled UI/routes/API, no checkout/pending-payment entry, no demo-award discovery advantage, and accurate onboarding/store claims | Implementation/release owner: unassigned |
 | Support and incidents | Project owner is solely responsible for maintenance, backups, incidents and support; no second operator designated (2026-10-31) | Public contact method, coverage hours, response expectations, absence/recovery arrangements and operational procedures. Payments remain deferred | Project owner |
-| Data and recovery | Existing field visibility retained | Required-data review, retention periods, deletion/export handling, lost-SIM/recycled-number recovery and business review | Data/recovery owner: unassigned |
+| Data and recovery | Existing field visibility retained. Provider password recovery requires access to the permanent verified number. | Required-data review, retention periods, deletion/export handling and business review | Data/recovery owner: unassigned |
 
 ### Budget caps to agree
 
@@ -59,7 +61,7 @@ The future badge still requires review under [Apple's purchase rules](https://de
 | --- | --- |
 | Minimum data | Whether the currently required address, gender and birthdate fields remain necessary |
 | Retention | Periods for incomplete signups, OTP/challenge metadata, sessions, support records, media, logs and backups; responsible reviewer. Financial policy is deferred |
-| Account recovery | Verified-phone reset, phone change and lost-SIM/recycled-number cases; who can perform assisted recovery and what evidence is acceptable |
+| Account recovery | Resolved 2026-11-24. Reset requires access to the permanent, verified registered number. All provider sessions end on a successful reset. See [FR-08](prd.md). |
 | User requests | In-app account deletion and the Google Play web deletion resource; support route, identity checks and response target for hide/deactivate, export and correction |
 | Service failure | SMS outage/spend-stop, service outage and account compromise response with a named decision maker; payment incidents are deferred |
 

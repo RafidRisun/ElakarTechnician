@@ -69,7 +69,7 @@ async function run() {
   await averia(button('ইংরেজিতে দেখুন').getByText('EN', { exact: true }), 'English language-toggle label in Bengali mode');
   await page.goto(web + '/location?category=Electrician');
   const hint = page.frameLocator('iframe[title="OpenStreetMap"]').locator('#hint');
-  await hint.getByText('মানচিত্র লোড হয়নি। আবার চেষ্টা করুন।', { exact: true }).waitFor();
+  await hint.getByText('ম্যাপ লোড হয়নি। আবার চেষ্টা করুন।', { exact: true }).waitFor();
   check(await hint.evaluate(el => getComputedStyle(el).fontFamily.includes('system-ui')), 'Bengali embedded-map copy keeps its existing font');
   await button('ইংরেজিতে দেখুন').click();
   await hint.getByText('Map unavailable. Please try again.', { exact: true }).waitFor();

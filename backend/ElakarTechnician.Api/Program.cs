@@ -20,7 +20,8 @@ var app = builder.Build();
 // Migrations and the import-once catalog step finish before any request is served.
 // The importer leaves later database edits intact on subsequent starts.
 await app.Services.GetRequiredService<DatabaseMigrator>().Migrate(Path.Combine(app.Environment.ContentRootPath, "Sql"));
-await app.Services.GetRequiredService<ArchiveCatalogImporter>().Import(contentPath);
+var bundledCatalog = Path.GetFullPath("Content/courses.json", builder.Environment.ContentRootPath);
+await app.Services.GetRequiredService<ArchiveCatalogImporter>().Import(contentPath, contentPath == bundledCatalog);
 if (command.AdminUsername is not null)
 {
     await app.Services.GetRequiredService<AdminSessionService>().Bootstrap(command.AdminUsername, command.CredentialsFile!);
@@ -45,7 +46,9 @@ app.MapGet("/api/health", async (Database db, ICourseCatalog catalog) =>
 // The common route group supplies the API prefix and per-client request limit.
 // Feature modules own their route contracts and account checks.
 var api = app.MapGroup("/api").RequireRateLimiting("api");
-api.MapGet("/config", () => new ApiConfigResponse(builder.Configuration["Maps:TileUrl"], builder.Configuration.GetValue<bool>("Demo:Enabled")));
+api.MapGet("/config", () => new ApiConfigResponse(builder.Configuration["Maps:TileUrl"],
+    builder.Configuration.GetValue<bool>("Demo:Enabled"), BadgePaymentMode.IsManual(builder.Configuration) ? "manual" : "demo",
+    PhoneVerificationMode.Name(builder.Configuration)));
 AuthEndpoints.Map(api);
 ProviderEndpoints.Map(api);
 LearningEndpoints.Map(api);

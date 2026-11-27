@@ -16,6 +16,8 @@ import { SignupGuard, SignupProgress } from "@/features/auth/signup-step";
 import { useProviderSession } from "@/features/auth/provider-session";
 import { useI18n } from "@/context/i18n-context";
 import { credentialsError, useSignup } from "@/features/auth/signup-flow";
+import { mobileNumber } from "@/features/auth/phone-verification";
+import { useVerificationMode } from "@/features/auth/use-phone-verification";
 import { useLocalSearchParams, usePreventRemove, useRouter } from "expo-router";
 import { useRef, useState } from "react";
 import { Pressable, View } from "react-native";
@@ -32,11 +34,10 @@ function Credentials() {
   const router = useRouter();
   const { signIn } = useProviderSession();
   const { t } = useI18n();
-  const { draft, update, reset } = useSignup();
+  const { draft, update, reset, signinNotice, setSigninNotice } = useSignup();
   const params = useLocalSearchParams<{ mode?: string }>();
-  const [mode, setMode] = useState<"signup" | "signin">(
-    params.mode === "signin" ? "signin" : "signup",
-  );
+  const mode = params.mode === "signin" ? "signin" : "signup";
+  const verification = useVerificationMode(mode === "signin");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   // Sign-in has a screen-level write lock/removal guard; signup has no write
@@ -58,7 +59,10 @@ function Credentials() {
     submitting.current = true;
     setBusy(true);
     try {
-      await signIn(draft.phone.trim(), draft.password);
+      await signIn(
+        mobileNumber(draft.phone) ?? draft.phone.trim(),
+        draft.password,
+      );
       reset();
       // The guard navigates to profile after the session is established.
     } catch (e) {
@@ -75,6 +79,14 @@ function Credentials() {
         title={t(mode === "signup" ? "signupTitle" : "signinTitle")}
         subtitle={t(mode === "signup" ? "signupSubtitle" : "signinSubtitle")}
       />
+      {mode === "signin" && signinNotice && (
+        <Text
+          accessibilityRole="alert"
+          style={tw`text-base text-gray-800 leading-6 bg-gray-100 p-4 mb-4`}
+        >
+          {t(signinNotice)}
+        </Text>
+      )}
       <View style={tw`flex-row bg-gray-100 p-1 mb-7`}>
         {(["signup", "signin"] as const).map((item) => (
           <Pressable
@@ -83,7 +95,10 @@ function Credentials() {
             accessibilityState={{ selected: mode === item, disabled: busy }}
             disabled={busy}
             onPress={() => {
-              setMode(item);
+              router.setParams({
+                mode: item === "signin" ? "signin" : undefined,
+              });
+              setSigninNotice(null);
               setError(null);
               update({ password: "", confirmPassword: "" });
             }}
@@ -121,7 +136,7 @@ function Credentials() {
         value={draft.phone}
         onChangeText={(phone) => update({ phone })}
         keyboardType="phone-pad"
-        maxLength={16}
+        maxLength={24}
         autoComplete="tel"
         editable={!busy}
       />
@@ -161,9 +176,27 @@ function Credentials() {
         onPress={() => void submit()}
         disabled={busy}
       />
-      <Text style={tw`text-xs text-gray-500 leading-5 mt-4`}>
-        {t("recoveryExcluded")}
-      </Text>
+      {mode === "signup" ? (
+        <Text style={tw`text-sm text-gray-600 leading-6 mt-4`}>
+          {t("permanentPhone")}
+        </Text>
+      ) : verification.isPending ? null : verification.data === "demo" &&
+        !verification.error ? (
+        <Text style={tw`text-sm text-gray-600 leading-6 mt-4`}>
+          {t("recoveryDemo")}
+        </Text>
+      ) : (
+        <Button
+          label={t("forgotPassword")}
+          variant="text"
+          disabled={busy}
+          onPress={() => {
+            setSigninNotice(null);
+            update({ password: "", confirmPassword: "" });
+            router.push("/auth/password-reset");
+          }}
+        />
+      )}
     </Screen>
   );
 }

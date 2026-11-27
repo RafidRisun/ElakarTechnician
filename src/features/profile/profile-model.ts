@@ -5,6 +5,7 @@
 import type { BadgeType, ServiceCategory } from "@/domain/services";
 import type { Point } from "@/domain/location";
 import type { PrivateDetails } from "@/lib/private-details";
+import type { VerificationMode } from "@/features/auth/phone-verification";
 
 export type ProviderProfile = Point & {
   id: string;
@@ -19,5 +20,7 @@ export type ProviderProfile = Point & {
   dateOfBirth: string | null;
   photoUrl: string | null;
   demoVerified: boolean;
+  phoneVerified: boolean;
+  verificationMode: VerificationMode;
   badges: BadgeType[];
 };

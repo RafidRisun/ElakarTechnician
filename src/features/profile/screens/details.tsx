@@ -2,7 +2,13 @@
  * Read-only Full Profile for the signed-in owner, including private fields and
  * legacy missing values. Edit enters the shared flow instead of creating a separate draft.
  */
-import { AppText, Button, colors, Screen } from "@/components/app-ui";
+import {
+  AppText,
+  Button,
+  colors,
+  HeadingText,
+  Screen,
+} from "@/components/app-ui";
 import InfoIcon from "@/components/info-icon";
 import type { InfoIconName } from "@/components/info-icon.types";
 import { PrivateDetailsRead } from "@/components/private-details";
@@ -30,9 +36,14 @@ export default function FullProfileScreen() {
     ["area", t("approximateArea"), profile.area],
   ];
   return (
-    <Screen scroll contentStyle={tw`pt-4`}>
+    <Screen scroll contentStyle={tw`pt-4`} footer={<ProfileFeedback />}>
+      <HeadingText
+        accessibilityRole="header"
+        style={tw`text-2xl font-bold mb-5`}
+      >
+        {t("fullProfileTitle")}
+      </HeadingText>
       <ProfileSummary profile={profile} />
-      <ProfileFeedback />
       <View style={tw`gap-4 mt-6`}>
         {fields.map(([icon, label, value]) => (
           <View

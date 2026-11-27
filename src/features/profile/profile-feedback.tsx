@@ -1,5 +1,5 @@
 /**
- * Reusable profile workflow notices and demo-verification controls. Screens read
+ * Reusable profile workflow notices and phone verification controls. Screens read
  * the stack-owned flow so save errors and partial photo saves remain visible on return.
  */
 import { useI18n } from "@/context/i18n-context";
@@ -8,10 +8,11 @@ import { useIsFocused } from "expo-router";
 import { View } from "react-native";
 import tw from "twrnc";
 import { AppText, Button } from "@/components/app-ui";
-import { ErrorNotice } from "@/components/feedback";
+import { ErrorNotice, Loading } from "@/components/feedback";
+import { SmsCodeFields } from "@/features/auth/sms-code-fields";
 
 export function ProfileFeedback() {
-  const { error, feedback, busy, partialSave } = useProfileFlow();
+  const { error, feedback, busy, saving, partialSave } = useProfileFlow();
   const { t } = useI18n();
   const focused = useIsFocused();
   // Retained hidden stack screens should not announce save feedback through
@@ -28,13 +29,21 @@ export function ProfileFeedback() {
           {t("profilePhotoPartial")}
         </AppText>
       )}
-      {busy && (
-        <AppText accessibilityRole="status" style={tw`text-gray-600 py-3`}>
-          {t("loading")}
+      {busy && !feedback && (
+        <AppText
+          role="status"
+          accessibilityLiveRegion="polite"
+          style={tw`text-gray-700 py-2`}
+        >
+          {t(saving ? "profileSaving" : "loading")}
         </AppText>
       )}
       {feedback && (
-        <AppText accessibilityRole="alert" style={tw`text-teal-800 py-3`}>
+        <AppText
+          role="status"
+          accessibilityLiveRegion="polite"
+          style={tw`text-teal-900 bg-teal-50 font-semibold p-3`}
+        >
           {t(feedback)}
         </AppText>
       )}
@@ -42,8 +51,54 @@ export function ProfileFeedback() {
   );
 }
 export function ProfileVerification({ action = false }: { action?: boolean }) {
-  const { profile, busy, verify } = useProfileFlow();
+  const {
+    profile,
+    busy,
+    verify,
+    verificationMode,
+    modeError,
+    reloadMode,
+    sms,
+    sendCode,
+  } = useProfileFlow();
   const { t } = useI18n();
+  if (!verificationMode)
+    return modeError ? (
+      <View style={tw`my-5 gap-3`}>
+        <ErrorNotice code={modeError} />
+        <Button label={t("retry")} onPress={reloadMode} variant="secondary" />
+      </View>
+    ) : (
+      <Loading />
+    );
+  if (verificationMode === "sms")
+    return (
+      <View style={tw`my-5 p-4 gap-3 bg-gray-50`}>
+        <AppText style={tw`font-bold text-gray-900`}>
+          {t(profile.phoneVerified ? "otpVerified" : "otpVerify")}
+        </AppText>
+        <AppText style={tw`text-gray-700 leading-6`}>
+          {t(profile.phoneVerified ? "profileVisible" : "otpProfileHidden")}
+        </AppText>
+        {action && !profile.phoneVerified && (
+          <>
+            <SmsCodeFields
+              phone={profile.phone}
+              sms={sms}
+              busy={busy}
+              onSend={() => void sendCode()}
+            />
+            {sms.challenge && (
+              <Button
+                label={t("otpVerify")}
+                disabled={busy || !sms.ready}
+                onPress={() => void verify()}
+              />
+            )}
+          </>
+        )}
+      </View>
+    );
   return (
     <View style={tw`my-5 p-4 bg-amber-50 gap-3`}>
       <AppText style={tw`font-bold text-amber-900`}>

@@ -7,6 +7,8 @@ const assert = require('node:assert/strict');
 const path = require('node:path');
 const fs = require('node:fs');
 const web = process.env.ELAKAR_WEB_URL || 'http://localhost:8081';
+const signupChallenge = '00000000-0000-4000-8000-000000000001';
+const accountChallenge = '00000000-0000-4000-8000-000000000002';
 const root = path.resolve(__dirname, '..');
 const output = path.join(root, '.local/ui-checks');
 fs.mkdirSync(output, { recursive: true });
@@ -14,11 +16,11 @@ let browser, checks = 0;
 const check = (value, label) => { assert.ok(value, label); checks++; console.log('PASS ' + label); };
 const copy = {
   en: { signup: 'Sign up', signin: 'Sign in', name: 'Full name', phone: 'Phone number', password: 'Password', confirm: 'Confirm password', next: 'Continue', area: 'Approximate area', gps: 'Use my current location', locationNext: 'Confirm location and continue', photo: 'Choose profile photo', skip: 'Skip', finish: 'Create profile', mismatch: 'Passwords do not match.', back: 'Go back', service: 'Electrician', step: 'Step 1 of 5' },
-  bn: { signup: 'সাইন আপ', signin: 'সাইন ইন', name: 'পুরো নাম', phone: 'ফোন নম্বর', password: 'পাসওয়ার্ড', confirm: 'পাসওয়ার্ড কনফার্ম করুন', next: 'পরবর্তী', area: 'আনুমানিক এলাকা', gps: 'আমার বর্তমান লোকেশন ব্যবহার করুন', locationNext: 'লোকেশন কনফার্ম করে এগিয়ে যান', photo: 'প্রোফাইলের ছবি বেছে নিন', skip: 'এড়িয়ে যান', finish: 'প্রোফাইল তৈরি করুন', mismatch: 'পাসওয়ার্ড দুটি মিলছে না।', back: 'পেছনে যান', service: 'ইলেকট্রিশিয়ান', step: 'ধাপ ১ / ৫' },
+  bn: { signup: 'সাইন আপ', signin: 'সাইন ইন', name: 'পুরো নাম', phone: 'ফোন নম্বর', password: 'পাসওয়ার্ড', confirm: 'পাসওয়ার্ড আবার লিখুন', next: 'পরবর্তী', area: 'আনুমানিক এলাকা', gps: 'আমার বর্তমান লোকেশন ব্যবহার করুন', locationNext: 'লোকেশন কনফার্ম করে এগিয়ে যান', photo: 'প্রোফাইলের ছবি বেছে নিন', skip: 'এড়িয়ে যান', finish: 'প্রোফাইল তৈরি করুন', mismatch: 'পাসওয়ার্ড দুটি মিলছে না।', back: 'পেছনে যান', service: 'ইলেকট্রিশিয়ান', step: 'ধাপ ১ / ৫' },
 };
 // Each context has independent signup state plus switches that delay/fail requests. This
 // makes stale lookup, duplicate-submit and partial-photo-save races reproducible without users.
-async function setup(language, width = 390) {
+async function setup(language, width = 390, verificationMode = 'demo') {
   const context = await browser.newContext({ viewport: { width, height: width === 320 ? 568 : 844 }, geolocation: { latitude: 23.8103, longitude: 90.4125 }, permissions: ['geolocation'] });
   const page = await context.newPage();
   page.setDefaultTimeout(12000);
@@ -42,7 +44,11 @@ async function setup(language, width = 390) {
     const data = route.request().postDataJSON(); state.bodies.push(data);
     if (state.holdRegistration) await new Promise(resolve => { state.releaseRegistration = resolve; state.onPending?.(); });
     if (state.rejectRegistration) return route.fulfill({ status: 409, json: { code: 'already_exists' } });
-    state.profile = { ...data, password: undefined, id: 'auth-test', name: data.name, phone: data.phone, service: data.service, area: data.area, latitude: data.latitude, longitude: data.longitude, photoUrl: null, demoVerified: false, badges: [] };
+    const { password, code, challengeId, ...profile } = data;
+    if (verificationMode === 'sms' && (challengeId !== signupChallenge || code !== '123456'))
+      return route.fulfill({ status: 400, json: { code: 'otp_invalid' } });
+    state.profile = { ...profile, id: 'auth-test', photoUrl: null, demoVerified: false, phoneVerified: verificationMode === 'sms', verificationMode, badges: [] };
+    if (state.loseSignupResponse) return route.abort('connectionreset');
     await new Promise(resolve => setTimeout(resolve, 150));
     return route.fulfill({ status: 201, json: { token: null, profile: state.profile } });
   });
@@ -57,7 +63,12 @@ async function setup(language, width = 390) {
   const mapRoot = path.join(root, 'backend/ElakarTechnician.Api/wwwroot');
   for (const asset of ['/map.html', '/map.js', '/vendor/leaflet/leaflet.js', '/vendor/leaflet/leaflet.css'])
     await page.route(url => url.pathname === asset, route => route.fulfill({ path: path.join(mapRoot, asset) }));
-  await page.route('**/api/config', route => route.fulfill({ status: 503, json: { code: 'unavailable' } }));
+  await page.route('**/api/config', route => {
+    // Keep the existing map fallback fixture while supplying the app's identity mode.
+    if (route.request().frame() !== page.mainFrame())
+      return route.fulfill({ status: 503, json: { code: 'unavailable' } });
+    return route.fulfill({ json: { verificationMode, badgePaymentMode: 'demo' } });
+  });
   await page.goto(web + '/auth');
   if (language === 'en') await page.getByRole('button', { name: 'ইংরেজিতে দেখুন', exact: true }).click();
   const c = copy[language];
@@ -110,7 +121,7 @@ async function selectPin(page, latitude, longitude) {
 async function areaCases(language) {
   const f = await setup(language); const { page, state, c, button } = f;
   const unavailable = language === 'bn'
-    ? 'এই লোকেশনের এলাকা পাওয়া যায়নি। আবার চেষ্টা করুন অথবা অন্য জায়গায় পিন বসান।'
+    ? 'এই পিনের এলাকার নাম পাওয়া যায়নি। আবার চেষ্টা করুন বা অন্য জায়গায় পিন বসান।'
     : 'Could not find an area for this location. Try again or choose another pin.';
   const retry = language === 'bn' ? 'আবার চেষ্টা করুন' : 'Try again';
   await credentials(f); await button(c.service).click(); await page.waitForURL('**/auth/location');
@@ -143,7 +154,7 @@ async function areaCases(language) {
 
   await page.route('**/api/places/suggest?*', route => route.fulfill({ json: [{ name: 'Gazipur search result', latitude: 24.01, longitude: 90.41 }] }));
   state.areaName = 'Gazipur, '.repeat(30);
-  await page.getByLabel(language === 'bn' ? 'Search a place' : 'জায়গা সার্চ করুন', { exact: true }).fill('Gazipur');
+  await page.getByLabel(language === 'bn' ? 'Search a place' : 'লোকেশন সার্চ করুন', { exact: true }).fill('Gazipur');
   await button(language === 'bn' ? 'Search' : 'সার্চ করুন').click();
   await button('Gazipur search result').click(); await button(switched.locationNext).click({ trial: true });
   check(state.areaRequests.at(-1).latitude === '24.01' && (await page.getByTestId('signup-detected-area').textContent()).length <= 160, 'search-result selection resolves an area within API length limits');
@@ -177,7 +188,7 @@ async function privateValidation(language) {
   await button(c.next).click(); await page.getByRole('alert').waitFor();
   check(new URL(page.url()).pathname === '/auth/details', 'gender is required');
   await button(bn ? 'নারী' : 'Female').click();
-  const workshop = field(bn ? 'ওয়ার্কশপের ঠিকানা (ঐচ্ছিক)' : 'Workshop address (optional)');
+  const workshop = field(bn ? 'ওয়ার্কশপের ঠিকানা (যদি থাকে)' : 'Workshop address (optional)');
   await workshop.fill('x'); await button(c.next).click(); await page.getByRole('alert').waitFor();
   check(new URL(page.url()).pathname === '/auth/details', 'nonempty workshop needs at least two characters');
   await workshop.fill('   ');
@@ -199,8 +210,166 @@ async function privateValidation(language) {
 }
 // Cover bilingual/narrow layouts first, then photo failure/expiry, browser-history behavior
 // and saving locks. Contexts are closed per scenario; the suite closes its browser in finally.
+async function smsJourney(language) {
+  const f = await setup(language, 390, 'sms');
+  const bn = language === 'bn';
+  const sendLabel = bn ? 'এসএমএস কোড পাঠান' : 'Send SMS code';
+  const codeLabel = bn ? '৬ সংখ্যার এসএমএস কোড' : '6-digit SMS code';
+  const verified = bn ? 'ফোন নম্বর যাচাই করা হয়েছে' : 'Phone number verified';
+  const finish = bn ? 'নম্বর যাচাই করে ছবি ছাড়া প্রোফাইল তৈরি করুন' : 'Verify and create profile without photo';
+  let sends = 0;
+  let atCapacity = true;
+  const challenge = (challengeId, delivery) => ({
+    challengeId, delivery,
+    expiresAt: new Date(Date.now() + 300000).toISOString(),
+    resendAt: new Date(Date.now() + 60000).toISOString(),
+  });
+  try {
+    await f.page.route('**/api/auth/phone-verification/send', route => {
+      assert.deepEqual(route.request().postDataJSON(), { phone: '01712345678' });
+      if (atCapacity) return route.fulfill({ status: 429, json: { code: 'otp_send_limit' } });
+      sends++;
+      return route.fulfill({ json: challenge(signupChallenge, 'unknown') });
+    });
+    await credentials(f);
+    await location(f);
+    await f.button(sendLabel).click();
+    await f.page.getByText(bn ? /৩০ মিনিট পর আবার চেষ্টা/ : /Try again in 30 minutes/).waitFor();
+    check(sends === 0 && f.state.registered === 0, language + ': reaching the cap leaves signup unsubmitted');
+    atCapacity = false;
+    await f.button(sendLabel).click();
+    await f.field(codeLabel).fill(bn ? '১২৩৪৫৬' : '123456');
+    // A committed registration may lose its HTTP response; sign-in recovers the
+    // existing account without consuming the code or spending an SMS a second time.
+    if (bn) {
+      f.state.loseSignupResponse = true;
+      await f.page.route('**/api/auth/login', route => {
+        const credentials = route.request().postDataJSON();
+        assert.equal(credentials.phone, f.state.profile.phone);
+        assert.equal(credentials.password, 'Signup-test-password!');
+        return route.fulfill({ json: { token: null, profile: f.state.profile } });
+      });
+    }
+    await f.button(finish).click();
+    if (bn) {
+      await f.button('সাইন ইন করে অ্যাকাউন্ট দেখুন').click();
+      await f.button(f.c.skip).click();
+    }
+    await f.page.waitForURL('**/profile');
+    await f.page.getByText(verified, { exact: true }).waitFor();
+    check(sends === 1 && f.state.registered === 1 && f.state.profile.phoneVerified,
+      language + ': signup completes with one SMS and one account, including uncertain delivery');
+
+    f.state.profile.phoneVerified = false;
+    f.state.profile.demoVerified = true;
+    let issued = 0;
+    await f.page.route('**/api/me/phone-verification/send', route => {
+      issued++;
+      return route.fulfill({ json: challenge(accountChallenge, 'accepted') });
+    });
+    await f.page.route('**/api/me/phone-verification/confirm', route => {
+      assert.deepEqual(route.request().postDataJSON(), { challengeId: accountChallenge, code: '654321' });
+      f.state.profile.phoneVerified = true;
+      return route.fulfill({ json: f.state.profile });
+    });
+    await f.page.reload();
+    await f.button('এসএমএস কোড পাঠান').or(f.button('Send SMS code')).waitFor();
+    if (!bn && await f.button('এসএমএস কোড পাঠান').isVisible()) await f.button('ইংরেজিতে দেখুন').click();
+    await f.button(sendLabel).click();
+    await f.field(codeLabel).fill(bn ? '৬৫৪৩২১' : '654321');
+    await f.button(bn ? 'ফোন নম্বর যাচাই করুন' : 'Verify phone number').click();
+    await f.page.getByText(verified, { exact: true }).waitFor();
+    check(issued === 1 && f.state.profile.phoneVerified && !f.state.errors.length,
+      language + ': a demo-verified provider completes real verification from Profile');
+  } finally {
+    await f.context.close();
+  }
+}
+
+async function passwordRecoveryJourney(language, loseConfirmation = false) {
+  const f = await setup(language, language === 'bn' ? 320 : 390, 'sms');
+  const bn = language === 'bn';
+  const phone = '01712345678';
+  const newPassword = 'New-provider-password!';
+  const challengeId = '00000000-0000-4000-8000-000000000003';
+  const forgot = bn ? 'পাসওয়ার্ড ভুলে গেছেন?' : 'Forgot password?';
+  const send = bn ? 'এসএমএস কোড পাঠান' : 'Send SMS code';
+  const code = bn ? '৬ সংখ্যার এসএমএস কোড' : '6-digit SMS code';
+  const reset = bn ? 'পাসওয়ার্ড রিসেট করুন' : 'Reset password';
+  let sends = 0, confirms = 0, logins = 0;
+  try {
+    await f.page.route('**/api/auth/password-reset/send', route => {
+      assert.deepEqual(route.request().postDataJSON(), { phone });
+      sends++;
+      if (sends === 1) return route.fulfill({ status: 429, json: { code: 'otp_send_limit' } });
+      return route.fulfill({ json: {
+        challengeId, delivery: 'accepted',
+        expiresAt: new Date(Date.now() + 300000).toISOString(),
+        resendAt: new Date(Date.now() + 60000).toISOString(),
+      } });
+    });
+    await f.page.route('**/api/auth/password-reset/confirm', route => {
+      const body = route.request().postDataJSON();
+      confirms++;
+      if (body.code === '111111') return route.fulfill({ status: 400, json: { code: 'otp_invalid' } });
+      assert.deepEqual(body, { phone, challengeId, code: '012345', newPassword });
+      return loseConfirmation ? route.abort('connectionreset') : route.fulfill({ status: 204 });
+    });
+    await f.page.route('**/api/auth/login', route => {
+      logins++;
+      assert.deepEqual(route.request().postDataJSON(), { phone, password: newPassword });
+      f.state.profile = { id: 'reset-test', phone, name: 'Recovery Test', service: 'Electrician',
+        area: 'Dhaka', latitude: 23.81, longitude: 90.41, phoneVerified: true, verificationMode: 'sms', badges: [] };
+      return route.fulfill({ json: { profile: f.state.profile, token: null } });
+    });
+    await f.page.getByRole('tab', { name: f.c.signin, exact: true }).click();
+    await f.button(forgot).click();
+    await f.page.waitForURL('**/auth/password-reset');
+    if (!loseConfirmation) {
+      await f.button(f.c.back).click();
+      await f.button(forgot).waitFor();
+      check(sends === 0, language + ': leaving recovery returns to sign-in without requesting a code');
+      await f.button(forgot).click();
+    }
+    await f.page.getByText(bn ? /সেই নম্বরে এসএমএস পাওয়ার সুযোগ থাকতে হবে/ : /you can receive SMS on that number/).waitFor();
+    await f.field(bn ? 'অ্যাকাউন্টের ফোন নম্বর' : 'Registered phone number').fill(bn ? '০১৭১২৩৪৫৬৭৮' : phone);
+    await f.button(send).click();
+    await f.page.getByText(bn ? /৩০ মিনিট পর আবার চেষ্টা/ : /Try again in 30 minutes/).waitFor();
+    check(sends === 1 && await f.field(code).count() === 0, language + ': recovery displays the shared SMS limit');
+    await f.button(send).click();
+    await f.field(code).fill('111111');
+    await f.field(bn ? 'নতুন পাসওয়ার্ড' : 'New password').fill(newPassword);
+    await f.field(f.c.confirm).fill('Different-password!');
+    await f.button(reset).click();
+    await f.page.getByText(f.c.mismatch, { exact: true }).waitFor();
+    check(confirms === 0, language + ': password mismatch preserves SMS attempts');
+    await f.field(f.c.confirm).fill(newPassword);
+    await f.button(reset).click();
+    await f.page.getByText(bn ? /কোডটি ভুল/ : /The code is incorrect/).waitFor();
+    await f.field(code).fill(bn ? '০১২৩৪৫' : '012345');
+    await f.snapshot('password-reset');
+    await f.button(reset).click();
+    await f.page.waitForURL(url => url.pathname === '/auth' && url.searchParams.get('mode') === 'signin');
+    const feedback = loseConfirmation ? /We couldn’t confirm the reset/ :
+      bn ? /সব ডিভাইস থেকে সাইন আউট করা হয়েছে/ : /signed out on all devices/;
+    await f.page.getByText(feedback).waitFor();
+    check(confirms === 2 && logins === 0 && sends === 2 && await f.field(f.c.password).inputValue() === '',
+      language + ': reset returns to sign-in without retaining a password or automatically repeating a request');
+    check(await f.field(f.c.phone).inputValue() === phone, language + ': sign-in retains only the registered number');
+    await f.field(f.c.password).fill(newPassword);
+    await f.button(f.c.signin).click();
+    await f.page.waitForURL('**/profile');
+    check(logins === 1 && f.state.errors.length === 0, language + ': provider explicitly signs in with the new password');
+  } finally {
+    await f.context.close();
+  }
+}
+
 async function run() {
   browser = await chromium.launch({ headless: true, channel: process.env.ELAKAR_BROWSER_CHANNEL || 'chrome' });
+  for (const language of ['en', 'bn']) await passwordRecoveryJourney(language);
+  await passwordRecoveryJourney('en', true);
+  for (const language of ['en', 'bn']) await smsJourney(language);
   for (const language of ['en', 'bn']) await privateValidation(language);
   for (const language of ['en', 'bn']) await areaCases(language);
   for (const language of ['en', 'bn']) {
@@ -209,6 +378,9 @@ async function run() {
     check(await active.evaluate(el => getComputedStyle(el).backgroundColor === 'rgb(38, 95, 138)'), `${language}: active signup tab is blue`);
     check(await active.getByText(c.signup, { exact: true }).evaluate(el => getComputedStyle(el).color === 'rgb(255, 255, 255)'), 'active text is white');
     await page.getByRole('tab', { name: c.signin, exact: true }).click();
+    await page.getByText(language === 'bn' ? /ডেমো মোডে এসএমএস দিয়ে পাসওয়ার্ড রিসেট করা যায় না/ : /SMS password recovery is unavailable in demo mode/).waitFor();
+    check(await button(language === 'bn' ? 'পাসওয়ার্ড ভুলে গেছেন?' : 'Forgot password?').count() === 0,
+      language + ': demo sign-in explains SMS availability');
     check(await field(c.confirm).count() === 0 && await field(c.name).count() === 0, 'sign-in remains phone/password only');
     check(await page.getByRole('tab', { name: c.signin, exact: true }).evaluate(el => getComputedStyle(el).backgroundColor === 'rgb(38, 95, 138)'), 'signin active tab is blue');
     await page.getByRole('tab', { name: c.signup, exact: true }).click();

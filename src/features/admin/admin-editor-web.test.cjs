@@ -379,7 +379,7 @@ async function run() {
     await page.getByTestId("admin-language").click();
     await page
       .getByText(
-        "কুইজের দল ১ — নিরাপত্তার পরীক্ষা · প্রশ্ন ৩ · উত্তর ২ · বাংলা",
+        "কুইজ গ্রুপ ১ — নিরাপত্তার পরীক্ষা · প্রশ্ন ৩ · উত্তর ২ · বাংলা",
         { exact: true },
       )
       .waitFor();

@@ -8,6 +8,7 @@ export type RequestOptions = {
   method?: string;
   body?: unknown;
   signal?: AbortSignal;
+  timeoutMs?: number;
 };
 type TransportOptions = RequestOptions & {
   headers: Record<string, string>;
@@ -27,7 +28,10 @@ export async function requestJson<T>(
   // A local controller combines our timeout with Query/the screen's cancellation.
   // Aborting fetch stops waiting; it does not undo a write the server committed.
   const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 25000);
+  const timeout = setTimeout(
+    () => controller.abort(),
+    options.timeoutMs ?? 25000,
+  );
   const abort = () => controller.abort();
   options.signal?.addEventListener("abort", abort);
   if (options.signal?.aborted) controller.abort();

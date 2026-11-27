@@ -48,7 +48,7 @@ const web = process.env.ELAKAR_WEB_URL || 'http://localhost:8081';
     console.log('PASS browser rejects payment after 7/10');
     // Reread the required lessons in Bengali, then pass exactly at the threshold.
     await page.getByRole('button',{name:'বাংলায় দেখুন',exact:true}).click();
-    await page.getByRole('button',{name:'পাঠ পর্যালোচনা করুন',exact:true}).click();
+    await page.getByRole('button',{name:'পাঠগুলো আবার পড়ুন',exact:true}).click();
     await page.getByTestId('module-next-step').click();
     for(let i=0;i<2;i++){
       await page.getByRole('button',{name:'পাঠ শেষ করুন',exact:true}).click();
@@ -63,19 +63,19 @@ const web = process.env.ELAKAR_WEB_URL || 'http://localhost:8081';
     }
     await page.getByText('৮/১০',{exact:true}).waitFor();
     console.log('PASS Bengali lesson-review retry and 8/10 result');
-    await page.getByRole('button',{name:'সম্পন্ন',exact:true}).click();
-    await page.getByText('অগ্রগতি (১০০%)',{exact:true}).waitFor();
+    await page.getByRole('button',{name:'শেষ',exact:true}).click();
+    await page.getByText('১০০% শেষ',{exact:true}).waitFor();
     console.log('PASS legacy successful result retains 100% module despite review-counter reset');
     await page.getByTestId('module-next-step').click();
     await page.getByRole('button',{name:'পরে করব',exact:true}).click();
     await page.getByRole('button',{name:'পেছনে যান',exact:true}).click();
     await page.waitForURL('**/profile');
     // Resume the stored qualifying attempt from profile rather than retaking its quiz.
-    await page.getByRole('button',{name:/অসম্পূর্ণ ব্যাজ অর্জন শেষ করুন/}).click();
+    await page.getByRole('button',{name:/ব্যাজের পেমেন্টে যান/}).click();
     await page.getByText('৮/১০',{exact:true}).waitFor();
     console.log('PASS profile resumes persisted pending payment without a separate badges page');
-    await page.getByRole('button',{name:'বিকাশ পেমেন্টের অনুকরণ · ২০০ টাকা',exact:true}).click();
-    await page.getByText('ব্যাজ অর্জিত হয়েছে',{exact:true}).waitFor();
+    await page.getByRole('button',{name:'বিকাশে ডেমো পেমেন্ট · ২০০ টাকা',exact:true}).click();
+    await page.getByText('আপনি ব্যাজ পেয়েছেন',{exact:true}).waitFor();
     // Confirm the award through a separate API read, beyond the UI's success message.
     const profile=await (await fetch(base+'/me',{headers:{Authorization:'Bearer '+account.token}})).json();
     if(profile.badges.length!==1 || profile.badges[0]!=='fundamental')throw new Error('Badge was not persisted');

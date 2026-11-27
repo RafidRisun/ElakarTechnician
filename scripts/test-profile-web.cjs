@@ -23,7 +23,7 @@ async function run() {
   let profile = {
     id: '00000000-0000-0000-0000-000000000001', name: 'Profile Layout Test', phone: '01700000000',
     service: 'Electrician', area: 'Dhaka', latitude: 23.81, longitude: 90.41,
-    photoUrl: null, demoVerified: true, badges: [],
+    photoUrl: null, demoVerified: true, verificationMode: 'demo', phoneVerified: false, badges: [],
     presentAddress: 'Private present fixture', permanentAddress: 'Private permanent fixture',
     workshopAddress: null, gender: 'female', dateOfBirth: '2000-02-29',
   };
@@ -46,7 +46,7 @@ async function run() {
   await page.goto(web + '/profile');
   await page.getByText(profile.name, { exact: true }).waitFor();
   check(await button(page, 'পুরো প্রোফাইল দেখুন').count() === 1, 'overview links to a separate Full Profile route');
-  check(await button(page, 'প্রোফাইল সম্পাদনা').count() === 1, 'overview offers direct editing');
+  check(await button(page, 'প্রোফাইল এডিট করুন').count() === 1, 'overview offers direct editing');
   check(await page.getByTestId('profile-summary-badges').getByRole('img', { name: / · (Locked|লক করা)$/ }).count() === 2 && await page.getByTestId('profile-summary-badges').getByRole('img', { name: / · (Earned|অর্জিত)$/ }).count() === 0, 'new provider summary shows two locked badges without invented awards');
   check(await button(page, 'আনলক করুন').count() === 2, 'both badges start locked for a new provider');
   check(await page.getByText('Private present fixture', { exact: true }).count() === 0, 'overview never exposes private fields');
@@ -144,19 +144,19 @@ async function run() {
   await button(page, 'পুরো প্রোফাইল দেখুন').waitFor();
   check(await page.getByTestId('profile-summary-badges').getByRole('img', { name: / · (Earned|অর্জিত)$/ }).count() === 2 && await button(page, 'আনলক করুন').count() === 0, 'both earned badges show without unlock actions');
   check(await page.getByTestId('profile-selected-service').getByText('এসি টেকনিশিয়ান', { exact: true }).count() === 1, 'selected service follows the real provider category');
-  check(await button(page, 'ডেমো যাচাই সম্পন্ন করুন').isVisible(), 'unverified provider can still access simulated verification');
+  check(await button(page, 'ডেমো যাচাই শেষ করুন').isVisible(), 'unverified provider can still access simulated verification');
   await button(page, 'পুরো প্রোফাইল দেখুন').click();
   await page.waitForURL('**/profile/details');
   await page.getByText('দেওয়া হয়নি', { exact: true }).first().waitFor();
   check(await page.getByText('দেওয়া হয়নি', { exact: true }).count() === 5, 'legacy profile handles null and missing private fields');
-  await button(page, 'প্রোফাইল সম্পাদনা').click();
+  await button(page, 'প্রোফাইল এডিট করুন').click();
   await page.getByLabel('বর্তমান ঠিকানা', { exact: true }).fill('নতুন বর্তমান ঠিকানা');
   await page.getByLabel('স্থায়ী ঠিকানা', { exact: true }).fill('নতুন স্থায়ী ঠিকানা');
   await page.getByLabel('জন্মতারিখ', { exact: true }).fill('2000-02-29');
   await button(page, 'পুরুষ').click();
   await page.screenshot({ path: path.join(output, 'profile-private-edit-bn.png') });
   check(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'Bengali private editing fits the viewport');
-  await button(page, 'পরিবর্তন সংরক্ষণ করুন').click(); await page.getByText('প্রোফাইল সংরক্ষিত হয়েছে', { exact: true }).waitFor();
+  await button(page, 'সেভ করুন').click(); await page.getByText('প্রোফাইল সেভ হয়েছে', { exact: true }).waitFor();
   check(updates.at(-1).dateOfBirth === '2000-02-29' && updates.at(-1).permanentAddress === 'নতুন স্থায়ী ঠিকানা', 'Bengali legacy profile can fill and save missing details');
   // Browser Back can bypass native removal guards. The underlying stack must stay locked.
   await button(page, 'প্রোফাইলে ফিরুন').click();
@@ -215,7 +215,7 @@ async function run() {
       await page.getByText('নতুন বর্তমান ঠিকানা', { exact: true }).waitFor();
       check(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${language} ${width}px: Full Profile fits the viewport`);
       await page.screenshot({ path: path.join(output, `profile-details-${language}-${width}.png`) });
-      await button(page, language === 'bn' ? 'প্রোফাইল সম্পাদনা' : 'Edit Profile').click();
+      await button(page, language === 'bn' ? 'প্রোফাইল এডিট করুন' : 'Edit Profile').click();
       await page.waitForURL('**/profile/edit');
       await page.getByLabel(language === 'bn' ? 'পুরো নাম' : 'Full name', { exact: true }).waitFor();
       check(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${language} ${width}px: Edit Profile fits the viewport`);
@@ -244,7 +244,7 @@ async function run() {
   await page.goto(web + '/profile/edit');
   await page.getByLabel('পুরো নাম', { exact: true }).waitFor();
   writeFailure = 'session_expired';
-  await button(page, 'পরিবর্তন সংরক্ষণ করুন').click();
+  await button(page, 'সেভ করুন').click();
   await button(page, 'সাইন ইন').waitFor();
   check(await page.getByRole('textbox').count() === 0 && await page.getByText('নতুন বর্তমান ঠিকানা', { exact: true }).count() === 0, 'expired write clears all private profile content');
   check(errors.length === 0, 'no browser runtime errors: ' + errors.join('; '));

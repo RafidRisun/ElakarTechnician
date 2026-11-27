@@ -25,13 +25,20 @@ public sealed class SessionService(Database db)
             context.Items["sessionHash"] = Hash(token);
         }
     }
-    // Create a 30-day session. Native receives the secret for SecureStore; web
-    // gets an HttpOnly cookie, keeping JavaScript out of the cookie's token value.
-    public async Task<string?> Create(Guid id, HttpContext context)
+    // The calling transaction owns the provider row (registration or password
+    // verification). A concurrent reset can then revoke every earlier session.
+    public static string NewToken() => Convert.ToHexString(RandomNumberGenerator.GetBytes(32));
+    public static async Task Store(NpgsqlConnection connection, Guid id, string token)
     {
-        var token = Convert.ToHexString(RandomNumberGenerator.GetBytes(32));
-        await db.Execute("DELETE FROM sessions WHERE expires_at<now()");
-        await db.Execute("INSERT INTO sessions(token_hash,provider_id,expires_at) VALUES($1,$2,now()+interval '30 days')", Hash(token), id);
+        await using var cleanup = Database.Command(connection, "DELETE FROM sessions WHERE expires_at<now()");
+        await cleanup.ExecuteNonQueryAsync();
+        await using var insert = Database.Command(connection,
+            "INSERT INTO sessions(token_hash,provider_id,expires_at) VALUES($1,$2,now()+interval '30 days')", Hash(token), id);
+        await insert.ExecuteNonQueryAsync();
+    }
+    // Expose the token only after the transaction commits.
+    public static string? Deliver(string token, HttpContext context)
+    {
         if (context.Request.Headers["X-Elakar-Client"] == "native") return token;
         context.Response.Cookies.Append(CookieName, token, new CookieOptions
         {

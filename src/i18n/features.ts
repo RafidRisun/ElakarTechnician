@@ -55,6 +55,22 @@ export const featureEn = {
   signupPhotoRetry:
     "Your account is created. Retry the photo upload or skip to your profile.",
   signupSkip: "Skip",
+  otpSignupWithoutPhoto: "Verify and create profile without photo",
+  otpDestination: "Request a verification code by SMS for {phone}.",
+  otpSend: "Send SMS code",
+  otpResend: "Send another code",
+  otpResendWait: "Request another code in {seconds}s",
+  otpCode: "6-digit SMS code",
+  otpSentHelp: "Enter the code from your SMS. It expires in 5 minutes.",
+  otpDeliveryUnknown:
+    "Delivery is uncertain. If a code arrives, enter it here. Otherwise, wait before requesting another.",
+  otpExpiredHelp: "This code has expired. Request another code.",
+  otpVerify: "Verify phone number",
+  otpVerified: "Phone number verified",
+  otpProfileHidden: "Verify your phone number to appear in nearby searches.",
+  otpCheckAccountHelp:
+    "We could not confirm whether your account was created. Sign in with the details you entered to check.",
+  otpCheckAccount: "Sign in to check account",
   loading: "Loading…",
   retry: "Try again",
   save: "Save changes",
@@ -63,10 +79,22 @@ export const featureEn = {
   passwordHint: "10–128 characters",
   approximateArea: "Approximate area",
   areaHint: "Neighborhood and city only",
-  accountNotice:
-    "Your profile is saved. Phone verification and bKash are simulated in this portfolio demo.",
-  recoveryExcluded:
-    "Password recovery is not available in this demo. Keep your password safe.",
+  accountNotice: "Your profile is saved. Phone verification is simulated.",
+  forgotPassword: "Forgot password?",
+  resetPassword: "Reset password",
+  newPassword: "New password",
+  registeredPhone: "Registered phone number",
+  permanentPhone:
+    "Your account is permanently tied to this phone number. Choose a number you can keep.",
+  resetPhoneHelp:
+    "Enter the phone number you registered with. You can only reset your password if you can receive SMS on that number.",
+  resetCodeHelp:
+    "If this number was verified on an account, check your SMS for a code. Enter it within 5 minutes.",
+  recoveryDemo: "SMS password recovery is unavailable in demo mode.",
+  passwordResetComplete:
+    "Password reset. You’ve been signed out on all devices. Sign in with your new password.",
+  passwordResetUncertain:
+    "We couldn’t confirm the reset. Try signing in with your new password. If it doesn’t work, request a new code.",
   locationTitle: "Choose a location",
   useGps: "Use my current location",
   searchPlace: "Search a place",
@@ -117,6 +145,7 @@ export const featureEn = {
   photoPermission: "Allow photo access to choose a profile photo.",
   providerAccount: "Provider account",
   profileSaved: "Profile saved",
+  profileSaving: "Saving…",
   badgeCount: "{count} earned badges",
   noBadges: "No earned badges yet",
   viewFullProfile: "View Full Profile",
@@ -130,7 +159,7 @@ export const featureEn = {
   contentEmptyDetail:
     "Lessons and quizzes have not been added yet. Badge earning will be available once the course is published.",
   learningRules:
-    "Review lessons in order and pass each lesson group's quiz with at least 80%. After all groups pass, simulate a BDT 200 bKash payment per badge.",
+    "Review lessons in order and pass each lesson group's quiz with at least 80%. You can then continue to the badge payment step.",
   courseQuizCount: "{groups} quizzes · {questions} questions in total",
   groupQuizContext:
     "Next quiz: {title} · covers {count} lessons. Pass it before continuing.",
@@ -142,7 +171,7 @@ export const featureEn = {
   groupPassedDetail:
     "Quiz passed! Return to the module to see your progress and continue.",
   courseCompleted:
-    "All course quizzes are passed. Return to your profile to view your badge or complete a pending simulated payment.",
+    "You passed all course quizzes. Return to your profile to see your badge and payment options.",
   reloadCourse: "Reload course",
   lessonCount: "{count} lessons",
   reviewLessons: "Review lessons",
@@ -166,7 +195,7 @@ export const featureBn: Record<keyof typeof featureEn, string> = {
   moduleFundamental: "প্রাথমিক দক্ষতা",
   moduleUnlockTitle: "{module} ব্যাজ আনলক করুন!",
   moduleEarnedTitle: "{module} ব্যাজ আনলক হয়েছে!",
-  moduleProgress: "({percent}%) শেষ হয়েছে।",
+  moduleProgress: "{percent}% শেষ",
   moduleProgressLabel: "মডিউলের অগ্রগতি",
   moduleLessonCount: "{count}টি অধ্যায়",
   moduleQuizCount: "{count}টি কুইজ",
@@ -184,7 +213,7 @@ export const featureBn: Record<keyof typeof featureEn, string> = {
     "ব্যাজের অবস্থা কনফার্ম করা যায়নি। আবার লোড করে চেষ্টা করুন।",
   moduleStartLesson: "অধ্যায় {number} শুরু করুন",
   moduleStartQuiz: "কুইজ {number} শুরু করুন",
-  moduleDone: "সম্পূর্ণ",
+  moduleDone: "শেষ",
   modulePayment: "আপনার ব্যাজ আনলক করুন",
   viewModule: "মডিউল দেখুন",
   presentAddress: "বর্তমান ঠিকানা",
@@ -196,32 +225,63 @@ export const featureBn: Record<keyof typeof featureEn, string> = {
   chooseBirthDate: "তারিখ বেছে নিন",
   confirmDate: "তারিখ কনফার্ম করুন",
   notProvided: "দেওয়া হয়নি",
-  confirmPassword: "পাসওয়ার্ড কনফার্ম করুন",
+  confirmPassword: "পাসওয়ার্ড আবার লিখুন",
   signupContinue: "পরবর্তী",
   signupProgress: "ধাপ {step} / {total}",
-  signupServiceHelp: "আপনি যে সার্ভিসটি দিতে চান তা বেছে নিন।",
+  signupServiceHelp: "আপনি কোন সার্ভিস দেন?",
   signupLocationContinue: "লোকেশন কনফার্ম করে এগিয়ে যান",
   signupPinSelected: "লোকেশন বদলাতে পিন সরান।",
   signupAreaLoading: "আপনার এলাকা খোঁজা হচ্ছে…",
   signupAreaUnavailable:
-    "লোকেশন কনফার্ম করা যায়নি। আবার চেষ্টা করুন অথবা অন্য জায়গায় পিন বসান।",
+    "এই পিনের এলাকার নাম পাওয়া যায়নি। আবার চেষ্টা করুন বা অন্য জায়গায় পিন বসান।",
   signupPhotoTitle: "প্রোফাইলের ছবি যোগ করুন",
-  signupPhotoHelp: "গ্রাহকদের আপনাকে চিনতে সাহায্য করুন।",
+  signupPhotoHelp: "ছবি দিলে গ্রাহক আপনাকে সহজে চিনতে পারবেন। চাইলে পরেও ছবি যোগ করতে পারেন।",
   signupPhotoPreview: "প্রোফাইলের জন্য নির্বাচিত ছবি",
   signupPhotoRetry:
-    "আপনার অ্যাকাউন্ট তৈরি হয়েছে। ছবি আপলোড আবার চেষ্টা করুন অথবা এড়িয়ে গিয়ে প্রোফাইলে যান।",
+    "আপনার অ্যাকাউন্ট তৈরি হয়েছে। আবার ছবি আপলোড করুন, অথবা ছবি ছাড়াই প্রোফাইলে যান।",
   signupSkip: "এড়িয়ে যান",
+  otpSignupWithoutPhoto: "নম্বর যাচাই করে ছবি ছাড়া প্রোফাইল তৈরি করুন",
+  otpDestination: "{phone} নম্বরে এসএমএসে যাচাইয়ের কোড পাঠানো হবে।",
+  otpSend: "এসএমএস কোড পাঠান",
+  otpResend: "আবার কোড পাঠান",
+  otpResendWait: "{seconds} সেকেন্ড পর আবার কোড চাইতে পারবেন",
+  otpCode: "৬ সংখ্যার এসএমএস কোড",
+  otpSentHelp: "এসএমএসে পাওয়া কোডটি লিখুন। কোডের মেয়াদ ৫ মিনিট।",
+  otpDeliveryUnknown:
+    "এসএমএস পৌঁছেছে কি না জানা যায়নি। কোড পেলে এখানে লিখুন। না পেলে কিছুক্ষণ অপেক্ষা করে আবার কোড চান।",
+  otpExpiredHelp: "এই কোডের মেয়াদ শেষ। নতুন কোড চান।",
+  otpVerify: "ফোন নম্বর যাচাই করুন",
+  otpVerified: "ফোন নম্বর যাচাই করা হয়েছে",
+  otpProfileHidden:
+    "কাছাকাছি সার্চে আপনার প্রোফাইল দেখাতে ফোন নম্বর যাচাই করুন।",
+  otpCheckAccountHelp:
+    "অ্যাকাউন্ট তৈরি হয়েছে কি না বোঝা যাচ্ছে না। আপনার নম্বর আর পাসওয়ার্ড দিয়ে সাইন ইন করে দেখুন।",
+  otpCheckAccount: "সাইন ইন করে অ্যাকাউন্ট দেখুন",
   loading: "লোড হচ্ছে…",
   retry: "আবার চেষ্টা করুন",
-  save: "পরিবর্তন সংরক্ষণ করুন",
+  save: "সেভ করুন",
   cancel: "বাতিল",
   password: "পাসওয়ার্ড",
-  passwordHint: "৬-১৮ অক্ষর",
+  passwordHint: "১০–১২৮ অক্ষর",
   approximateArea: "আনুমানিক এলাকা",
   areaHint: "শুধু মহল্লা ও পাড়া",
   accountNotice:
-    "আপনার প্রোফাইল সংরক্ষিত থাকবে। এই পোর্টফোলিও ডেমোতে ফোন যাচাই ও বিকাশ পেমেন্ট অনুকরণ করা হয়।",
-  recoveryExcluded: "এই ডেমোতে পাসওয়ার্ড পুনরুদ্ধার নেই। পাসওয়ার্ড মনে রাখুন।",
+    "আপনার প্রোফাইল সেভ হয়েছে। এই ডেমোতে আসল ফোন নম্বর যাচাই করা হয় না।",
+  forgotPassword: "পাসওয়ার্ড ভুলে গেছেন?",
+  resetPassword: "পাসওয়ার্ড রিসেট করুন",
+  newPassword: "নতুন পাসওয়ার্ড",
+  registeredPhone: "অ্যাকাউন্টের ফোন নম্বর",
+  permanentPhone:
+    "অ্যাকাউন্ট খোলার পর এই ফোন নম্বর আর বদলানো যাবে না। যে নম্বরটি নিজের কাছে রাখবেন সেটি দিন।",
+  resetPhoneHelp:
+    "যে ফোন নম্বর দিয়ে অ্যাকাউন্ট খুলেছিলেন সেটি লিখুন। পাসওয়ার্ড রিসেট করতে সেই নম্বরে এসএমএস পাওয়ার সুযোগ থাকতে হবে।",
+  resetCodeHelp:
+    "এই নম্বরটি কোনো অ্যাকাউন্টে যাচাই করা থাকলে এসএমএসে কোডটি দেখুন। কোড পেলে ৫ মিনিটের মধ্যে লিখুন।",
+  recoveryDemo: "ডেমো মোডে এসএমএস দিয়ে পাসওয়ার্ড রিসেট করা যায় না।",
+  passwordResetComplete:
+    "পাসওয়ার্ড রিসেট হয়েছে। সব ডিভাইস থেকে সাইন আউট করা হয়েছে। নতুন পাসওয়ার্ড দিয়ে সাইন ইন করুন।",
+  passwordResetUncertain:
+    "পাসওয়ার্ড রিসেট হয়েছে কি না জানা যায়নি। নতুন পাসওয়ার্ড দিয়ে সাইন ইন করে দেখুন। সাইন ইন না হলে নতুন কোড চান।",
   locationTitle: "লোকেশন বেছে নিন",
   useGps: "আমার বর্তমান লোকেশন ব্যবহার করুন",
   searchPlace: "লোকেশন সার্চ করুন",
@@ -229,49 +289,50 @@ export const featureBn: Record<keyof typeof featureEn, string> = {
   selectLocation: "আপনার লোকেশন বেছে নিন",
   searchingPlaces: "লোকেশন খোঁজা হচ্ছে…",
   selectLocationHelp:
-    "লোকেশনের নাম লিখুন, বর্তমান লোকেশন ব্যবহার করুন অথবা মানচিত্রে পিন বসান।",
+    "জায়গার নাম লিখে সার্চ করুন, নিজের লোকেশন ব্যবহার করুন বা ম্যাপে পিন বসান।",
   pinSelected: "লোকেশন সিলেক্ট হয়েছে। বদলাতে পিন সরান।",
   placeHint: "এলাকা বা পাড়ার নাম লিখুন",
   confirmLocation: "এই পিন কনফার্ম করুন",
   locationConfirmed: "লোকেশন কনফার্ম হয়েছে",
   locationHelp:
-    "মানচিত্রে চাপ দিন বা পিন সরিয়ে কনফার্ম করুন। বৃত্তটি ঠিক ৫০০ মিটার দেখায়।",
+    "ম্যাপে ট্যাপ করে বা পিন সরিয়ে লোকেশন কনফার্ম করুন। পিন থেকে ৫০০ মিটার পর্যন্ত এলাকা বৃত্তের ভেতরে দেখানো হয়েছে।",
   gpsUnavailable:
-    "জিপিএস পাওয়া যায়নি বা অনুমতি দেওয়া হয়নি। মানচিত্রে লোকেশন বেছে নিন।",
-  publicLocationNote: "গ্রাহক শুধু আনুমানিক এলাকা দেখেন।",
-  noPlaces: "লোকেশন পাওয়া যায়নি। অন্য নাম লিখুন বা মানচিত্রে বেছে নিন।",
+    "বর্তমান লোকেশন পাওয়া যায়নি। ম্যাপে পিন বসিয়ে লোকেশন বেছে নিন।",
+  publicLocationNote: "কাছাকাছি টেকনিশিয়ান খুঁজতে ম্যাপের পিন ব্যবহার করা হয়। গ্রাহক শুধু আপনার এলাকার নাম দেখতে পান।",
+  noPlaces: "জায়গাটি পাওয়া যায়নি। অন্য নামে খুঁজুন বা ম্যাপে পিন বসান।",
   nearbyTitle: "৫০০ মিটারের মধ্যে টেকনিশিয়ান",
   nearbyOrder:
-    "বেশি অর্জিত ব্যাজ আগে, এরপর কাছের জন। অফলাইন থাকলেও প্রোফাইল পাওয়া যায়।",
+    "যাঁর ব্যাজ বেশি, তাঁকে আগে দেখানো হয়। ব্যাজ সমান হলে যিনি কাছে, তাঁকে আগে দেখবেন। টেকনিশিয়ান অফলাইনে থাকলেও তাঁকে খুঁজে পাবেন।",
   noProviders: "৫০০ মিটারের মধ্যে কাউকে পাওয়া যায়নি",
   noProvidersDetail: "অন্য সার্ভিস বা নতুন লোকেশন বেছে নিয়ে আবার চেষ্টা করুন।",
   findNearby: "টেকনিশিয়ান খুঁজুন",
   findCategory: "{category} খুঁজুন",
   changeLocation: "লোকেশন বদলান",
   loadMore: "আরও দেখুন",
-  demoVerification: "ফোন যাচাইয়ের অনুকরণ",
+  demoVerification: "ডেমো ফোন যাচাই",
   verificationExplanation:
-    "এই ডেমো এসএমএস পাঠায় না বা ফোনের মালিকানা যাচাই করে না। অনুকরণ শেষ করলে কাছাকাছি আপনার প্রোফাইল দেখা যাবে।",
-  verifyDemo: "ডেমো যাচাই সম্পন্ন করুন",
-  verifiedDemo: "ফোন যাচাই অনুকরণ করা হয়েছে",
+    "এই ডেমোতে এসএমএস যায় না, নম্বরটি আপনার কি না তাও যাচাই হয় না। এই ধাপ শেষ করলে আশপাশের গ্রাহক আপনার প্রোফাইল খুঁজে পাবেন।",
+  verifyDemo: "ডেমো যাচাই শেষ করুন",
+  verifiedDemo: "ডেমো যাচাই শেষ হয়েছে",
   profileVisible:
-    "সংরক্ষিত লোকেশনের ৫০০ মিটারের মধ্যে আপনার প্রোফাইল খুঁজে পাওয়া যাবে।",
-  profileHidden: "লিস্টে আসতে ফোন যাচাইয়ের অনুকরণ সম্পন্ন করুন।",
-  editProfile: "প্রোফাইল ইডিট",
+    "আপনার দেওয়া লোকেশনের ৫০০ মিটারের মধ্যে কেউ টেকনিশিয়ান খুঁজলে আপনার প্রোফাইল দেখতে পাবেন।",
+  profileHidden: "আশপাশের গ্রাহক যেন আপনাকে খুঁজে পান, সে জন্য ডেমো যাচাই শেষ করুন।",
+  editProfile: "প্রোফাইল এডিট করুন",
   fullProfileTitle: "পুরো প্রোফাইল",
   profilePhotoSaveHelp:
-    "বেছে নেওয়া ছবিটি শুধু প্রিভিউ। প্রোফাইল ও ছবি আপডেট করতে পরিবর্তন সংরক্ষণ করুন।",
+    "এখন ছবির প্রিভিউ দেখছেন। প্রোফাইল আর ছবি আপডেট করতে ‘সেভ করুন’ চাপুন।",
   profilePhotoPartial:
-    "প্রোফাইলের তথ্য সংরক্ষিত হয়েছে, কিন্তু ছবিটি সংরক্ষণ করা যায়নি। আবার সংরক্ষণ করার চেষ্টা করুন।",
-  profileChangeLocation: "লোকেশন পরিবর্তন করুন",
+    "প্রোফাইলের তথ্য সেভ হয়েছে। ছবি আপলোড হয়নি। আবার ‘সেভ করুন’ চাপুন।",
+  profileChangeLocation: "লোকেশন বদলান",
   profileLocationContinue: "এই লোকেশন ব্যবহার করুন",
   addPhoto: "প্রোফাইলের ছবি বেছে নিন",
   photoHint: "জেপিইজি বা পিএনজি, সর্বোচ্চ ৩ এমবি।",
-  photoPermission: "প্রোফাইলের ছবি বাছতে ছবির অনুমতি দিন।",
-  providerAccount: "সার্ভিস প্রদানকারীর অ্যাকাউন্ট",
-  profileSaved: "প্রোফাইল সংরক্ষিত হয়েছে",
+  photoPermission: "প্রোফাইলের ছবি বেছে নিতে গ্যালারি ব্যবহারের অনুমতি দিন।",
+  providerAccount: "টেকনিশিয়ানের অ্যাকাউন্ট",
+  profileSaved: "প্রোফাইল সেভ হয়েছে",
+  profileSaving: "সেভ হচ্ছে…",
   badgeCount: "{count}টি অর্জিত ব্যাজ",
-  noBadges: "এখনো ব্যাজ অর্জিত হয়নি",
+  noBadges: "এখনো কোনো ব্যাজ পাননি",
   viewFullProfile: "পুরো প্রোফাইল দেখুন",
   hideFullProfile: "প্রোফাইল সংক্ষিপ্ত করুন",
   selectedService: "নির্বাচিত সার্ভিস",
@@ -283,38 +344,86 @@ export const featureBn: Record<keyof typeof featureEn, string> = {
   contentEmptyDetail:
     "পাঠ ও কুইজ এখনো যোগ করা হয়নি। কোর্স প্রকাশ হলে ব্যাজ অর্জন করা যাবে।",
   learningRules:
-    "ক্রম অনুযায়ী পাঠ পড়ুন এবং প্রতিটি পাঠগুচ্ছের কুইজে অন্তত ৮০% নম্বর পান। সব কুইজ পাস করার পর প্রতি ব্যাজে ২০০ টাকার বিকাশ পেমেন্টের অনুকরণ সম্পন্ন করুন।",
+    "পাঠগুলো একে একে পড়ুন। প্রতিটি কুইজে অন্তত ৮০% নম্বর পেয়ে পাস করলে ব্যাজের পেমেন্ট করতে পারবেন।",
   courseQuizCount: "{groups}টি কুইজ · মোট {questions}টি প্রশ্ন",
   groupQuizContext:
     "পরের কুইজ: {title} · {count}টি পাঠ নিয়ে। এগোতে এই কুইজ পাস করুন।",
   quizReviewRequired:
-    "কুইজ শুরু করার আগে এই পাঠগুচ্ছের পাঠগুলো ক্রম অনুযায়ী পড়ুন।",
+    "কুইজ শুরু করার আগে এর পাঠগুলো একে একে পড়ুন।",
   groupFailedDetail:
     "অন্তত ৮০% নম্বর প্রয়োজন। আবার চেষ্টা করার আগে এই কুইজের পাঠগুলো পড়ুন।",
   continueLearning: "পরের পাঠ পড়ুন",
   groupPassedDetail:
-    "কুইজে উত্তীর্ণ হয়েছেন! অগ্রগতি দেখতে ও এগিয়ে যেতে মডিউলে ফিরুন।",
+    "কুইজে পাস করেছেন! কতটা শেষ হলো দেখতে আর পরের ধাপে যেতে মডিউলে ফিরুন।",
   courseCompleted:
-    "কোর্সের সব কুইজ পাস করেছেন। ব্যাজ দেখতে বা অসম্পূর্ণ পেমেন্টের অনুকরণ শেষ করতে প্রোফাইলে ফিরুন।",
+    "কোর্সের সব কুইজ পাস করেছেন। ব্যাজ ও পেমেন্টের অপশন দেখতে প্রোফাইলে ফিরুন।",
   reloadCourse: "কোর্স আবার লোড করুন",
   lessonCount: "{count}টি পাঠ",
-  reviewLessons: "পাঠ পর্যালোচনা করুন",
-  quizFailed: "পর্যালোচনা করে আবার চেষ্টা করুন",
+  reviewLessons: "পাঠগুলো আবার পড়ুন",
+  quizFailed: "আবার পড়ে চেষ্টা করুন",
   quizFailedDetail:
-    "অন্তত ৮/১০ নম্বর প্রয়োজন। আবার কুইজ দেওয়ার আগে সব পাঠ পর্যালোচনা করুন।",
-  demoUnlock: "বিকাশ পেমেন্টের অনুকরণ · ২০০ টাকা",
+    "পাস করতে ১০-এর মধ্যে অন্তত ৮ পেতে হবে। আবার কুইজ দেওয়ার আগে সব পাঠ আরেকবার পড়ুন।",
+  demoUnlock: "বিকাশে ডেমো পেমেন্ট · ২০০ টাকা",
   demoPaymentNotice:
-    "শুধু অনুকরণ। আসল পেমেন্ট, বিকাশ অ্যাকাউন্ট, পিন বা ওটিপি লাগবে না।",
-  badgeAwarded: "ব্যাজ অর্জিত হয়েছে",
+    "এটা ডেমো পেমেন্ট। টাকা লাগবে না। বিকাশ অ্যাকাউন্ট, পিন বা ওটিপিও দিতে হবে না।",
+  badgeAwarded: "আপনি ব্যাজ পেয়েছেন",
   badgeAwardedDetail:
-    "ব্যাজ প্রোফাইলে সংরক্ষিত হয়েছে এবং টেকনিশিয়ান লিস্টে অগ্রাধিকার দেয়া যাবে।",
+    "ব্যাজটি এখন আপনার প্রোফাইলে দেখা যাবে। কাছাকাছি টেকনিশিয়ানের তালিকায় আপনার অবস্থান ঠিক করতে এই ব্যাজও ধরা হবে।",
   returnProfile: "প্রোফাইলে ফিরুন",
-  resumePayment: "অসম্পূর্ণ ব্যাজ অর্জন শেষ করুন",
+  resumePayment: "ব্যাজের পেমেন্টে যান",
   quizPass: "আপনি পাস করেছেন!",
   errors: "তথ্য যাচাই করে আবার চেষ্টা করুন।",
   mapAttribution: "লোকেশন সার্চ: Nominatim · © OpenStreetMap contributors",
 };
 export const errorMessages: Record<string, [string, string]> = {
+  otp_code_length: [
+    "Enter all six digits of the code.",
+    "কোডের ৬টি সংখ্যাই লিখুন।",
+  ],
+  otp_invalid: [
+    "The code is incorrect. Check the latest SMS and try again.",
+    "কোডটি ভুল। সর্বশেষ এসএমএস দেখে আবার লিখুন।",
+  ],
+  otp_expired: [
+    "This code has expired. Request another code.",
+    "কোডের মেয়াদ শেষ। নতুন কোড চান।",
+  ],
+  otp_attempts_exhausted: [
+    "Too many incorrect attempts. Request a new code.",
+    "বেশ কয়েকবার ভুল কোড দেওয়া হয়েছে। নতুন কোড চান।",
+  ],
+  otp_required: [
+    "Request an SMS code to verify your phone number.",
+    "ফোন নম্বর যাচাই করতে এসএমএস কোড চান।",
+  ],
+  otp_send_limit: [
+    "The SMS limit has been reached. Try again in 30 minutes.",
+    "এসএমএস পাঠানোর সীমা শেষ হয়েছে। ৩০ মিনিট পর আবার চেষ্টা করুন।",
+  ],
+  otp_cooldown: [
+    "Please wait a minute before requesting another code.",
+    "আরেকটি কোড চাওয়ার আগে এক মিনিট অপেক্ষা করুন।",
+  ],
+  otp_unavailable: [
+    "Phone verification is temporarily unavailable. Try again later.",
+    "ফোন নম্বর যাচাই আপাতত সম্ভব হচ্ছে না। পরে আবার চেষ্টা করুন।",
+  ],
+  otp_delivery_rejected: [
+    "The SMS service could not send the code. Check the phone number and try again later.",
+    "এসএমএস সার্ভিস কোডটি পাঠাতে পারেনি। নম্বরটি দেখে পরে আবার চেষ্টা করুন।",
+  ],
+  otp_send_uncertain: [
+    "The SMS request could not be confirmed. Wait a minute, then request a new code.",
+    "এসএমএসের অনুরোধ কনফার্ম করা যায়নি। এক মিনিট পর নতুন কোড চান।",
+  ],
+  otp_registration_unconfirmed: [
+    "We could not sign in with those details. Check your details or try creating your profile again.",
+    "এই তথ্য দিয়ে সাইন ইন করা যায়নি। তথ্য যাচাই করুন অথবা আবার প্রোফাইল তৈরি করার চেষ্টা করুন।",
+  ],
+  phone_already_verified: [
+    "Your phone number is already verified.",
+    "আপনার ফোন নম্বর আগেই যাচাই করা হয়েছে।",
+  ],
   invalid_present_address: [
     "Enter a present address of 2–500 characters.",
     "২–৫০০ অক্ষরে বর্তমান ঠিকানা লিখুন।",
@@ -334,7 +443,7 @@ export const errorMessages: Record<string, [string, string]> = {
   ],
   photo_permission: [
     "Allow photo access to choose a picture.",
-    "ছবি বেছে নিতে ছবির অনুমতি দিন।",
+    "ছবি বেছে নিতে গ্যালারি ব্যবহারের অনুমতি দিন।",
   ],
   call_unavailable: [
     "No calling app is available. Use the phone number shown on the card.",
@@ -342,7 +451,7 @@ export const errorMessages: Record<string, [string, string]> = {
   ],
   network_error: [
     "Cannot connect. Check your connection and try again.",
-    "সংযোগ পাওয়া যাচ্ছে না। সংযোগ যাচাই করে আবার চেষ্টা করুন।",
+    "সার্ভারে সংযোগ করা যাচ্ছে না। ইন্টারনেট চালু আছে কি না দেখে আবার চেষ্টা করুন।",
   ],
   service_unavailable: [
     "The service is temporarily unavailable.",
@@ -375,7 +484,7 @@ export const errorMessages: Record<string, [string, string]> = {
   ],
   invalid_location: [
     "Select and confirm a map location.",
-    "মানচিত্রে লোকেশন বেছে কনফার্ম করুন।",
+    "ম্যাপে লোকেশন বেছে নিয়ে কনফার্ম করুন।",
   ],
   invalid_service: ["Choose your service.", "আপনার সার্ভিস বেছে নিন।"],
   session_expired: ["Please sign in again.", "আবার সাইন ইন করুন।"],
@@ -389,7 +498,7 @@ export const errorMessages: Record<string, [string, string]> = {
   ],
   quiz_group_required: [
     "Reload the course to open the next lesson group's quiz.",
-    "পরের পাঠগুচ্ছের কুইজ খুলতে কোর্স আবার লোড করুন।",
+    "পরের কুইজ খুলতে কোর্সটি আবার লোড করুন।",
   ],
   quiz_not_passed: [
     "Pass all required quizzes with at least 80% first.",
@@ -398,11 +507,11 @@ export const errorMessages: Record<string, [string, string]> = {
   answer_all: ["Answer every question.", "প্রতিটি প্রশ্নের উত্তর দিন।"],
   rate_limited: [
     "Too many requests. Wait a minute and try again.",
-    "অনেক অনুরোধ হয়েছে। এক মিনিট পর চেষ্টা করুন।",
+    "অনেকবার চেষ্টা করা হয়েছে। এক মিনিট পর আবার চেষ্টা করুন।",
   ],
   geocoding_unavailable: [
     "Place search is unavailable. You can still select on the map.",
-    "লোকেশন খুঁজে পাওয়া যাচ্ছে না। মানচিত্রে বেছে নিতে পারেন।",
+    "এখন জায়গার নাম দিয়ে খোঁজা যাচ্ছে না। ম্যাপে পিন বসিয়ে লোকেশন বেছে নিতে পারেন।",
   ],
   invalid_photo: [
     "Choose a JPEG or PNG image up to 3 MB.",
@@ -419,6 +528,6 @@ export const errorMessages: Record<string, [string, string]> = {
   ],
   demo_disabled: [
     "Demo simulations are disabled on this server.",
-    "এই সার্ভারে ডেমোর অনুকরণ বন্ধ আছে।",
+    "এই সার্ভারে ডেমো মোড বন্ধ আছে।",
   ],
 };

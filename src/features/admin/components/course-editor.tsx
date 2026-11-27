@@ -311,6 +311,7 @@ export function AdminCourseEditor({ id }: { id: string }) {
       title: "",
       titleBn: "",
       lessonIds: unassigned ? [unassigned.id] : [],
+      attemptSize: 5,
       questions: resizeQuestions([], 5),
     };
     change({ ...course, quizzes: [...course.quizzes, item] });
@@ -803,6 +804,7 @@ export function AdminCourseEditor({ id }: { id: string }) {
                 />
               </View>
               <AdminQuizEditor
+                key={quiz.id}
                 quiz={quiz}
                 course={course}
                 disabled={busy}

@@ -14,12 +14,19 @@ database_port = os.environ.get('ELAKAR_TEST_DB_PORT', '55432')
 database = 'elakar_admin_test_' + uuid.uuid4().hex[:12]
 env = {**os.environ, 'PGPASSWORD': password,
        'ConnectionStrings__Database': f'Host=127.0.0.1;Port={database_port};Database={database};Username=elakar;Password={password}',
-       'Cors__Origins__0': 'http://localhost:8082', 'Geocoding__Enabled': 'false'}
+       'Cors__Origins__0': 'http://localhost:8082', 'Geocoding__Enabled': 'false', 'Badges__PaymentMode': 'demo'}
 new_dll = Path(os.environ.get('ELAKAR_TEST_API_DLL', str(api_dir / 'bin/Debug/net10.0/ElakarTechnician.Api.dll')))
 baseline_dll = work / 'pre-migration-api/ElakarTechnician.Api.dll'
 old_dll = Path(os.environ.get('ELAKAR_OLD_API_DLL', str(baseline_dll if baseline_dll.exists() else new_dll)))
 source_path = api_dir / 'Content/courses.json'
-catalog = json.loads(source_path.read_text(encoding='utf-8-sig'))
+shipping_catalog = json.loads(source_path.read_text(encoding='utf-8-sig'))
+# The preserved pre-migration binary understands only the original fixed groups.
+# Reconstruct that archive from the retained original questions for its migration checks.
+catalog = copy.deepcopy(shipping_catalog)
+for course in catalog:
+    for group in course['quizzes']:
+        if 'attemptSize' in group:
+            group['questions'] = group['questions'][:group.pop('attemptSize')]
 test_source = work / (database + '.json')
 credentials = work / (database + '-credentials.txt')
 base = ''
@@ -99,8 +106,12 @@ def stop():
 
 # Order-independent row digests plus counts detect unintended learner-data changes on migration.
 def records():
-    return {table: sql("SELECT coalesce(md5(string_agg(row_to_json(t)::text,E'\\n' ORDER BY row_to_json(t)::text)),''),count(*) FROM " + table + ' t')
-            for table in ['providers', 'sessions', 'lesson_progress', 'quiz_attempts', 'quiz_group_passes', 'earned_badges']}
+    result = {}
+    for table in ['providers', 'sessions', 'lesson_progress', 'quiz_attempts', 'quiz_group_passes', 'earned_badges']:
+        # Compare every pre-existing field, even if the old installation predates migration 009.
+        row = "(to_jsonb(t) - 'phone_verified_at')::text" if table == 'providers' else 'row_to_json(t)::text'
+        result[table] = sql(f"SELECT coalesce(md5(string_agg({row},E'\\n' ORDER BY {row})),''),count(*) FROM {table} t")
+    return result
 
 def register(service, number):
     return post('/auth/register', {'name': 'Admin migration fixture', 'phone': '01700770' + str(number).zfill(3),
@@ -114,8 +125,15 @@ def pass_group(course, group, token):
     boundary = next(i for i, lesson in enumerate(course['lessons']) if lesson['id'] == group['lessonIds'][-1])
     for index in range(public['completed'], boundary + 1):
         post('/courses/' + course['badge'] + '/lessons/' + str(index) + '?revision=' + public['revision'], {}, token)
-    return post('/courses/' + course['badge'] + '/quizzes/' + group['id'],
-                {'answers': [q['answer'] for q in group['questions']], 'revision': public['revision']}, token)
+    path = '/courses/' + course['badge'] + '/quizzes/' + group['id']
+    payload = {'revision': public['revision']}
+    questions = group['questions']
+    if group.get('attemptSize'):
+        draw = post(path + '/draw?revision=' + public['revision'], {}, token)
+        source = {q['questionText']: q for q in questions}
+        questions = [source[q['questionText']] for q in draw['questions']]
+        payload['drawId'] = draw['id']
+    return post(path, {**payload, 'answers': [q['answer'] for q in questions]}, token)
 
 # Read the generated one-time password from its local file without printing the secret itself.
 def secret_from_file():
@@ -173,6 +191,8 @@ def run(browser=False):
         after[c['id']] = c['revision']
         check(before == after, 'all five published revision hashes are identical after migration')
         check(records() == original_records, 'provider/session/progress/attempt/pass/award record hashes unchanged')
+        check(sql('SELECT count(*) FROM providers WHERE phone_verified_at IS NOT NULL') == '0',
+              'migration leaves real phone verification pending on historical accounts')
         current = get('/courses/fundamental', accounts['Electrician']['token'])
         check(current['completed'] == 1 and len(current['passedQuizIds']) == 1, 'existing reviewed lesson and passed group remain complete')
         check(get('/me', accounts['Electrician']['token'])['badges'] == ['safety'], 'existing badge award remains earned')
@@ -249,10 +269,16 @@ def run(browser=False):
             malformed['lessons'][0]['blocks'] = [{'type': kind}]
             request('/admin/courses/' + draft['id'], 'PUT', {'course': malformed, 'version': created_draft['version']}, token, status=400)
         check(True, 'draft save rejects missing list/table arrays that would crash the editor')
-        complete = copy.deepcopy(safety_source)
+        complete = copy.deepcopy(next(c for c in shipping_catalog if c['id'] == 'common-safety'))
         complete['id'] = draft['id']
         complete['service'] = draft['service']
+        bank = [question for group in complete['quizzes'] for question in group['questions']]
+        complete['quizzes'][0]['questions'] = bank
+        complete['quizzes'][0]['attemptSize'] = 5
         saved = request('/admin/courses/' + draft['id'], 'PUT', {'course': complete, 'version': created_draft['version']}, token)[0]
+        stored_group = get('/admin/courses/' + draft['id'], token)['course']['quizzes'][0]
+        check(len(bank) == 30 and stored_group['attemptSize'] == 5 and stored_group['questions'] == bank,
+              'admin saves a five-question draw from a bank of 30')
         request('/admin/courses/' + draft['id'], 'PUT', {'course': complete, 'version': created_draft['version']}, token, status=409)
         post('/admin/courses/' + draft['id'] + '/publish', {'version': created_draft['version']}, token, status=409)
         check(True, 'stale save and stale publish cannot overwrite a newer draft')
@@ -267,13 +293,19 @@ def run(browser=False):
         tv_course = get('/courses/safety', accounts['TV Mechanic']['token'])
         check(tv_course['id'] == complete['id'] and tv_course['revision'] == published['publishedRevision'], 'published database content appears immediately without restarting API')
         attempt = pass_group(complete, complete['quizzes'][0], accounts['TV Mechanic']['token'])
+        check(attempt['total'] == 5 and attempt['score'] == 5, 'learner is graded on exactly five drawn questions')
         edited = copy.deepcopy(complete)
-        edited['title'] += ' updated'
+        edited['quizzes'][0]['attemptSize'] = 7
         saved = request('/admin/courses/' + draft['id'], 'PUT', {'course': edited, 'version': published['version']}, token)[0]
         check(get('/courses/safety', accounts['TV Mechanic']['token'])['revision'] == published['publishedRevision'], 'editing a published draft leaves learner version intact')
         published = post('/admin/courses/' + draft['id'] + '/publish', {'version': saved['version']}, token)
         current = get('/courses/safety', accounts['TV Mechanic']['token'])
         check(current['revision'] != tv_course['revision'] and current['completed'] == 0 and current['passedQuizIds'] == [], 'changed publication uses independent revision progress')
+        changed_group = get('/admin/courses/' + draft['id'], token)['course']['quizzes'][0]
+        check(changed_group['questions'] == bank and current['quizzes'][0]['attemptSize'] == 7,
+              'publishing a new draw count preserves all 30 bank questions')
+        changed_attempt = pass_group(edited, edited['quizzes'][0], accounts['TV Mechanic']['token'])
+        check(changed_attempt['score'] == changed_attempt['total'] == 7, 'learner receives the updated seven-question draw')
         post('/courses/safety/quizzes/' + complete['quizzes'][0]['id'], {'answers': [0] * 5, 'revision': tv_course['revision']}, accounts['TV Mechanic']['token'], status=409)
         check(get('/attempts/' + attempt['id'], accounts['TV Mechanic']['token'])['passed'], 'older passing attempt remains stored after publication')
 
@@ -300,7 +332,9 @@ def run(browser=False):
         test_source.write_text('invalid ignored after initial import', encoding='utf-8')
         start(new_dll, 5102)
         token = post('/admin/login', {'username': 'editor', 'password': 'Admin-UI-test-only!234'})['token']
-        check(get('/health')['courseCount'] == 6 and get('/admin/courses/' + draft['id'], token)['course']['title'] == edited['title'], 'restart reads database and never overwrites edits from bootstrap JSON')
+        restored = get('/admin/courses/' + draft['id'], token)['course']['quizzes'][0]
+        check(get('/health')['courseCount'] == 6 and restored['attemptSize'] == 7 and restored['questions'] == bank,
+              'restart retains the configured draw size and all bank questions from the database')
         check(get('/courses/fundamental', accounts['Electrician']['token'])['revision'] == before['fundamental-electrician'], 'untouched source course still retains original revision')
         post('/admin/logout', {}, token, status=204)
         get('/admin/session', token, status=401)

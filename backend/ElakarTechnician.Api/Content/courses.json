@@ -318,8 +318,94 @@
               "কাছের যন্ত্র থেমে গেলে নিরাপদ"
             ],
             "answer": 1
+          },
+          {
+            "questionText": "A customer shows you a blank AC display. What further preparation does internal service require?",
+            "questionBn": "এসি বন্ধ করে গ্রাহক নিভে থাকা ডিসপ্লে দেখালেন। ভেতরে কাজের আগে আর কী করতে হবে?",
+            "options": [
+              "Have a competent person securely isolate all relevant supplies and verify safety",
+              "Rely on the remote's off symbol",
+              "Assume the last user disconnected every supply",
+              "Check only that the display is dark"
+            ],
+            "optionsBn": [
+              "দক্ষ ব্যক্তিকে দিয়ে সংশ্লিষ্ট সব সরবরাহ নিরাপদে বিচ্ছিন্ন ও নিরাপত্তা যাচাই করাতে হবে",
+              "রিমোটের বন্ধ চিহ্নের ওপর নির্ভর করতে হবে",
+              "শেষ ব্যবহারকারী সব সরবরাহ বিচ্ছিন্ন করেছেন ধরে নিতে হবে",
+              "শুধু ডিসপ্লে অন্ধকার কি না দেখতে হবে"
+            ],
+            "answer": 0
+          },
+          {
+            "questionText": "Which tool and verification method belong in a competent person's safe-isolation procedure?",
+            "questionBn": "দক্ষ ব্যক্তি নিরাপদে সরবরাহ বিচ্ছিন্ন করার সময় কোন যন্ত্র ও যাচাইপদ্ধতি ব্যবহার করবেন?",
+            "options": [
+              "An ordinary multimeter instead of a proving-dead detector",
+              "A suitable two-pole voltage detector or purpose-made test lamp, verified before and after",
+              "A neon screwdriver alone",
+              "A non-contact indicator alone"
+            ],
+            "optionsBn": [
+              "ভোল্টেজ নেই যাচাইয়ের ডিটেক্টরের বদলে সাধারণ মাল্টিমিটার",
+              "উপযুক্ত টু-পোল ভোল্টেজ ডিটেক্টর বা নির্দিষ্ট টেস্ট ল্যাম্প, যার কার্যকারিতা আগে ও পরে যাচাই করা হয়েছে",
+              "শুধু নিয়ন টেস্টার স্ক্রু ড্রাইভার",
+              "শুধু স্পর্শবিহীন ভোল্টেজ নির্দেশক"
+            ],
+            "answer": 1
+          },
+          {
+            "questionText": "Someone labels a wire “safe” after checking only with a neon pen. What can you conclude?",
+            "questionBn": "শুধু নিয়ন টেস্টার দিয়ে দেখে একটি তারে ‘নিরাপদ’ লেখা হয়েছে। এ থেকে কী বোঝা যায়?",
+            "options": [
+              "The building has no other power source",
+              "It does not establish safety; keep treating the wire as live until proper isolation and proving dead",
+              "The wire is definitely neutral",
+              "The wire is safe because no light appeared"
+            ],
+            "optionsBn": [
+              "ভবনে অন্য কোনো বিদ্যুৎ উৎস নেই",
+              "নিরাপত্তা নিশ্চিত হয় না; যথাযথ বিচ্ছিন্নকরণ ও ভোল্টেজ নেই যাচাই না হওয়া পর্যন্ত তারটি বিদ্যুৎবাহী ধরে নিতে হবে",
+              "তারটি অবশ্যই নিউট্রাল",
+              "আলো না জ্বললে তারটি নিরাপদ"
+            ],
+            "answer": 1
+          },
+          {
+            "questionText": "Another worker might restore power while a panel is open. Which precaution addresses that risk?",
+            "questionBn": "প্যানেল খোলা অবস্থায় অন্য কেউ বিদ্যুৎ চালু করতে পারেন। এই ঝুঁকি কীভাবে নিয়ন্ত্রণ করতে হবে?",
+            "options": [
+              "A verbal promise alone",
+              "Suitable secured isolation, control of reconnection and warning notices",
+              "A quiet appliance",
+              "An off label on the remote"
+            ],
+            "optionsBn": [
+              "শুধু মৌখিক আশ্বাস",
+              "উপযুক্তভাবে সুরক্ষিত বিচ্ছিন্নকরণ, পুনঃসংযোগের নিয়ন্ত্রণ ও সতর্কবার্তা",
+              "যন্ত্রে শব্দ না থাকা",
+              "রিমোটে বন্ধ লেখা থাকা"
+            ],
+            "answer": 1
+          },
+          {
+            "questionText": "A replacement cable has a blue core. What assumption is safe before its identity and isolation are verified?",
+            "questionBn": "নতুন কেবলে একটি নীল তার আছে। পরিচয় ও বিচ্ছিন্নতা যাচাইয়ের আগে তারটিকে কীভাবে বিবেচনা করবেন?",
+            "options": [
+              "As safe if the wall switch is off",
+              "As safe if nearby equipment has stopped",
+              "As safe because the colour matches",
+              "As live until correctly isolated and proved dead"
+            ],
+            "optionsBn": [
+              "দেয়ালের সুইচ বন্ধ থাকলে নিরাপদ",
+              "কাছের যন্ত্র থেমে গেলে নিরাপদ",
+              "রং মিলেছে বলে নিরাপদ",
+              "সঠিকভাবে বিচ্ছিন্ন করে ভোল্টেজ নেই নিশ্চিত না হওয়া পর্যন্ত বিদ্যুৎবাহী"
+            ],
+            "answer": 3
           }
-        ]
+        ],
+        "attemptSize": 5
       },
       {
         "id": "safe-tools-and-earthing-check",
@@ -413,8 +499,94 @@
               "উপযুক্ত রেটিংয়ের অক্ষত লিড"
             ],
             "answer": 2
+          },
+          {
+            "questionText": "A probe's outer insulation splits near the handle during inspection. What should its user do?",
+            "questionBn": "পরীক্ষার সময় প্রোবের হাতলের কাছে ইনসুলেশন ফাটা দেখা গেল। ব্যবহারকারী কী করবেন?",
+            "options": [
+              "Use it only for short jobs",
+              "Remove it from use and arrange a suitable undamaged replacement",
+              "Ignore it if the room is dry",
+              "Keep it because the display works"
+            ],
+            "optionsBn": [
+              "শুধু অল্প সময়ের কাজে ব্যবহার করা",
+              "ব্যবহার থেকে সরিয়ে উপযুক্ত অক্ষত লিডের ব্যবস্থা করা",
+              "ঘর শুকনো হলে উপেক্ষা করা",
+              "ডিসপ্লে কাজ করছে বলে রেখে দেওয়া"
+            ],
+            "answer": 1
+          },
+          {
+            "questionText": "A colleague has changed the meter settings since the last reading. What checks precede the next permitted measurement?",
+            "questionBn": "শেষ রিডিংয়ের পর সহকর্মী মিটারের সেটিং বদলেছেন। পরবর্তী অনুমোদিত পরিমাপের আগে কী যাচাই করতে হবে?",
+            "options": [
+              "Only whether a continuity beep is audible",
+              "Only the colour of the case",
+              "Condition, CAT and voltage ratings, function, range and lead sockets against the instructions",
+              "Only the battery symbol"
+            ],
+            "optionsBn": [
+              "শুধু কন্টিনিউটির বিপ শব্দ শোনা যায় কি না",
+              "শুধু যন্ত্রের খোলসের রং",
+              "নির্দেশিকা অনুযায়ী অবস্থা, CAT ও ভোল্টেজ রেটিং, ফাংশন, রেঞ্জ এবং লিডের সকেট",
+              "শুধু ব্যাটারির চিহ্ন"
+            ],
+            "answer": 2
+          },
+          {
+            "questionText": "When is it appropriate to switch to the ohms function to check an appliance conductor?",
+            "questionBn": "যন্ত্রের একটি তার পরীক্ষা করতে কখন মিটার ওহম মোডে ব্যবহার করা যায়?",
+            "options": [
+              "After isolation, proving dead and safe control of stored energy",
+              "Whenever the appliance appears off",
+              "Whenever the meter is new",
+              "After the remote shows standby"
+            ],
+            "optionsBn": [
+              "সরবরাহ বিচ্ছিন্ন, ভোল্টেজ নেই যাচাই ও সঞ্চিত শক্তি নিরাপদে নিয়ন্ত্রণের পর",
+              "যখনই যন্ত্র বন্ধ মনে হয়",
+              "যখনই মিটার নতুন হয়",
+              "রিমোটে স্ট্যান্ডবাই দেখানোর পর"
+            ],
+            "answer": 0
+          },
+          {
+            "questionText": "Two appliances have different earthing requirements. What information should guide the technician?",
+            "questionBn": "দুটি যন্ত্রের আর্থিংয়ের নিয়ম আলাদা। কোন তথ্য অনুযায়ী কাজ করবেন?",
+            "options": [
+              "Preserve required earthing; identify Class II equipment from its markings and instructions",
+              "A quiet appliance proves that its earth is sound",
+              "Plug shape alone is enough to identify every protection class",
+              "Every appliance has exactly the same earthing arrangement"
+            ],
+            "optionsBn": [
+              "প্রয়োজনীয় আর্থিং অক্ষুণ্ণ রাখতে হবে; চিহ্ন ও নির্দেশিকা দেখে ক্লাস টু যন্ত্র শনাক্ত করতে হবে",
+              "যন্ত্রে শব্দ না থাকলে আর্থ ঠিক আছে প্রমাণ হয়",
+              "সব সুরক্ষা শ্রেণি চেনার জন্য শুধু প্লাগের আকৃতিই যথেষ্ট",
+              "সব যন্ত্রে আর্থিংয়ের ব্যবস্থা হুবহু একই"
+            ],
+            "answer": 0
+          },
+          {
+            "questionText": "Which observation at a workbench calls for correcting the setup before energizing equipment?",
+            "questionBn": "ওয়ার্কবেঞ্চে কোন অবস্থা দেখলে বিদ্যুৎ দেওয়ার আগে তা ঠিক করতে হবে?",
+            "options": [
+              "A wet work area, loose termination or exposed copper outside a terminal",
+              "Undamaged leads with appropriate ratings",
+              "An intact protective cover",
+              "The correct manufacturer's manual is available"
+            ],
+            "optionsBn": [
+              "ভেজা কাজের স্থান, ঢিলা সংযোগ বা টার্মিনালের বাইরে খোলা তামা",
+              "উপযুক্ত রেটিংয়ের অক্ষত লিড",
+              "অক্ষত সুরক্ষামূলক ঢাকনা",
+              "প্রস্তুতকারকের সঠিক নির্দেশিকা পাওয়া যাচ্ছে"
+            ],
+            "answer": 0
           }
-        ]
+        ],
+        "attemptSize": 5
       },
       {
         "id": "appliance-and-worksite-safety-check",
@@ -508,8 +680,94 @@
               "কাজ থামানো, আগুন বা স্ফুলিঙ্গের উৎস এড়িয়ে প্রস্তুতকারকের পদ্ধতি মানা এবং ওই রেফ্রিজারেন্টে প্রশিক্ষিত টেকনিশিয়ানের কাছে দেওয়া"
             ],
             "answer": 3
+          },
+          {
+            "questionText": "The customer unplugged a television yesterday. How should a technician decide whether its internal circuits are safe to handle?",
+            "questionBn": "গ্রাহক গতকাল টিভির প্লাগ খুলেছেন। ভেতরের সার্কিট ধরার জন্য নিরাপদ কি না কীভাবে নির্ধারণ করবেন?",
+            "options": [
+              "Use the dark screen as confirmation",
+              "Use the remote's off indication as confirmation",
+              "A competent person follows the exact model procedure and verifies safety with suitable equipment",
+              "Assume waiting alone has made every capacitor safe"
+            ],
+            "optionsBn": [
+              "অন্ধকার পর্দাকে প্রমাণ হিসেবে ধরা",
+              "রিমোটের বন্ধ চিহ্নকে প্রমাণ হিসেবে ধরা",
+              "দক্ষ ব্যক্তি নির্দিষ্ট মডেলের পদ্ধতি মেনে উপযুক্ত যন্ত্র দিয়ে নিরাপত্তা যাচাই করেন",
+              "শুধু অপেক্ষা করলেই সব ক্যাপাসিটর নিরাপদ হয়েছে ধরে নেওয়া"
+            ],
+            "answer": 2
+          },
+          {
+            "questionText": "A trainee proposes touching an exposed live circuit because an RCD is fitted. Which response is correct?",
+            "questionBn": "আরসিডি আছে বলে একজন শিক্ষানবিশ খোলা বিদ্যুৎবাহী সার্কিট ছুঁতে চান। কোন উত্তরটি সঠিক?",
+            "options": [
+              "They remove every source of stored charge",
+              "They replace the need for competent safe isolation",
+              "Either guarantees protection against every shock",
+              "Neither makes exposed live work safe; this course does not teach it"
+            ],
+            "optionsBn": [
+              "এগুলো সঞ্চিত চার্জের সব উৎস দূর করে",
+              "এগুলো দক্ষ ব্যক্তির নিরাপদ বিচ্ছিন্নকরণের প্রয়োজন দূর করে",
+              "যেকোনো একটি সব ধরনের বৈদ্যুতিক আঘাত থেকে সুরক্ষা নিশ্চিত করে",
+              "কোনোটিই উন্মুক্ত বিদ্যুৎবাহী অংশে কাজ নিরাপদ করে না; এই কোর্সে তা শেখানো হয় না"
+            ],
+            "answer": 3
+          },
+          {
+            "questionText": "A heavier ceiling fan and a high outdoor unit need installation. What governs the choice of mounting and access arrangements?",
+            "questionBn": "ভারী সিলিং ফ্যান ও উঁচুতে আউটডোর ইউনিট বসাতে হবে। মাউন্ট ও সেখানে পৌঁছানোর ব্যবস্থা কী অনুযায়ী বাছবেন?",
+            "options": [
+              "The convenience of the nearest furniture",
+              "The model's structural, load and clearance instructions, plus suitable safe access equipment",
+              "One universal weight limit for every fan",
+              "One universal mounting height for every model"
+            ],
+            "optionsBn": [
+              "কাছের আসবাব ব্যবহার করার সুবিধা",
+              "মডেলের কাঠামো, ভার ও ফাঁকসংক্রান্ত নির্দেশনা এবং নিরাপদ ওঠানামার উপযুক্ত সরঞ্জাম",
+              "সব ফ্যানের জন্য একই ওজনসীমা",
+              "সব মডেলের জন্য একই উচ্চতা"
+            ],
+            "answer": 1
+          },
+          {
+            "questionText": "A large replacement screen flexes when lifted at one corner. How should the team move it?",
+            "questionBn": "বড় স্ক্রিনটি এক কোণ ধরে তুললে বেঁকে যায়। দলটি কীভাবে সেটি সরাবে?",
+            "options": [
+              "Assume all panel sizes need the same handling",
+              "Follow the model instructions, support it properly and arrange assistance when needed",
+              "Balance a large unit while doing other work",
+              "Use the screen as a support surface"
+            ],
+            "optionsBn": [
+              "সব আকারের প্যানেল একইভাবে ধরতে হয় ধরে নিয়ে",
+              "মডেলের নির্দেশনা মেনে, যথাযথ অবলম্বন দিয়ে এবং প্রয়োজন হলে সহায়তার ব্যবস্থা করে",
+              "অন্য কাজ করার সময় বড় যন্ত্রটির ভারসাম্য ধরে রেখে",
+              "পর্দাকে ভার রাখার পৃষ্ঠ হিসেবে ব্যবহার করে"
+            ],
+            "answer": 1
+          },
+          {
+            "questionText": "A refrigerator tube appears damaged during inspection. What should happen before more work is attempted?",
+            "questionBn": "পরিদর্শনে ফ্রিজের একটি পাইপ ক্ষতিগ্রস্ত মনে হলো। কাজ এগোনোর আগে কী করতে হবে?",
+            "options": [
+              "Continue because electrical power is off",
+              "Stop, avoid ignition sources, follow the manufacturer's procedure and refer to a technician trained for that refrigerant",
+              "Assume all refrigerants are nonflammable",
+              "Identify it only by the appliance's colour"
+            ],
+            "optionsBn": [
+              "বিদ্যুৎ বন্ধ আছে বলে কাজ চালিয়ে যাওয়া",
+              "কাজ থামানো, আগুন বা স্ফুলিঙ্গের উৎস এড়িয়ে প্রস্তুতকারকের পদ্ধতি মানা এবং ওই রেফ্রিজারেন্টে প্রশিক্ষিত টেকনিশিয়ানের কাছে দেওয়া",
+              "সব রেফ্রিজারেন্ট অদাহ্য ধরে নেওয়া",
+              "শুধু যন্ত্রের রং দিয়ে রেফ্রিজারেন্ট শনাক্ত করা"
+            ],
+            "answer": 1
           }
-        ]
+        ],
+        "attemptSize": 5
       }
     ]
   },
@@ -1348,8 +1606,179 @@
               "বাদামি ও নীল ফেজে; সবুজ-হলুদ ঐচ্ছিক।"
             ],
             "answer": 1
+          },
+          {
+            "questionText": "Two people get different indications from the same single-pole neon tester. Which feature of its operation explains this?",
+            "questionBn": "একই এক-পোল নিয়ন টেস্টারে দুই ব্যক্তি ভিন্ন সংকেত পেলেন। এর কোন বৈশিষ্ট্য এই পার্থক্য ব্যাখ্যা করে?",
+            "options": [
+              "Its indication depends on a tiny current path involving the user's body and earth coupling; it cannot prove dead.",
+              "It resets an internal fuse.",
+              "It manually brightens a lamp independently of the circuit.",
+              "It prevents the tool falling."
+            ],
+            "optionsBn": [
+              "এর সংকেত শরীর ও আর্থ কাপলিংয়ের মাধ্যমে অতি ক্ষুদ্র কারেন্টের ওপর নির্ভর করে; এটি ভোল্টেজ নেই প্রমাণ করতে পারে না।",
+              "এটি ভেতরের ফিউজ রিসেট করে।",
+              "এটি সার্কিট ছাড়াই হাতে বাতির আলো বাড়ায়।",
+              "এটি যন্ত্র পড়ে যাওয়া ঠেকায়।"
+            ],
+            "answer": 0
+          },
+          {
+            "questionText": "An apprentice suggests removing insulating boots to make a neon tester light. How should the supervisor respond?",
+            "questionBn": "নিয়ন টেস্টার জ্বালাতে একজন শিক্ষানবিশ ইনসুলেটিং বুট খুলতে চাইছেন। তত্ত্বাবধায়ক কী করবেন?",
+            "options": [
+              "Stop; do not create a body-to-earth path. Have a competent person use suitable, verified equipment and secure isolation/proving dead before work.",
+              "Wet the tester to improve contact.",
+              "Remove the insulating footwear to improve the indication.",
+              "Touch the exposed probe tip."
+            ],
+            "optionsBn": [
+              "থামা; শরীর থেকে আর্থের পথ তৈরি না করা। কাজের আগে দক্ষ ব্যক্তিকে উপযুক্ত পরীক্ষিত যন্ত্রে সুরক্ষিত বিচ্ছিন্নকরণ ও ভোল্টেজ নেই যাচাই করতে দেওয়া।",
+              "সংযোগ ভালো করতে টেস্টার ভেজানো।",
+              "সংকেত বাড়াতে নিরোধক জুতা খুলে ফেলা।",
+              "খোলা প্রোবের মাথা স্পর্শ করা।"
+            ],
+            "answer": 0
+          },
+          {
+            "questionText": "A customer says a tester glows against the metal cover of an appliance. What does this call for?",
+            "questionBn": "গ্রাহক জানালেন, যন্ত্রের ধাতব ঢাকনায় টেস্টার জ্বলে। এ অবস্থায় কী করা উচিত?",
+            "options": [
+              "Proof the tester is broken.",
+              "Proof the appliance works perfectly.",
+              "A possible dangerous live-casing fault: stop use and arrange safe isolation and competent assessment.",
+              "Proof of good earthing."
+            ],
+            "optionsBn": [
+              "টেস্টার নষ্ট হওয়ার প্রমাণ।",
+              "যন্ত্র নিখুঁতভাবে চলছে—এর প্রমাণ।",
+              "খোলস বিদ্যুৎবাহী হওয়ার বিপজ্জনক ত্রুটির সম্ভাবনা: ব্যবহার বন্ধ করে নিরাপদ বিচ্ছিন্নকরণ ও দক্ষ পরীক্ষা করানো।",
+              "ভালো আর্থিংয়ের প্রমাণ।"
+            ],
+            "answer": 2
+          },
+          {
+            "questionText": "A technician is selecting a meter for a permitted AC voltage check. Which combination suits the task?",
+            "questionBn": "অনুমোদিত এসি ভোল্টেজ পরিমাপের জন্য মিটার বাছতে কোন বিষয়গুলো মিলতে হবে?",
+            "options": [
+              "AC voltage with a suitable range, CAT/voltage-rated meter and leads, and correct input sockets for that location.",
+              "Resistance at 200 kΩ.",
+              "Continuity/beeper mode.",
+              "DC voltage at 20 V."
+            ],
+            "optionsBn": [
+              "উপযুক্ত রেঞ্জ, স্থান অনুযায়ী CAT/ভোল্টেজ রেটিংয়ের মিটার ও লিড এবং সঠিক ইনপুট সকেটসহ AC ভোল্টেজ মোড।",
+              "২০০ কিলোওহমের রোধ মোড।",
+              "কন্টিনিউটি বা বিপ মোড।",
+              "২০ ভোল্টের DC ভোল্টেজ মোড।"
+            ],
+            "answer": 0
+          },
+          {
+            "questionText": "Which socket on the illustrated meter is the common return for the probes?",
+            "questionBn": "চিত্রের মিটারে প্রোবের কমন সংযোগ কোন সকেটে হয়?",
+            "options": [
+              "COM (common) input, following the model instructions.",
+              "Any input is equivalent.",
+              "VΩmA input.",
+              "10 A input."
+            ],
+            "optionsBn": [
+              "মডেলের নির্দেশনা অনুযায়ী COM বা কমন ইনপুট।",
+              "যেকোনো ইনপুট একই।",
+              "VΩmA ইনপুট।",
+              "১০ অ্যাম্পিয়ার ইনপুট।"
+            ],
+            "answer": 0
+          },
+          {
+            "questionText": "A disconnected and verified-safe conductor may be broken inside its sleeve. Which meter function tests whether the path is continuous?",
+            "questionBn": "বিচ্ছিন্ন ও নিরাপদ বলে যাচাই করা তারটি আবরণের ভেতরে ছেঁড়া হতে পারে। পথটি অটুট কি না মিটারের কোন ফাংশনে বোঝা যায়?",
+            "options": [
+              "Ampere/current mode.",
+              "AC voltage.",
+              "Continuity/beeper test.",
+              "DC voltage."
+            ],
+            "optionsBn": [
+              "অ্যাম্পিয়ার বা কারেন্ট মোড।",
+              "AC ভোল্টেজ।",
+              "কন্টিনিউটি বা বিপ পরীক্ষা।",
+              "DC ভোল্টেজ।"
+            ],
+            "answer": 2
+          },
+          {
+            "questionText": "On a drawing using the lesson's modern colour scheme, which colour marks the intended live core?",
+            "questionBn": "পাঠের আধুনিক রঙের নিয়ম অনুসরণ করা চিত্রে ফেজ তার কোন রঙে দেখানো হয়?",
+            "options": [
+              "Green-and-yellow.",
+              "Brown.",
+              "Black.",
+              "Blue."
+            ],
+            "optionsBn": [
+              "সবুজ-হলুদ।",
+              "বাদামি।",
+              "কালো।",
+              "নীল।"
+            ],
+            "answer": 1
+          },
+          {
+            "questionText": "What safety function would be lost if the protective-earth path to a Class I enclosure were interrupted?",
+            "questionBn": "ক্লাস ওয়ান যন্ত্রের আবরণের সুরক্ষা আর্থের পথ বিচ্ছিন্ন হলে কোন সুরক্ষা হারাবে?",
+            "options": [
+              "Provide a protective fault-current path that helps the designed protective system disconnect as required; it does not guarantee every breaker trips.",
+              "Reduce the electricity bill.",
+              "Carry normal supply current to a lamp.",
+              "Provide the normal load return."
+            ],
+            "optionsBn": [
+              "ত্রুটির কারেন্টের সুরক্ষা পথ দিয়ে নকশা অনুযায়ী প্রয়োজনীয় বিচ্ছিন্নকরণে সহায়তা করা; এতে সব ব্রেকার ট্রিপ করার নিশ্চয়তা নেই।",
+              "বিদ্যুতের বিল কমানো।",
+              "বাতিতে স্বাভাবিক সরবরাহ কারেন্ট নেওয়া।",
+              "লোডের স্বাভাবিক ফেরত পথ দেওয়া।"
+            ],
+            "answer": 0
+          },
+          {
+            "questionText": "A report lists only a low neutral-to-earth voltage. Is that sufficient evidence to certify the earthing or declare the circuit dead?",
+            "questionBn": "প্রতিবেদনে শুধু নিউট্রাল ও আর্থের মধ্যে কম ভোল্টেজ লেখা। এ থেকে আর্থিং ঠিক বা সার্কিট বিদ্যুৎমুক্ত বলে কী সিদ্ধান্ত নেওয়া যায়?",
+            "options": [
+              "The protective earth must be disconnected.",
+              "The installation must be 230 V and correctly wired.",
+              "Neither a healthy earth connection nor safe isolation; suitable installation tests and competent interpretation are needed.",
+              "The circuit must be a 110 V system."
+            ],
+            "optionsBn": [
+              "সুরক্ষা আর্থ অবশ্যই বিচ্ছিন্ন।",
+              "স্থাপনা অবশ্যই ২৩০ ভোল্ট এবং সঠিকভাবে সংযুক্ত।",
+              "ভালো আর্থ সংযোগ বা নিরাপদ বিচ্ছিন্নকরণ কোনোটিই নয়; উপযুক্ত স্থাপনা পরীক্ষা ও দক্ষ ব্যক্তির ব্যাখ্যা প্রয়োজন।",
+              "সার্কিট অবশ্যই ১১০ ভোল্টের ব্যবস্থা।"
+            ],
+            "answer": 2
+          },
+          {
+            "questionText": "Which terminal assignment should a competent installer confirm against the diagram for the three positively identified cores in this example?",
+            "questionBn": "উদাহরণের তিনটি তার শনাক্ত করার পর দক্ষ ইনস্টলার চিত্রের সঙ্গে কোন টার্মিনাল বিন্যাস মিলিয়ে নেবেন?",
+            "options": [
+              "Brown to the specified phase terminal, blue to neutral and green-and-yellow to protective earth, following the exact model diagram.",
+              "All conductors share one terminal.",
+              "Brown and blue to phase; green-and-yellow is optional.",
+              "Brown to earth, blue to phase, green-and-yellow to neutral."
+            ],
+            "optionsBn": [
+              "নির্দিষ্ট মডেলের চিত্র অনুযায়ী বাদামি নির্ধারিত ফেজে, নীল নিউট্রালে ও সবুজ-হলুদ সুরক্ষা আর্থে।",
+              "সব তার একই টার্মিনালে।",
+              "বাদামি ও নীল ফেজে; সবুজ-হলুদ ঐচ্ছিক।",
+              "বাদামি আর্থে, নীল ফেজে, সবুজ-হলুদ নিউট্রালে।"
+            ],
+            "answer": 0
           }
-        ]
+        ],
+        "attemptSize": 10
       },
       {
         "id": "electrician-switch-socket-board-check",
@@ -1529,8 +1958,179 @@
               "বিদ্যুৎ থাকা অবস্থায় ফিউজ খোলা।"
             ],
             "answer": 1
+          },
+          {
+            "questionText": "When reading this combined switch/socket diagram, which label denotes the switched side rather than the incoming feed?",
+            "questionBn": "পাঠের সুইচ-সকেটের চিত্রে ইনপুটের বদলে সুইচের আউটপুট কোন লেবেলে দেখানো হয়েছে?",
+            "options": [
+              "L2, as labelled in this example's diagram.",
+              "N.",
+              "E.",
+              "L1."
+            ],
+            "optionsBn": [
+              "এই উদাহরণের চিত্রে চিহ্নিত L2 টার্মিনাল।",
+              "N টার্মিনাল।",
+              "E টার্মিনাল।",
+              "L1 টার্মিনাল।"
+            ],
+            "answer": 0
+          },
+          {
+            "questionText": "In a diagram review, the switch cannot interrupt the socket supply. Which connection would explain that?",
+            "questionBn": "চিত্র পর্যালোচনায় দেখা গেল সুইচটি সকেটের সরবরাহ বিচ্ছিন্ন করতে পারছে না। কোন সংযোগে এমন হতে পারে?",
+            "options": [
+              "Earth is connected to L1.",
+              "The fuse is blown.",
+              "The neutral is missing.",
+              "Incoming phase was connected directly to socket L, bypassing the intended switch."
+            ],
+            "optionsBn": [
+              "আর্থ L1-এ যুক্ত।",
+              "ফিউজ কেটে গেছে।",
+              "নিউট্রাল নেই।",
+              "আগত ফেজ নির্ধারিত সুইচ এড়িয়ে সরাসরি সকেটের L-এ যুক্ত হয়েছে।"
+            ],
+            "answer": 3
+          },
+          {
+            "questionText": "If the specified link from L2 is omitted in the illustrated unit, which intended connection is missing?",
+            "questionBn": "চিত্রের ইউনিটে L2 থেকে নির্ধারিত লিংকটি বাদ পড়লে কোন সংযোগটি থাকবে না?",
+            "options": [
+              "Decorate the faceplate.",
+              "Join neutral and earth at the socket.",
+              "Carry switched phase from L2 to socket L/P, using the unit's specified arrangement and ratings.",
+              "Reduce 230 V to 110 V."
+            ],
+            "optionsBn": [
+              "ফেসপ্লেট সাজানো।",
+              "সকেটে নিউট্রাল ও আর্থ যুক্ত করা।",
+              "ইউনিটের নির্ধারিত বিন্যাস ও রেটিং মেনে L2 থেকে সকেটের L/P-এ সুইচড ফেজ নেওয়া।",
+              "২৩০ ভোল্ট কমিয়ে ১১০ ভোল্ট করা।"
+            ],
+            "answer": 2
+          },
+          {
+            "questionText": "Which protection does the upstream fuse provide for this board when appropriately rated?",
+            "questionBn": "বোর্ডের সরবরাহ লাইনে সঠিক রেটিংয়ের ফিউজ কী সুরক্ষা দেয়?",
+            "options": [
+              "To provide the intended overcurrent/short-circuit disconnection for the downstream circuit, within the fuse and circuit design.",
+              "Because a fuse needs a neutral connection to work.",
+              "To slow electricity.",
+              "To brighten the indicator."
+            ],
+            "optionsBn": [
+              "ফিউজ ও সার্কিটের নকশার সীমার মধ্যে পরবর্তী সার্কিটে অতিরিক্ত কারেন্ট/শর্ট সার্কিটের নির্ধারিত বিচ্ছিন্নকরণ দিতে।",
+              "ফিউজ চালাতে নিউট্রাল সংযোগ লাগে বলে।",
+              "বিদ্যুতের গতি কমাতে।",
+              "ইন্ডিকেটর উজ্জ্বল করতে।"
+            ],
+            "answer": 0
+          },
+          {
+            "questionText": "Several switch inputs share a protected feed in the drawing. Which description matches that arrangement?",
+            "questionBn": "চিত্রে একাধিক সুইচের ইনপুট একই সুরক্ষিত ফিড থেকে এসেছে। কোন বর্ণনাটি এই বিন্যাসের সঙ্গে মেলে?",
+            "options": [
+              "Connecting the fan regulator directly to the socket.",
+              "Using green conductors for every connection.",
+              "Making a loop of all neutrals.",
+              "Linking the intended common switch inputs to distribute protected phase, with adequate conductor and terminal capacity."
+            ],
+            "optionsBn": [
+              "ফ্যান রেগুলেটর সরাসরি সকেটে লাগানো।",
+              "প্রতিটি সংযোগে সবুজ তার ব্যবহার করা।",
+              "সব নিউট্রালের লুপ তৈরি করা।",
+              "যথেষ্ট তার ও টার্মিনালের ক্ষমতা রেখে সুরক্ষিত ফেজ বিতরণ করতে নির্ধারিত কমন সুইচ ইনপুটগুলো যুক্ত করা।"
+            ],
+            "answer": 3
+          },
+          {
+            "questionText": "Which item would lose its normal indication if its neutral return were open on the illustrated board?",
+            "questionBn": "চিত্রের বোর্ডে কোন অংশের নিউট্রাল পথ খোলা থাকলে তার স্বাভাবিক সংকেত পাওয়া যাবে না?",
+            "options": [
+              "The fuse.",
+              "The simple light switch.",
+              "The illustrated series fan regulator.",
+              "The indicator light."
+            ],
+            "optionsBn": [
+              "ফিউজ।",
+              "সাধারণ লাইট সুইচ।",
+              "ছবির সিরিজ ফ্যান রেগুলেটর।",
+              "ইন্ডিকেটর বাতি।"
+            ],
+            "answer": 3
+          },
+          {
+            "questionText": "In the illustrated two-wire regulator circuit, which connection makes the fan switch control power to the regulator?",
+            "questionBn": "চিত্রের দুই তারের রেগুলেটর সার্কিটে কোন সংযোগের মাধ্যমে ফ্যানের সুইচ রেগুলেটরের সরবরাহ নিয়ন্ত্রণ করে?",
+            "options": [
+              "The light switch's common input.",
+              "The switched output of the fan switch, as identified from the actual device diagram.",
+              "The earth terminal.",
+              "Directly from neutral."
+            ],
+            "optionsBn": [
+              "লাইট সুইচের কমন ইনপুট থেকে।",
+              "প্রকৃত যন্ত্রের চিত্রে চিহ্নিত ফ্যান সুইচের সুইচড আউটপুট থেকে।",
+              "আর্থ টার্মিনাল থেকে।",
+              "সরাসরি নিউট্রাল থেকে।"
+            ],
+            "answer": 1
+          },
+          {
+            "questionText": "The board indicator stays dark, yet a connected lamp works. What could explain the difference?",
+            "questionBn": "বোর্ডের ইন্ডিকেটর নিভে আছে অথচ সংযুক্ত বাতি জ্বলছে। এর সম্ভাব্য কারণ কী?",
+            "options": [
+              "All mains power is absent.",
+              "The fan regulator alone has isolated the entire board.",
+              "The common upstream fuse must be blown.",
+              "The indicator may have failed or its neutral connection may be loose/open; competent assessment is needed."
+            ],
+            "optionsBn": [
+              "সব মেইনস বিদ্যুৎ অনুপস্থিত।",
+              "শুধু ফ্যান রেগুলেটর পুরো বোর্ড বিচ্ছিন্ন করেছে।",
+              "আগের সাধারণ ফিউজ অবশ্যই কেটে গেছে।",
+              "ইন্ডিকেটর নষ্ট বা তার নিউট্রাল ঢিলা/বিচ্ছিন্ন হতে পারে; দক্ষ পরীক্ষা প্রয়োজন।"
+            ],
+            "answer": 3
+          },
+          {
+            "questionText": "A diagram of a simple wall switch shows only a phase feed and a switched return. Where does the lamp obtain its neutral?",
+            "questionBn": "সাধারণ দেয়াল সুইচের চিত্রে শুধু ফেজ ও সুইচড রিটার্ন আছে। বাতিটি নিউট্রাল কোথা থেকে পায়?",
+            "options": [
+              "Neutral is optional for every load.",
+              "Lights do not require a neutral return.",
+              "The lamp's neutral return may remain at the ceiling junction, while the switch interrupts phase; actual electronic accessories may differ.",
+              "The switch uses earth as the normal return."
+            ],
+            "optionsBn": [
+              "সব লোডের জন্য নিউট্রাল ঐচ্ছিক।",
+              "বাতির নিউট্রাল ফেরত পথ লাগে না।",
+              "বাতির নিউট্রাল ফেরত পথ ছাদের জাংশনে থাকতে পারে, আর সুইচ ফেজ বিচ্ছিন্ন করে; প্রকৃত ইলেকট্রনিক উপকরণ ভিন্ন হতে পারে।",
+              "সুইচ স্বাভাবিক ফেরত পথে আর্থ ব্যবহার করে।"
+            ],
+            "answer": 2
+          },
+          {
+            "questionText": "What final terminal-retention inspection is appropriate on a safely isolated and verified-dead board?",
+            "questionBn": "নিরাপদে বিচ্ছিন্ন এবং বিদ্যুৎমুক্ত বলে যাচাই করা বোর্ডে তার ঠিকমতো আটকানো কি না কীভাবে পরীক্ষা করা যায়?",
+            "options": [
+              "After isolation and proving dead, gently checking each conductor's retention as appropriate, alongside the specified tightening and inspection.",
+              "Testing the plastic case's strength only.",
+              "Removing the fuse while energised.",
+              "Pulling the entire board from the wall."
+            ],
+            "optionsBn": [
+              "বিচ্ছিন্নকরণ ও ভোল্টেজ নেই যাচাইয়ের পরে নির্দিষ্ট আঁটা ও পরিদর্শনের পাশাপাশি উপযুক্তভাবে প্রতিটি তার হালকা টেনে আটকানো দেখা।",
+              "শুধু প্লাস্টিক খোলসের শক্তি পরীক্ষা করা।",
+              "বিদ্যুৎ থাকা অবস্থায় ফিউজ খোলা।",
+              "পুরো বোর্ড দেয়াল থেকে টেনে তোলা।"
+            ],
+            "answer": 0
           }
-        ]
+        ],
+        "attemptSize": 10
       },
       {
         "id": "electrician-ceiling-fan-check",
@@ -1624,8 +2224,94 @@
               "শুধু শব্দ শুনে ক্যাপাসিটরের মান নির্ধারণ করা যায়।"
             ],
             "answer": 1
+          },
+          {
+            "questionText": "The fan mount drawing shows a pin in addition to the main fastener. What function does the pin serve?",
+            "questionBn": "ফ্যানের মাউন্টের চিত্রে মূল ফাস্টেনারের সঙ্গে একটি পিন দেখানো আছে। পিনটির কাজ কী?",
+            "options": [
+              "Provide the specified backup retention so vibration cannot release the joint.",
+              "Serve as the rubber vibration bush.",
+              "Fasten the blades instead of their screws.",
+              "Carry motor current."
+            ],
+            "optionsBn": [
+              "কম্পনে জোড়া খুলে যাওয়া ঠেকাতে নির্ধারিত অতিরিক্ত আটকানোর ব্যবস্থা দেওয়া।",
+              "রাবারের কম্পনরোধী বুশের কাজ করা।",
+              "স্ক্রুর বদলে পাখা আটকানো।",
+              "মোটরের কারেন্ট বহন করা।"
+            ],
+            "answer": 0
+          },
+          {
+            "questionText": "Two blades were refitted with different hardware and the fan now wobbles. Why check blade matching and fasteners?",
+            "questionBn": "দুটি ব্লেডে আলাদা ফাস্টেনার লাগানোর পর ফ্যান দুলছে। ব্লেডের মিল ও ফাস্টেনার পরীক্ষা করা দরকার কেন?",
+            "options": [
+              "To select electrical rotation direction.",
+              "To prevent every possible capacitor failure.",
+              "To help prevent loose or uneven blade mounting and wobble.",
+              "To increase the motor supply voltage."
+            ],
+            "optionsBn": [
+              "বৈদ্যুতিক ঘূর্ণনের দিক বাছাই করতে।",
+              "ক্যাপাসিটরের সব ধরনের ত্রুটি ঠেকাতে।",
+              "ঢিলা বা অসম পাখা লাগানো ও দুলুনি ঠেকাতে সাহায্য করতে।",
+              "মোটরের সরবরাহ ভোল্টেজ বাড়াতে।"
+            ],
+            "answer": 2
+          },
+          {
+            "questionText": "Which symptom would justify including the run capacitor among possible faults on the fan in the lesson?",
+            "questionBn": "পাঠের ফ্যানে কোন লক্ষণ দেখলে সম্ভাব্য ত্রুটির মধ্যে রান ক্যাপাসিটরও বিবেচনা করবেন?",
+            "options": [
+              "The fan always runs faster than normal.",
+              "Reverse rotation is certain.",
+              "Immediate smoke is inevitable.",
+              "The motor hums but does not start."
+            ],
+            "optionsBn": [
+              "সবসময় স্বাভাবিকের চেয়ে দ্রুত চলা।",
+              "অবশ্যই উল্টো ঘোরা।",
+              "অবশ্যই সঙ্গে সঙ্গে ধোঁয়া হওয়া।",
+              "মোটর গুঞ্জন করে কিন্তু শুরু হয় না।"
+            ],
+            "answer": 3
+          },
+          {
+            "questionText": "Which termination should appear on the inspection checklist for the earth core of a Class I ceiling fan?",
+            "questionBn": "ক্লাস ওয়ান সিলিং ফ্যানের আর্থ তারের কোন সংযোগ পরিদর্শনের তালিকায় থাকবে?",
+            "options": [
+              "The neutral terminal as a substitute.",
+              "The manufacturer's marked protective-earth terminal on the fan assembly, with required earth continuity verified before use.",
+              "It can be cut off if the building earth is absent.",
+              "The phase terminal."
+            ],
+            "optionsBn": [
+              "বিকল্প হিসেবে নিউট্রাল টার্মিনালে।",
+              "ফ্যানের প্রস্তুতকারক-চিহ্নিত সুরক্ষা আর্থ টার্মিনালে; ব্যবহারের আগে প্রয়োজনীয় আর্থের ধারাবাহিকতা যাচাই করতে হবে।",
+              "বাড়িতে আর্থ না থাকলে কেটে ফেলা যায়।",
+              "ফেজ টার্মিনালে।"
+            ],
+            "answer": 1
+          },
+          {
+            "questionText": "A click once per revolution starts after the canopy is refitted. Once safely isolated and proved dead, what might explain it?",
+            "questionBn": "ক্যানপি আবার লাগানোর পর প্রতি পাকেই ক্লিক শোনা যাচ্ছে। সরবরাহ বিচ্ছিন্ন ও বিদ্যুৎমুক্ত যাচাইয়ের পর কোন কারণটি বিবেচনা করবেন?",
+            "options": [
+              "The hook material can be assumed from the sound alone.",
+              "The capacitor value can be diagnosed from the sound alone.",
+              "Blade orientation is the only possible cause.",
+              "A wire or part may be contacting a rotating part inside a canopy; check routing, fixings and clearances to the model instructions."
+            ],
+            "optionsBn": [
+              "শুধু শব্দ শুনে হুকের উপাদান ধরে নেওয়া যায়।",
+              "শুধু শব্দ শুনে ক্যাপাসিটরের মান নির্ধারণ করা যায়।",
+              "পাখার অবস্থানই একমাত্র সম্ভাব্য কারণ।",
+              "ক্যানোপির ভেতর তার বা কোনো অংশ ঘূর্ণমান অংশে লাগতে পারে; মডেলের নির্দেশনা অনুযায়ী তারের পথ, আটকানো ও ফাঁক পরীক্ষা করতে হবে।"
+            ],
+            "answer": 3
           }
-        ]
+        ],
+        "attemptSize": 5
       }
     ]
   },
@@ -2351,8 +3037,179 @@
               "ভেতরের বাতি না জ্বললেই বর্তনী নিরাপদ ধরে নেওয়া"
             ],
             "answer": 1
+          },
+          {
+            "questionText": "Which part drives circulation by raising the pressure of returning refrigerant vapour?",
+            "questionBn": "ফিরে আসা রেফ্রিজারেন্ট বাষ্পের চাপ বাড়িয়ে কোন অংশটি রেফ্রিজারেন্ট চলাচল করায়?",
+            "options": [
+              "Compressor",
+              "Filter drier",
+              "Thermostat",
+              "Evaporator coil"
+            ],
+            "optionsBn": [
+              "কম্প্রেসর",
+              "ফিল্টার ড্রায়ার",
+              "থার্মোস্ট্যাট",
+              "ইভাপোরেটর কয়েল"
+            ],
+            "answer": 0
+          },
+          {
+            "questionText": "A learner is locating the heat-rejecting coil on a typical refrigerator. Where should they look on the model diagram?",
+            "questionBn": "সাধারণ ফ্রিজের তাপ ছাড়ার কয়েলটি খুঁজতে মডেলের চিত্রে কোন জায়গা দেখবেন?",
+            "options": [
+              "Inside the door",
+              "Attached to the thermostat dial",
+              "Inside the freezer compartment",
+              "At the rear of the unit or hidden at the base"
+            ],
+            "optionsBn": [
+              "দরজার ভেতরে",
+              "থার্মোস্ট্যাটের ডায়ালের সঙ্গে",
+              "ফ্রিজারের ভেতরে",
+              "ফ্রিজের পেছনে অথবা নিচে ঢাকা অবস্থায়"
+            ],
+            "answer": 3
+          },
+          {
+            "questionText": "The refrigerant must enter the evaporator at a lower pressure. What does the narrow capillary passage do?",
+            "questionBn": "ইভাপোরেটরে ঢোকার আগে রেফ্রিজারেন্টের চাপ কমতে হয়। সরু ক্যাপিলারি পথটির কাজ কী?",
+            "options": [
+              "To filter out debris",
+              "To store refrigerant",
+              "To sense cabinet temperature",
+              "To restrict flow and lower refrigerant pressure before the evaporator"
+            ],
+            "optionsBn": [
+              "ময়লার কণা ছেঁকে ফেলা",
+              "রেফ্রিজারেন্ট জমা রাখা",
+              "ফ্রিজের ভেতরের তাপমাত্রা বোঝা",
+              "প্রবাহ সীমিত করে ইভাপোরেটরের আগে রেফ্রিজারেন্টের চাপ কমানো"
+            ],
+            "answer": 3
+          },
+          {
+            "questionText": "In the cooling cycle, which part draws heat out of the food compartment?",
+            "questionBn": "কুলিং চক্রে খাবার রাখার অংশ থেকে তাপ শোষণ করে কোন অংশ?",
+            "options": [
+              "Condenser coil",
+              "Evaporator coil",
+              "Filter drier",
+              "Compressor"
+            ],
+            "optionsBn": [
+              "কনডেনসার কয়েল",
+              "ইভাপোরেটর কয়েল",
+              "ফিল্টার ড্রায়ার",
+              "কম্প্রেসর"
+            ],
+            "answer": 1
+          },
+          {
+            "questionText": "Why include a drier upstream of the narrow metering passage?",
+            "questionBn": "সরু মিটারিং পথের আগে ফিল্টার ড্রায়ার রাখা হয় কেন?",
+            "options": [
+              "To increase refrigerant pressure",
+              "To control the compressor's on/off cycle",
+              "To cool the refrigerant by absorbing cabinet heat",
+              "To remove moisture and trap debris from the refrigerant"
+            ],
+            "optionsBn": [
+              "রেফ্রিজারেন্টের চাপ বাড়ানো",
+              "কম্প্রেসরের চালু-বন্ধ নিয়ন্ত্রণ করা",
+              "ভেতরের তাপ শোষণ করে রেফ্রিজারেন্ট ঠান্ডা করা",
+              "রেফ্রিজারেন্ট থেকে আর্দ্রতা সরানো ও ময়লার কণা আটকানো"
+            ],
+            "answer": 3
+          },
+          {
+            "questionText": "Which description matches the device that cycles a conventional compressor as cabinet temperature changes?",
+            "questionBn": "ফ্রিজের ভেতরের তাপমাত্রার পরিবর্তনে প্রচলিত কম্প্রেসর চালু ও বন্ধ করে যে যন্ত্র, তার কাজ কোনটি?",
+            "options": [
+              "Drains excess water",
+              "Filters the refrigerant",
+              "Senses temperature and controls compressor on/off operation",
+              "Compresses refrigerant vapour"
+            ],
+            "optionsBn": [
+              "বাড়তি পানি বের করে",
+              "রেফ্রিজারেন্ট ছেঁকে ফেলে",
+              "তাপমাত্রা বুঝে কম্প্রেসরের চালু-বন্ধ নিয়ন্ত্রণ করে",
+              "রেফ্রিজারেন্ট বাষ্প সংকুচিত করে"
+            ],
+            "answer": 2
+          },
+          {
+            "questionText": "At the heat-rejecting coil, what phase change gives the condenser its name?",
+            "questionBn": "তাপ ছাড়ার কয়েলে রেফ্রিজারেন্টের কোন অবস্থার পরিবর্তনের জন্য এর নাম কনডেনসার?",
+            "options": [
+              "From liquid to vapour",
+              "From solid to liquid",
+              "It remains entirely vapour throughout",
+              "From vapour to liquid"
+            ],
+            "optionsBn": [
+              "তরল থেকে বাষ্পে",
+              "কঠিন থেকে তরলে",
+              "পুরো সময় সম্পূর্ণ বাষ্পই থাকে",
+              "বাষ্প থেকে তরলে"
+            ],
+            "answer": 3
+          },
+          {
+            "questionText": "How does vapour pressure at the compressor discharge compare with its suction pressure?",
+            "questionBn": "কম্প্রেসরে ঢোকা বাষ্পের তুলনায় বের হওয়ার সময় তার চাপে কী পরিবর্তন হয়?",
+            "options": [
+              "It absorbs heat directly from the food compartment",
+              "It is filtered to remove moisture",
+              "It cools into liquid as its main function",
+              "It is compressed from lower to higher pressure"
+            ],
+            "optionsBn": [
+              "সরাসরি খাবারের অংশের তাপ শোষণ করে",
+              "আর্দ্রতা সরাতে পরিশোধিত হয়",
+              "প্রধান কাজ হিসেবে ঠান্ডা হয়ে তরল হয়",
+              "কম চাপ থেকে বেশি চাপে সংকুচিত হয়"
+            ],
+            "answer": 3
+          },
+          {
+            "questionText": "Which pair at a conventional compressor explains both startup assistance and motor thermal protection?",
+            "questionBn": "প্রচলিত কম্প্রেসরে কোন জোড়া যন্ত্র স্টার্টে সহায়তা ও মোটরের তাপ সুরক্ষা দেয়?",
+            "options": [
+              "Filter drier and capillary tube",
+              "Thermostat and defrost timer",
+              "Evaporator coil and condenser coil",
+              "Overload protector and starting relay"
+            ],
+            "optionsBn": [
+              "ফিল্টার ড্রায়ার ও ক্যাপিলারি টিউব",
+              "থার্মোস্ট্যাট ও ডিফ্রস্ট টাইমার",
+              "ইভাপোরেটর ও কনডেনসার কয়েল",
+              "ওভারলোড প্রটেক্টর ও স্টার্টিং রিলে"
+            ],
+            "answer": 3
+          },
+          {
+            "questionText": "The cabinet light is off. What safety preparation is still needed before internal electrical servicing?",
+            "questionBn": "ফ্রিজের ভেতরের বাতি নিভে আছে। তারপরও বৈদ্যুতিক অংশে কাজের আগে কী নিরাপত্তা ব্যবস্থা দরকার?",
+            "options": [
+              "Have a competent person disconnect all supplies, prevent reconnection, prove dead and control stored energy by the model procedure",
+              "Remove the compressor before assessing electrical safety",
+              "Assume an unlit interior lamp proves the circuit is safe",
+              "Only turn the thermostat to maximum"
+            ],
+            "optionsBn": [
+              "দক্ষ ব্যক্তিকে দিয়ে সব সরবরাহ বিচ্ছিন্ন, পুনঃসংযোগ রোধ, ভোল্টেজশূন্য যাচাই ও মডেলের পদ্ধতিতে সঞ্চিত শক্তি নিয়ন্ত্রণ করা",
+              "বৈদ্যুতিক নিরাপত্তা যাচাইয়ের আগে কম্প্রেসর সরানো",
+              "ভেতরের বাতি না জ্বললেই বর্তনী নিরাপদ ধরে নেওয়া",
+              "শুধু থার্মোস্ট্যাট সর্বোচ্চ সেট করা"
+            ],
+            "answer": 0
           }
-        ]
+        ],
+        "attemptSize": 10
       },
       {
         "id": "fridge-electrical-controls-check",
@@ -2532,8 +3389,179 @@
               "স্টার্টিং রিলে নিয়ন্ত্রণ করা"
             ],
             "answer": 1
+          },
+          {
+            "questionText": "In a C-S-R winding diagram, which letter marks the junction of the run and start windings?",
+            "questionBn": "C-S-R উইন্ডিং চিত্রে রান ও স্টার্ট উইন্ডিংয়ের সাধারণ সংযোগ কোন অক্ষরে দেখানো হয়?",
+            "options": [
+              "R",
+              "C",
+              "L2",
+              "S"
+            ],
+            "optionsBn": [
+              "R বা রান",
+              "C বা কমন",
+              "L2 বা লাইন ২",
+              "S বা স্টার্ট"
+            ],
+            "answer": 1
+          },
+          {
+            "questionText": "On the isolated conventional motor in the lesson, which two terminals span both windings in series?",
+            "questionBn": "পাঠের বিচ্ছিন্ন প্রচলিত মোটরে কোন দুই টার্মিনালের মধ্যে দুটি উইন্ডিং সিরিজে পড়ে?",
+            "options": [
+              "S and R",
+              "All three pairs are equal",
+              "C and R",
+              "C and S"
+            ],
+            "optionsBn": [
+              "S ও R বা স্টার্ট-রান",
+              "তিন জোড়ার রোধ সমান",
+              "C ও R বা কমন-রান",
+              "C ও S বা কমন-স্টার্ট"
+            ],
+            "answer": 0
+          },
+          {
+            "questionText": "Why does a conventional compressor need a starting device in its start-winding path?",
+            "questionBn": "প্রচলিত কম্প্রেসরের স্টার্ট উইন্ডিংয়ের পথে স্টার্টিং ডিভাইস লাগে কেন?",
+            "options": [
+              "To melt frost on the evaporator",
+              "To keep full starting current connected permanently",
+              "To supply start-winding current at startup, then remove or greatly reduce it",
+              "To sense the cabinet temperature"
+            ],
+            "optionsBn": [
+              "ইভাপোরেটরের বরফ গলানো",
+              "পূর্ণ শুরুর কারেন্ট স্থায়ীভাবে চালু রাখা",
+              "চালুর সময় স্টার্ট ওয়াইন্ডিংয়ে কারেন্ট দিয়ে পরে বন্ধ বা অনেক কমিয়ে দেওয়া",
+              "ফ্রিজের ভেতরের তাপমাত্রা বোঝা"
+            ],
+            "answer": 2
+          },
+          {
+            "questionText": "Which starter changes its resistance with temperature instead of opening a mechanical contact?",
+            "questionBn": "যান্ত্রিক কন্টাক্ট খোলার বদলে তাপমাত্রার সঙ্গে রেজিস্ট্যান্স বদলায় কোন স্টার্টার?",
+            "options": [
+              "A PTC starting device",
+              "An OLP",
+              "A bimetal defrost sensor",
+              "An electromagnetic relay used in an RSIR arrangement"
+            ],
+            "optionsBn": [
+              "PTC স্টার্টিং যন্ত্র",
+              "OLP বা ওভারলোড প্রটেক্টর",
+              "বাইমেটাল ডিফ্রস্ট সেন্সর",
+              "RSIR ব্যবস্থার ইলেকট্রোম্যাগনেটিক রিলে"
+            ],
+            "answer": 0
+          },
+          {
+            "questionText": "What response is expected from an OLP if the compressor draws excessive current?",
+            "questionBn": "কম্প্রেসরে অতিরিক্ত কারেন্ট চললে ওএলপির কী করার কথা?",
+            "options": [
+              "To control the defrost timer's schedule",
+              "To sense food-compartment temperature",
+              "To provide the motor's starting torque by itself",
+              "To interrupt the motor circuit under excessive current or temperature"
+            ],
+            "optionsBn": [
+              "ডিফ্রস্ট টাইমারের সময়সূচি নিয়ন্ত্রণ করা",
+              "খাবারের অংশের তাপমাত্রা বোঝা",
+              "নিজে একাই মোটরের শুরুর টর্ক দেওয়া",
+              "অতিরিক্ত কারেন্ট বা তাপে মোটরের বর্তনী বিচ্ছিন্ন করা"
+            ],
+            "answer": 3
+          },
+          {
+            "questionText": "A service diagram shows a sensing bulb on the mechanical cold control. Which placement follows the example in the lesson?",
+            "questionBn": "মেকানিক্যাল কোল্ড কন্ট্রোলের চিত্রে একটি সেন্সিং বাল্ব আছে। পাঠের উদাহরণে এর নির্দিষ্ট অবস্থান কোথায়?",
+            "options": [
+              "Attached to the door gasket",
+              "Inside the compressor terminal cover",
+              "Against the evaporator coil at its specified sensing position",
+              "Inside the condenser fan"
+            ],
+            "optionsBn": [
+              "দরজার গ্যাসকেটের সঙ্গে",
+              "কম্প্রেসরের টার্মিনাল কভারের ভেতরে",
+              "নির্ধারিত সেন্সিং স্থানে ইভাপোরেটর কয়েলের গায়ে",
+              "কনডেনসার ফ্যানের ভেতরে"
+            ],
+            "answer": 2
+          },
+          {
+            "questionText": "A parts list includes both a cold control and a defrost bimetal. How do their jobs differ?",
+            "questionBn": "যন্ত্রাংশের তালিকায় কোল্ড কন্ট্রোল ও ডিফ্রস্ট বাইমেটাল দুটিই আছে। তাদের কাজ কীভাবে আলাদা?",
+            "options": [
+              "The cold control requests compressor operation; the bimetal controls the defrost-heater circuit by coil temperature",
+              "The bimetal controls food cooling while the cold control switches the heater",
+              "Only the bimetal can have electrical contacts",
+              "They are the same component with two names"
+            ],
+            "optionsBn": [
+              "কোল্ড কন্ট্রোল কম্প্রেসর চালানোর চাহিদা দেয়; বাইমেটাল কয়েলের তাপমাত্রা অনুযায়ী ডিফ্রস্ট হিটারের বর্তনী নিয়ন্ত্রণ করে",
+              "বাইমেটাল খাবার ঠান্ডা নিয়ন্ত্রণ করে আর কোল্ড কন্ট্রোল হিটার চালায়",
+              "শুধু বাইমেটালেই বৈদ্যুতিক কন্টাক্ট থাকতে পারে",
+              "দুটি নাম হলেও একই যন্ত্রাংশ"
+            ],
+            "answer": 0
+          },
+          {
+            "questionText": "The illustrated timer leaves its cooling position. What changes when it moves to defrost?",
+            "questionBn": "চিত্রের টাইমার কুলিং অবস্থান থেকে ডিফ্রস্টে গেলে কী বদলায়?",
+            "options": [
+              "The compressor speed increases",
+              "The OLP is automatically repaired",
+              "The compressor is stopped and the defrost-heater path is selected, subject to its protective controls",
+              "The refrigerator is permanently shut down"
+            ],
+            "optionsBn": [
+              "কম্প্রেসরের গতি বাড়ে",
+              "OLP আপনা থেকেই মেরামত হয়",
+              "কম্প্রেসর থামে ও সুরক্ষা নিয়ন্ত্রণের শর্তসাপেক্ষে ডিফ্রস্ট হিটারের পথ বেছে নেওয়া হয়",
+              "ফ্রিজ স্থায়ীভাবে বন্ধ হয়ে যায়"
+            ],
+            "answer": 2
+          },
+          {
+            "questionText": "The timer is in defrost, but the coil is already warm. Why might there be no heater current?",
+            "questionBn": "টাইমার ডিফ্রস্টে থাকলেও কয়েল আগেই গরম। হিটারে কারেন্ট না থাকার কারণ কী হতে পারে?",
+            "options": [
+              "The compressor must be running for this heater to work",
+              "Selecting defrost proves the heater is broken",
+              "The heater path still requires the bimetal to be closed under its specified temperature conditions and other safety devices to permit operation",
+              "The timer must always be replaced first"
+            ],
+            "optionsBn": [
+              "এই হিটার চলতে কম্প্রেসর চালু থাকতেই হবে",
+              "ডিফ্রস্ট বেছে নেওয়াই হিটার নষ্ট তার প্রমাণ",
+              "হিটারের পথে নির্ধারিত তাপমাত্রার শর্তে বাইমেটাল বন্ধ থাকা ও অন্য সুরক্ষা যন্ত্রের অনুমতি প্রয়োজন",
+              "আগে সবসময় টাইমার বদলাতে হয়"
+            ],
+            "answer": 2
+          },
+          {
+            "questionText": "If other temperature controls fail, what is the heater's thermal fuse link designed to do?",
+            "questionBn": "অন্য তাপমাত্রা নিয়ন্ত্রণ ব্যর্থ হলে হিটারের থার্মাল ফিউজ লিংক কী করার জন্য তৈরি?",
+            "options": [
+              "To provide a one-time backup cutoff if abnormal overheating occurs",
+              "To sense the room temperature for normal cooling",
+              "To control the starting relay",
+              "To power the compressor at startup"
+            ],
+            "optionsBn": [
+              "অস্বাভাবিক অতিরিক্ত তাপে একবার ব্যবহারযোগ্য ব্যাকআপ বিচ্ছিন্নকরণ দেওয়া",
+              "স্বাভাবিক শীতলীকরণের জন্য ঘরের তাপমাত্রা বোঝা",
+              "স্টার্টিং রিলে নিয়ন্ত্রণ করা",
+              "চালুর সময় কম্প্রেসরে বিদ্যুৎ দেওয়া"
+            ],
+            "answer": 0
           }
-        ]
+        ],
+        "attemptSize": 10
       },
       {
         "id": "fridge-troubleshooting-check",
@@ -2713,8 +3741,179 @@
               "ড্রেন প্যানে আঘাত করা"
             ],
             "answer": 1
+          },
+          {
+            "questionText": "The food is warming and neither the lamp nor motor operates. Which common path could affect both?",
+            "questionBn": "খাবার গরম হয়ে যাচ্ছে এবং বাতি ও মোটর কোনোটিই চলছে না। কোন সাধারণ পথটি দুটিকেই প্রভাবিত করতে পারে?",
+            "options": [
+              "The power supply, plug/cord and correct protective device, with competent assessment where needed",
+              "The defrost drain",
+              "The evaporator fan blades",
+              "The refrigerant charge"
+            ],
+            "optionsBn": [
+              "বিদ্যুৎ সরবরাহ, প্লাগ/কর্ড ও সঠিক সুরক্ষা যন্ত্র; প্রয়োজন হলে দক্ষ ব্যক্তির মূল্যায়নসহ",
+              "ডিফ্রস্ট ড্রেন",
+              "ইভাপোরেটর ফ্যানের পাখা",
+              "রেফ্রিজারেন্টের চার্জ"
+            ],
+            "answer": 0
+          },
+          {
+            "questionText": "A fridge clicks, goes quiet, then tries to start again. Which components merit investigation alongside external supply conditions?",
+            "questionBn": "ফ্রিজে ক্লিক শোনা যায়, কিছুক্ষণ চুপ থেকে আবার স্টার্ট নেওয়ার চেষ্টা হয়। বাহ্যিক সরবরাহের পাশাপাশি কোন অংশগুলো যাচাইযোগ্য?",
+            "options": [
+              "Starting device, OLP and compressor motor",
+              "Only the drain pan",
+              "Only a refrigerant leak",
+              "Only the door gasket"
+            ],
+            "optionsBn": [
+              "স্টার্টিং যন্ত্র, OLP ও কম্প্রেসর মোটর",
+              "কেবল ড্রেন প্যান",
+              "কেবল রেফ্রিজারেন্ট লিক",
+              "কেবল দরজার গ্যাসকেট"
+            ],
+            "answer": 0
+          },
+          {
+            "questionText": "Airflow and door sealing check out, but a running fridge still fails to cool. Which suspect requires sealed-system expertise?",
+            "questionBn": "বায়ু চলাচল ও দরজার সিল ঠিক, তবু চলন্ত ফ্রিজ ঠান্ডা করছে না। কোন সন্দেহটি যাচাই করতে সিলড-সিস্টেম দক্ষতা দরকার?",
+            "options": [
+              "A door gasket already confirmed to seal correctly",
+              "A blown defrost fuse link alone proves a sealed-system leak",
+              "A refrigerant leak or capillary restriction",
+              "A loose external panel"
+            ],
+            "optionsBn": [
+              "ইতিমধ্যে সঠিকভাবে সিল করে নিশ্চিত হওয়া দরজার গ্যাসকেট",
+              "শুধু ডিফ্রস্ট ফিউজ কাটা থাকাই সিল করা বর্তনীতে লিকের প্রমাণ",
+              "রেফ্রিজারেন্ট লিক বা ক্যাপিলারিতে বাধা",
+              "বাইরের ঢিলা প্যানেল"
+            ],
+            "answer": 2
+          },
+          {
+            "questionText": "An isolated compressor shows an open winding path after connections and reset conditions have been checked. How should this result be interpreted?",
+            "questionBn": "সংযোগ ও রিসেটের শর্ত যাচাইয়ের পর বিচ্ছিন্ন কম্প্রেসরে উইন্ডিংয়ের পথ খোলা পাওয়া গেল। এর অর্থ কী হতে পারে?",
+            "options": [
+              "A winding, terminal or internal-protector fault requiring further confirmation",
+              "The external OLP alone is proven defective even though it was disconnected",
+              "Low refrigerant is proven",
+              "The motor is proven healthy"
+            ],
+            "optionsBn": [
+              "ওয়াইন্ডিং, টার্মিনাল বা ভেতরের প্রটেক্টরের ত্রুটি; আরও নিশ্চিত করা প্রয়োজন",
+              "বাইরের OLP আলাদা করা থাকলেও শুধু সেটিই নষ্ট প্রমাণিত",
+              "রেফ্রিজারেন্ট কম প্রমাণিত",
+              "মোটর সুস্থ প্রমাণিত"
+            ],
+            "answer": 0
+          },
+          {
+            "questionText": "A customer wants a refrigerant top-up based only on warm food. Why begin with accessible causes first?",
+            "questionBn": "শুধু খাবার গরম থাকার কারণে গ্রাহক রেফ্রিজারেন্ট ভরতে বলছেন। সহজে যাচাইযোগ্য কারণ আগে দেখবেন কেন?",
+            "options": [
+              "Refrigerant faults never affect cooling",
+              "Refrigerant quantity can be determined safely from a clicking sound alone",
+              "Refrigerant is the cause of every refrigerator fault",
+              "Refrigerant faults require specialist tools, refrigerant-specific training and model procedures to confirm and repair"
+            ],
+            "optionsBn": [
+              "রেফ্রিজারেন্টের ত্রুটি কখনো ঠান্ডাকে প্রভাবিত করে না",
+              "শুধু ক্লিকের শব্দ শুনেই নিরাপদে রেফ্রিজারেন্টের পরিমাণ জানা যায়",
+              "ফ্রিজের সব ত্রুটির কারণ রেফ্রিজারেন্ট",
+              "রেফ্রিজারেন্টের ত্রুটি নিশ্চিত ও মেরামতে বিশেষ যন্ত্র, নির্দিষ্ট রেফ্রিজারেন্টের প্রশিক্ষণ ও মডেলের পদ্ধতি প্রয়োজন"
+            ],
+            "answer": 3
+          },
+          {
+            "questionText": "How could a technician compare gasket grip at the top and bottom of a closed refrigerator door?",
+            "questionBn": "বন্ধ ফ্রিজের দরজার ওপর ও নিচে গ্যাসকেটের চাপ কীভাবে তুলনা করা যায়?",
+            "options": [
+              "Check only the OLP continuity",
+              "Listen for starting-relay clicks",
+              "Check thermostat continuity instead of inspecting the door",
+              "Close paper in several door positions and compare resistance when pulling it out"
+            ],
+            "optionsBn": [
+              "শুধু OLP-এর কন্টিনিউটি পরীক্ষা",
+              "স্টার্টিং রিলের ক্লিক শোনা",
+              "দরজা না দেখে থার্মোস্ট্যাটের কন্টিনিউটি পরীক্ষা",
+              "দরজার বিভিন্ন স্থানে কাগজ চেপে বন্ধ করে টানার বাধা তুলনা"
+            ],
+            "answer": 3
+          },
+          {
+            "questionText": "A fridge cools normally but its cabinet rattles when running. After safe isolation, which mechanical causes fit?",
+            "questionBn": "ফ্রিজ ঠিকমতো ঠান্ডা করে কিন্তু চলার সময় শব্দ হয়। নিরাপদে বিচ্ছিন্ন করার পর কোন যান্ত্রিক কারণগুলো দেখবেন?",
+            "options": [
+              "Loose compressor mounts, panels or obstructed fan blades",
+              "Assume a failed earth is the source of every noise",
+              "Assume a blocked drain is the source of every noise",
+              "Assume a refrigerant leak without other evidence"
+            ],
+            "optionsBn": [
+              "ঢিলা কম্প্রেসর মাউন্ট, প্যানেল বা বাধাপ্রাপ্ত ফ্যানের পাখা",
+              "প্রতিটি শব্দের উৎস আর্থ নষ্ট ধরে নেওয়া",
+              "প্রতিটি শব্দের উৎস ড্রেন বন্ধ ধরে নেওয়া",
+              "অন্য প্রমাণ ছাড়াই রেফ্রিজারেন্ট লিক ধরে নেওয়া"
+            ],
+            "answer": 0
+          },
+          {
+            "questionText": "After defrosting, water is pooling beneath the vegetable drawer. Which fault fits this pattern?",
+            "questionBn": "ডিফ্রস্টের পর সবজির ড্রয়ারের নিচে পানি জমছে। এর সঙ্গে কোন ত্রুটি মেলে?",
+            "options": [
+              "A refrigerant leak is always the cause",
+              "A faulty starting relay directly fills the compartment with water",
+              "A cracked external drain pan is always the only cause",
+              "A blocked defrost drain"
+            ],
+            "optionsBn": [
+              "সবসময় রেফ্রিজারেন্ট লিক",
+              "নষ্ট স্টার্টিং রিলে সরাসরি ভেতরটা পানিতে ভরে দেয়",
+              "বাইরের ফাটা ড্রেন প্যানই সবসময় একমাত্র কারণ",
+              "আটকে থাকা ডিফ্রস্ট ড্রেন"
+            ],
+            "answer": 3
+          },
+          {
+            "questionText": "The owner feels an electric tingle at the handle. What takes priority over investigating the cooling complaint?",
+            "questionBn": "হাতলে হাত দিলে গ্রাহক শিরশির অনুভব করছেন। ঠান্ডা না হওয়ার অভিযোগ দেখার আগে কোন কাজটি জরুরি?",
+            "options": [
+              "Replace the door gasket and assume the problem is solved",
+              "Continue using it because it still cools",
+              "Stop use and arrange safe isolation immediately, then have a competent person investigate the fault and required protective earth/protection",
+              "Clear the defrost drain before considering electrical safety"
+            ],
+            "optionsBn": [
+              "দরজার গ্যাসকেট বদলে সমস্যা শেষ ধরে নেওয়া",
+              "ঠান্ডা করে বলে ব্যবহার চালিয়ে যাওয়া",
+              "ব্যবহার বন্ধ করে সঙ্গে সঙ্গে নিরাপদ বিচ্ছিন্নকরণ এবং দক্ষ ব্যক্তিকে দিয়ে ত্রুটি ও প্রয়োজনীয় সুরক্ষামূলক আর্থ/সুরক্ষা ব্যবস্থা পরীক্ষা করানো",
+              "বৈদ্যুতিক নিরাপত্তা ভাবার আগে ডিফ্রস্ট ড্রেন পরিষ্কার করা"
+            ],
+            "answer": 2
+          },
+          {
+            "questionText": "For a safely isolated unit whose manual permits cleaning the drain, which method avoids damaging the passage?",
+            "questionBn": "নিরাপদে বিচ্ছিন্ন ফ্রিজের নির্দেশিকায় ড্রেন পরিষ্কারের অনুমতি থাকলে কোন পদ্ধতিতে পথটি ক্ষতিগ্রস্ত হওয়ার ঝুঁকি কম?",
+            "options": [
+              "Use controlled warm water and a soft flexible tube or baster while protecting electrical parts",
+              "Increase the thermostat setting instead of clearing the blockage",
+              "Strike the drain pan",
+              "Force a rigid sharp tool into it"
+            ],
+            "optionsBn": [
+              "বৈদ্যুতিক অংশ রক্ষা করে নিয়ন্ত্রিত উষ্ণ পানি ও নরম নমনীয় নল বা পানি টানার বাল্ব ব্যবহার",
+              "বাধা না সরিয়ে থার্মোস্ট্যাটের সেটিং বাড়ানো",
+              "ড্রেন প্যানে আঘাত করা",
+              "শক্ত ধারালো যন্ত্র জোর করে ঢোকানো"
+            ],
+            "answer": 0
           }
-        ]
+        ],
+        "attemptSize": 10
       }
     ]
   },
@@ -3437,8 +4636,179 @@
               "এয়ার ফিল্টার"
             ],
             "answer": 2
+          },
+          {
+            "questionText": "Air leaves the indoor unit cooler after crossing which heat exchanger in cooling mode?",
+            "questionBn": "কুলিং মোডে ইনডোর ইউনিটের কোন তাপ বিনিময়কারী পার হওয়ার পর বাতাস ঠান্ডা হয়?",
+            "options": [
+              "Evaporator coil",
+              "Compressor",
+              "Run capacitor",
+              "Condenser coil"
+            ],
+            "optionsBn": [
+              "ইভাপোরেটর কয়েল",
+              "কম্প্রেসর",
+              "রান ক্যাপাসিটর",
+              "কনডেনসার কয়েল"
+            ],
+            "answer": 0
+          },
+          {
+            "questionText": "How does the indoor blower deliver cooled air to the room?",
+            "questionBn": "ইনডোর কয়েল থেকে ঠান্ডা বাতাস আবার ঘরে পাঠাতে ব্লোয়ার কী করে?",
+            "options": [
+              "Releases heat directly to outdoor air",
+              "Carries condensate away",
+              "Compresses refrigerant gas",
+              "Draws room air across the evaporator and returns cooled air"
+            ],
+            "optionsBn": [
+              "সরাসরি বাইরের বাতাসে তাপ ছাড়ে",
+              "ঘনীভূত পানি সরায়",
+              "রেফ্রিজারেন্ট গ্যাস সংকুচিত করে",
+              "ইভাপোরেটরের ওপর দিয়ে ঘরের বাতাস টেনে ঠান্ডা বাতাস ফেরত দেয়"
+            ],
+            "answer": 3
+          },
+          {
+            "questionText": "If little air reaches the indoor coil, which routine maintenance item could be obstructing the intake?",
+            "questionBn": "ইনডোর কয়েলে কম বাতাস পৌঁছালে নিয়মিত পরিষ্কার করা হয় এমন কোন অংশে বাধা থাকতে পারে?",
+            "options": [
+              "A weak run capacitor",
+              "A faulty PCB",
+              "A dirty or clogged air filter",
+              "A worn contactor"
+            ],
+            "optionsBn": [
+              "দুর্বল রান ক্যাপাসিটর",
+              "নষ্ট পিসিবি",
+              "নোংরা বা বন্ধ এয়ার ফিল্টার",
+              "ক্ষয়ে যাওয়া কন্টাক্টর"
+            ],
+            "answer": 2
+          },
+          {
+            "questionText": "Which indoor component interprets sensor readings and coordinates the unit's response?",
+            "questionBn": "ইনডোর ইউনিটে সেন্সরের তথ্য বুঝে বিভিন্ন অংশের কাজ সমন্বয় করে কোন অংশ?",
+            "options": [
+              "PCB (printed circuit board)",
+              "Drain pipe",
+              "Blower fan",
+              "Temperature sensor"
+            ],
+            "optionsBn": [
+              "পিসিবি বা প্রিন্টেড সার্কিট বোর্ড",
+              "ড্রেন পাইপ",
+              "ব্লোয়ার ফ্যান",
+              "তাপমাত্রা সেন্সর"
+            ],
+            "answer": 0
+          },
+          {
+            "questionText": "In the illustrated split system, which assembly houses the component that compresses refrigerant vapour?",
+            "questionBn": "চিত্রের স্প্লিট সিস্টেমে রেফ্রিজারেন্ট বাষ্পের চাপ বাড়ানোর যন্ত্রটি কোন ইউনিটে থাকে?",
+            "options": [
+              "Inside the connecting copper pipes",
+              "Inside the air filter",
+              "Indoor unit",
+              "Outdoor unit"
+            ],
+            "optionsBn": [
+              "সংযোগের তামার পাইপের ভেতরে",
+              "এয়ার ফিল্টারের ভেতরে",
+              "ইনডোর ইউনিটে",
+              "আউটডোর ইউনিটে"
+            ],
+            "answer": 3
+          },
+          {
+            "questionText": "What would be impaired at the outdoor coil if the condenser fan stopped during cooling?",
+            "questionBn": "কুলিং মোডে কনডেনসার ফ্যান বন্ধ হলে আউটডোর কয়েলের কোন কাজে বাধা পড়বে?",
+            "options": [
+              "Senses room temperature",
+              "Cools room air directly",
+              "Moves outdoor air across the condenser to help release heat",
+              "Filters dust from refrigerant"
+            ],
+            "optionsBn": [
+              "ঘরের তাপমাত্রা মাপে",
+              "সরাসরি ঘরের বাতাস ঠান্ডা করে",
+              "তাপ ছাড়তে কনডেনসারের ওপর বাইরের বাতাস চালায়",
+              "রেফ্রিজারেন্ট থেকে ধুলো ছাঁকে"
+            ],
+            "answer": 2
+          },
+          {
+            "questionText": "On the lesson's cooling-mode diagram, which description correctly identifies the supply and return refrigerant lines?",
+            "questionBn": "পাঠের কুলিং মোডের চিত্রে রেফ্রিজারেন্টের সরবরাহ ও ফেরত পথের সঠিক বর্ণনা কোনটি?",
+            "options": [
+              "Returning low-pressure vapour and liquid refrigerant toward the metering device",
+              "Condensed water only",
+              "Compressed air",
+              "Electrical signals only"
+            ],
+            "optionsBn": [
+              "ফেরত আসা নিম্নচাপের বাষ্প ও মিটারিং অংশের দিকে তরল রেফ্রিজারেন্ট",
+              "শুধু ঘনীভূত পানি",
+              "সংকুচিত বাতাস",
+              "শুধু বৈদ্যুতিক সিগন্যাল"
+            ],
+            "answer": 0
+          },
+          {
+            "questionText": "What change should the metering device produce between the condenser and evaporator?",
+            "questionBn": "কনডেনসার ও ইভাপোরেটরের মাঝখানে মিটারিং ডিভাইস কী পরিবর্তন ঘটায়?",
+            "options": [
+              "Carries condensate away",
+              "Controls fan speed",
+              "Compresses refrigerant gas",
+              "Reduces refrigerant pressure before it enters the evaporator"
+            ],
+            "optionsBn": [
+              "ঘনীভূত পানি সরায়",
+              "ফ্যানের গতি নিয়ন্ত্রণ করে",
+              "রেফ্রিজারেন্ট গ্যাস সংকুচিত করে",
+              "ইভাপোরেটরে ঢোকার আগে রেফ্রিজারেন্টের চাপ কমায়"
+            ],
+            "answer": 3
+          },
+          {
+            "questionText": "A heat-pump model can use its indoor coil for heating. What does its reversing valve change?",
+            "questionBn": "হিট-পাম্প মডেল ইনডোর কয়েল দিয়ে ঘর গরমও করতে পারে। এর রিভার্সিং ভালভ কী বদলায়?",
+            "options": [
+              "Connects the PCB to the remote",
+              "Removes moisture from refrigerant",
+              "Reverses refrigerant flow between cooling and heating",
+              "Cools the compressor motor"
+            ],
+            "optionsBn": [
+              "পিসিবিকে রিমোটের সঙ্গে যুক্ত করে",
+              "রেফ্রিজারেন্টের আর্দ্রতা সরায়",
+              "কুলিং ও হিটিংয়ের মধ্যে রেফ্রিজারেন্টের প্রবাহ উল্টায়",
+              "কম্প্রেসর মোটর ঠান্ডা করে"
+            ],
+            "answer": 2
+          },
+          {
+            "questionText": "On a split-system installation drawing, which item links electrical terminals on the two units?",
+            "questionBn": "স্প্লিট সিস্টেমের ইনস্টলেশন চিত্রে দুই ইউনিটের বৈদ্যুতিক টার্মিনাল যুক্ত করে কোনটি?",
+            "options": [
+              "Copper refrigerant pipes",
+              "Interconnecting cable",
+              "Air filter",
+              "Drain pipe"
+            ],
+            "optionsBn": [
+              "তামার রেফ্রিজারেন্ট পাইপ",
+              "আন্তঃসংযোগ কেবল",
+              "এয়ার ফিল্টার",
+              "ড্রেন পাইপ"
+            ],
+            "answer": 1
           }
-        ]
+        ],
+        "attemptSize": 10
       },
       {
         "id": "ac-electricals-check",
@@ -3532,8 +4902,94 @@
               "পিসিবির আইআর রিসিভার নিশ্চিত নষ্ট"
             ],
             "answer": 2
+          },
+          {
+            "questionText": "After a conventional capacitor-run motor reaches normal speed, what happens to its run capacitor's connection?",
+            "questionBn": "প্রচলিত ক্যাপাসিটর-রান মোটর স্বাভাবিক গতিতে পৌঁছালে রান ক্যাপাসিটরের সংযোগ কী অবস্থায় থাকে?",
+            "options": [
+              "It remains connected while the motor runs",
+              "It only works with PTC relays",
+              "It must be inside the indoor unit",
+              "It disconnects immediately after starting, like that relay"
+            ],
+            "optionsBn": [
+              "মোটর চলার সময় সংযুক্ত থাকে",
+              "শুধু পিটিসি রিলের সঙ্গে কাজ করে",
+              "অবশ্যই ইনডোর ইউনিটে থাকে",
+              "ওই রিলের মতো চালুর পরই বিচ্ছিন্ন হয়"
+            ],
+            "answer": 0
+          },
+          {
+            "questionText": "Why can a single capacitor canister on some outdoor units carry markings for both HERM and FAN?",
+            "questionBn": "কিছু আউটডোর ইউনিটে একই ক্যাপাসিটরের গায়ে HERM ও FAN দুটো চিহ্ন থাকে কেন?",
+            "options": [
+              "Both compressor and condenser fan motor sections",
+              "The PCB display control",
+              "Only the compressor",
+              "Only the condenser fan"
+            ],
+            "optionsBn": [
+              "কম্প্রেসর ও কনডেনসার ফ্যান মোটরের দুই অংশে",
+              "পিসিবির ডিসপ্লে নিয়ন্ত্রণে",
+              "শুধু কম্প্রেসরে",
+              "শুধু কনডেনসার ফ্যানে"
+            ],
+            "answer": 0
+          },
+          {
+            "questionText": "Which switching device in the lesson's conventional unit responds to a control signal to energize outdoor loads?",
+            "questionBn": "পাঠের প্রচলিত ইউনিটে নিয়ন্ত্রণ সংকেত পেলে আউটডোর লোডে সরবরাহ দেয় কোন সুইচিং যন্ত্র?",
+            "options": [
+              "Coil temperature sensor",
+              "Run capacitor",
+              "Contactor",
+              "Overload protector (OLP)"
+            ],
+            "optionsBn": [
+              "কয়েলের তাপমাত্রা সেন্সর",
+              "রান ক্যাপাসিটর",
+              "কন্টাক্টর",
+              "ওভারলোড প্রটেক্টর বা ওএলপি"
+            ],
+            "answer": 2
+          },
+          {
+            "questionText": "Why is switching off the isolator alone insufficient before a technician handles a capacitor?",
+            "questionBn": "ক্যাপাসিটর ধরার আগে শুধু আইসোলেটর বন্ধ করাই যথেষ্ট নয় কেন?",
+            "options": [
+              "Capacitors may retain dangerous charge after power is cut",
+              "It increases the capacitor's rated microfarads",
+              "Only dual capacitors store charge",
+              "Power-off always empties all capacitors"
+            ],
+            "optionsBn": [
+              "বিদ্যুৎ বন্ধের পরও ক্যাপাসিটরে বিপজ্জনক চার্জ থাকতে পারে",
+              "এতে ক্যাপাসিটরের নির্ধারিত মাইক্রোফ্যারাড বাড়ে",
+              "শুধু ডুয়াল ক্যাপাসিটরে চার্জ জমে",
+              "বিদ্যুৎ বন্ধে সব ক্যাপাসিটর সব সময় খালি হয়"
+            ],
+            "answer": 0
+          },
+          {
+            "questionText": "The compressor runs but the fan on a capacitor-equipped outdoor unit struggles. Which capacitor fault is consistent with that observation?",
+            "questionBn": "ক্যাপাসিটরযুক্ত আউটডোর ইউনিটে কম্প্রেসর চলছে কিন্তু ফ্যান দুর্বল। কোন সম্ভাব্য ত্রুটি এর সঙ্গে মেলে?",
+            "options": [
+              "A faulty fan capacitor or fan section of the dual capacitor",
+              "The PCB IR receiver is certainly faulty",
+              "The compressor OLP has certainly tripped",
+              "The contactor must be stuck closed"
+            ],
+            "optionsBn": [
+              "ফ্যানের ক্যাপাসিটর বা ডুয়াল ক্যাপাসিটরের ফ্যান অংশে ত্রুটি",
+              "পিসিবির আইআর রিসিভার নিশ্চিত নষ্ট",
+              "নিশ্চয়ই কম্প্রেসরের ওএলপি ট্রিপ করেছে",
+              "কন্টাক্টর অবশ্যই বন্ধ অবস্থায় আটকে আছে"
+            ],
+            "answer": 0
           }
-        ]
+        ],
+        "attemptSize": 5
       },
       {
         "id": "ac-controls-check",
@@ -3627,8 +5083,94 @@
               "আইআর সিগন্যাল না পেলেই চলন্ত কম্প্রেসর সব সময় থামে"
             ],
             "answer": 1
+          },
+          {
+            "questionText": "Which description explains how a remote command and a temperature reading influence AC operation?",
+            "questionBn": "রিমোটের নির্দেশ ও তাপমাত্রার রিডিং এসির কাজকে কীভাবে প্রভাবিত করে তা কোন বর্ণনায় বোঝানো হয়েছে?",
+            "options": [
+              "Receives remote commands, reads sensors and controls operation through the model's control system",
+              "Releases room heat directly outdoors",
+              "Drains condensate",
+              "Compresses refrigerant gas"
+            ],
+            "optionsBn": [
+              "রিমোটের নির্দেশ নেয়, সেন্সর পড়ে ও মডেলের কন্ট্রোল ব্যবস্থায় কাজ নিয়ন্ত্রণ করে",
+              "সরাসরি ঘরের তাপ বাইরে ছাড়ে",
+              "ঘনীভূত পানি বের করে",
+              "রেফ্রিজারেন্ট গ্যাস সংকুচিত করে"
+            ],
+            "answer": 0
+          },
+          {
+            "questionText": "An indoor sensor is clipped to the coil rather than measuring room air. Which problem can its reading help prevent?",
+            "questionBn": "ঘরের বাতাসের বদলে ইনডোর কয়েলে সেন্সর লাগানো আছে। এর রিডিং কোন সমস্যা এড়াতে সাহায্য করে?",
+            "options": [
+              "All outdoor fan overheating regardless of model",
+              "Every display fault",
+              "Loss of remote batteries",
+              "Evaporator coil freezing"
+            ],
+            "optionsBn": [
+              "মডেল নির্বিশেষে আউটডোর ফ্যানের সব অতিরিক্ত তাপ",
+              "ডিসপ্লের সব ত্রুটি",
+              "রিমোটের ব্যাটারি ফুরানো",
+              "ইভাপোরেটর কয়েল জমে যাওয়া"
+            ],
+            "answer": 3
+          },
+          {
+            "questionText": "A unit flashes a fault pattern that disappears after restart. What useful evidence should be saved first?",
+            "questionBn": "রিস্টার্ট দিলে ইউনিটের ত্রুটির ঝলকানি আর দেখা যায় না। আগে কী তথ্য লিখে রাখা উচিত?",
+            "options": [
+              "Only the contactor contact colour",
+              "Only the swing gear shape",
+              "Display blink patterns and error codes",
+              "Condenser pipe temperature by hand"
+            ],
+            "optionsBn": [
+              "শুধু কন্টাক্টরের কন্টাক্টের রং",
+              "শুধু সুইং গিয়ারের আকৃতি",
+              "ডিসপ্লের ঝলকানোর ধরন ও এরর কোড",
+              "হাত দিয়ে কনডেনসার পাইপের তাপমাত্রা"
+            ],
+            "answer": 2
+          },
+          {
+            "questionText": "A thermistor's resistance varies with temperature. After safe disconnection, what reference makes a reading meaningful?",
+            "questionBn": "থার্মিস্টরের রেজিস্ট্যান্স তাপমাত্রার সঙ্গে বদলায়। নিরাপদে বিচ্ছিন্ন করার পর রিডিং কোন তথ্যের সঙ্গে মিলিয়ে দেখবেন?",
+            "options": [
+              "Compare resistance at known temperature with the manufacturer's resistance–temperature chart",
+              "Always measure it on a powered exposed board",
+              "Check its capacitor microfarad rating",
+              "Continuity alone, because every thermistor is an on/off switch"
+            ],
+            "optionsBn": [
+              "জানা তাপমাত্রায় রেজিস্ট্যান্স নির্মাতার রেজিস্ট্যান্স–তাপমাত্রা তালিকার সঙ্গে মেলান",
+              "সব সময় খোলা চালু বোর্ডে মাপেন",
+              "এর ক্যাপাসিটরের মাইক্রোফ্যারাড রেটিং দেখেন",
+              "শুধু কন্টিনিউটি, কারণ সব থার্মিস্টর অন/অফ সুইচ"
+            ],
+            "answer": 0
+          },
+          {
+            "questionText": "The room is still warm, yet cooling pauses when the indoor coil gets very cold. Which control response fits?",
+            "questionBn": "ঘর এখনও গরম কিন্তু ইনডোর কয়েল খুব ঠান্ডা হলে কুলিং থামে। কোন নিয়ন্ত্রণ ব্যবস্থা এর সঙ্গে মেলে?",
+            "options": [
+              "A stripped swing gear always stops it",
+              "Loss of IR signal always stops a running compressor",
+              "Remote battery alone always stops it",
+              "The PCB detects an overly cold coil and pauses cooling to limit freezing"
+            ],
+            "optionsBn": [
+              "সুইং গিয়ার নষ্ট হলেই সব সময় থামে",
+              "আইআর সিগন্যাল না পেলেই চলন্ত কম্প্রেসর সব সময় থামে",
+              "শুধু রিমোটের ব্যাটারিই সব সময় থামায়",
+              "পিসিবি অতিরিক্ত ঠান্ডা কয়েল শনাক্ত করে জমা কমাতে কুলিং থামায়"
+            ],
+            "answer": 3
           }
-        ]
+        ],
+        "attemptSize": 5
       },
       {
         "id": "ac-troubleshooting-check",
@@ -3808,8 +5350,179 @@
               "সব পানি পড়াই নষ্ট ক্যাপাসিটর বোঝায়"
             ],
             "answer": 1
+          },
+          {
+            "questionText": "The remote has working batteries, but the AC gives no light or response. Which supply path comes first in diagnosis?",
+            "questionBn": "রিমোটের ব্যাটারি ঠিক, তবু এসিতে আলো বা সাড়া নেই। প্রথমে সরবরাহের কোন অংশ বিবেচনা করবেন?",
+            "options": [
+              "Main supply, MCB and isolator",
+              "Refrigerant charge first",
+              "Drain pipe only",
+              "Air filter only"
+            ],
+            "optionsBn": [
+              "প্রধান সরবরাহ, এমসিবি ও আইসোলেটর",
+              "আগে রেফ্রিজারেন্টের চার্জ",
+              "শুধু ড্রেন পাইপ",
+              "শুধু এয়ার ফিল্টার"
+            ],
+            "answer": 0
+          },
+          {
+            "questionText": "A user reports weak air at the outlet as well as slow cooling. Which single condition can explain both?",
+            "questionBn": "আউটলেটে বাতাস কম এবং ঘর ঠান্ডা হতেও দেরি হচ্ছে। কোন একটি কারণ দুটো লক্ষণই ব্যাখ্যা করতে পারে?",
+            "options": [
+              "A faulty contactor alone",
+              "A cracked drain tray alone",
+              "Refrigerant leak alone",
+              "A heavily clogged air filter"
+            ],
+            "optionsBn": [
+              "শুধু নষ্ট কন্টাক্টর",
+              "শুধু ফাটা ড্রেন ট্রে",
+              "শুধু রেফ্রিজারেন্ট লিক",
+              "অত্যন্ত বন্ধ এয়ার ফিল্টার"
+            ],
+            "answer": 3
+          },
+          {
+            "questionText": "The expected start delay has elapsed and indoors works, but outdoors stays idle. Which model-specific path merits investigation?",
+            "questionBn": "স্বাভাবিক স্টার্ট বিলম্ব পার হয়েছে, ইনডোর চলছে কিন্তু আউটডোর নিষ্ক্রিয়। মডেল অনুযায়ী কোন পথ পরীক্ষা করা দরকার?",
+            "options": [
+              "Remote IR alone regardless of codes",
+              "Swing motor only",
+              "The model-specific outdoor control/interconnection path, including CP where applicable",
+              "Drain slope only"
+            ],
+            "optionsBn": [
+              "কোড যাই হোক শুধু রিমোটের আইআর",
+              "শুধু সুইং মোটর",
+              "মডেল অনুযায়ী আউটডোর কন্ট্রোল/সংযোগের পথ, প্রযোজ্য হলে CP-সহ",
+              "শুধু ড্রেনের ঢাল"
+            ],
+            "answer": 2
+          },
+          {
+            "questionText": "On the conventional circuit in the lesson, the contactor closes but the compressor only hums. Which part merits testing after safe isolation?",
+            "questionBn": "পাঠের প্রচলিত সার্কিটে কন্টাক্টর বন্ধ হয় কিন্তু কম্প্রেসর শুধু গুনগুন করে। নিরাপদে বিচ্ছিন্ন করার পর কোন অংশটি পরীক্ষার উপযুক্ত?",
+            "options": [
+              "A blocked air filter",
+              "A disconnected drain pipe",
+              "A faulty protective-earth connection",
+              "A weak or faulty run capacitor"
+            ],
+            "optionsBn": [
+              "বন্ধ এয়ার ফিল্টার",
+              "খোলা ড্রেন পাইপ",
+              "ত্রুটিপূর্ণ সুরক্ষামূলক আর্থ সংযোগ",
+              "দুর্বল বা নষ্ট রান ক্যাপাসিটর"
+            ],
+            "answer": 3
+          },
+          {
+            "questionText": "Which group of possible faults should be considered if a compressor repeatedly stops before normal cooling is achieved?",
+            "questionBn": "স্বাভাবিক ঠান্ডা হওয়ার আগেই কম্প্রেসর বারবার থামলে কোন সম্ভাব্য কারণগুলো বিবেচনা করবেন?",
+            "options": [
+              "Only a loose swing motor",
+              "Only a cracked drain pan",
+              "Only a blown fuse link",
+              "Freeze protection, overload, or sensor/airflow/refrigerant problems"
+            ],
+            "optionsBn": [
+              "শুধু ঢিলা সুইং মোটর",
+              "শুধু ফাটা ড্রেন প্যান",
+              "শুধু ফিউজ লিংক কাটা",
+              "ফ্রিজ-প্রটেকশন, ওভারলোড বা সেন্সর/বাতাস/রেফ্রিজারেন্টের সমস্যা"
+            ],
+            "answer": 3
+          },
+          {
+            "questionText": "The room cools but condensate drips from the indoor cabinet. Which installation or drainage fault fits?",
+            "questionBn": "ঘর ঠান্ডা হচ্ছে, তবে ইনডোর ইউনিট থেকে পানি পড়ছে। ড্রেন বা ইনস্টলেশনের কোন ত্রুটি হতে পারে?",
+            "options": [
+              "An OLP trip alone",
+              "A weak capacitor alone",
+              "A blocked drain or installation not meeting the model's leveling/drain requirements",
+              "A faulty contactor alone"
+            ],
+            "optionsBn": [
+              "শুধু ওএলপি ট্রিপ",
+              "শুধু দুর্বল ক্যাপাসিটর",
+              "বন্ধ ড্রেন বা মডেলের সমতল বসানো/ড্রেনের শর্ত না মানা ইনস্টলেশন",
+              "শুধু নষ্ট কন্টাক্টর"
+            ],
+            "answer": 2
+          },
+          {
+            "questionText": "Which combination of observations could justify a trained leak assessment without ruling out airflow faults?",
+            "questionBn": "বায়ু চলাচলের সমস্যা বাদ না দিয়েও কোন লক্ষণগুলো থাকলে প্রশিক্ষিত ব্যক্তিকে দিয়ে লিক যাচাই করানো যুক্তিযুক্ত?",
+            "options": [
+              "Icing together with gradually worsening cooling",
+              "Every contactor click proves a leak",
+              "A blank display alone proves a leak",
+              "A sudden change by itself proves a leak"
+            ],
+            "optionsBn": [
+              "বরফ হওয়ার সঙ্গে ধীরে ঠান্ডা কমতে থাকা",
+              "কন্টাক্টরের প্রতিটি ক্লিকেই লিক প্রমাণ হয়",
+              "শুধু ফাঁকা ডিসপ্লেতেই লিক প্রমাণ হয়",
+              "শুধু হঠাৎ পরিবর্তনেই লিক প্রমাণ হয়"
+            ],
+            "answer": 0
+          },
+          {
+            "questionText": "Why can adding refrigerant alone give only temporary improvement to a leaking AC?",
+            "questionBn": "লিক থাকা এসিতে শুধু রেফ্রিজারেন্ট যোগ করলে উন্নতি সাময়িক হতে পারে কেন?",
+            "options": [
+              "Every recharge requires compressor replacement",
+              "Refrigerant automatically damages the PCB",
+              "Correct refrigerant work is impossible in every situation",
+              "Added refrigerant can escape again if the leak remains"
+            ],
+            "optionsBn": [
+              "প্রতিবার চার্জে কম্প্রেসর বদলাতে হয়",
+              "রেফ্রিজারেন্ট স্বয়ংক্রিয়ভাবে পিসিবি নষ্ট করে",
+              "কোনো অবস্থাতেই সঠিক রেফ্রিজারেন্টের কাজ সম্ভব নয়",
+              "লিক থাকলে যোগ করা রেফ্রিজারেন্ট আবার বেরিয়ে যেতে পারে"
+            ],
+            "answer": 3
+          },
+          {
+            "questionText": "A customer feels a shock-like tingle from the outdoor casing. What action comes before further cooling tests?",
+            "questionBn": "আউটডোর ইউনিটের গায়ে হাত দিলে শিরশির লাগে। কুলিং পরীক্ষা চালানোর আগে কী করবেন?",
+            "options": [
+              "Replace the air filter and ignore the shock",
+              "Keep using it because it still cools",
+              "Stop use, arrange secure isolation and competent electrical investigation including required earthing",
+              "Clear the drain first while operating"
+            ],
+            "optionsBn": [
+              "ফিল্টার বদলে শক উপেক্ষা করুন",
+              "ঠান্ডা হয় বলে ব্যবহার চালান",
+              "ব্যবহার থামান, নিরাপদ বিচ্ছিন্নকরণ ও প্রয়োজনীয় আর্থিংসহ দক্ষ বৈদ্যুতিক পরীক্ষার ব্যবস্থা করুন",
+              "চলন্ত অবস্থায় আগে ড্রেন পরিষ্কার করুন"
+            ],
+            "answer": 2
+          },
+          {
+            "questionText": "If the cooling complaint includes vibration and a water stain, which diagnostic approach accounts for the additional observations?",
+            "questionBn": "কুলিংয়ের অভিযোগের সঙ্গে কম্পন ও পানির দাগ থাকলে কোন পদ্ধতিতে সব লক্ষণ বিবেচনা করা যায়?",
+            "options": [
+              "Begin with the relevant mechanical/drain/installation path, while giving electrical safety priority",
+              "Every noise proves a gas leak",
+              "Every water leak means a failed capacitor",
+              "Always treat every complaint as the same refrigerant fault"
+            ],
+            "optionsBn": [
+              "সংশ্লিষ্ট যান্ত্রিক/ড্রেন/ইনস্টলেশনের পথ দিয়ে শুরু করুন, বৈদ্যুতিক নিরাপত্তাকে অগ্রাধিকার দিন",
+              "সব শব্দেই গ্যাস লিক প্রমাণ হয়",
+              "সব পানি পড়াই নষ্ট ক্যাপাসিটর বোঝায়",
+              "সব অভিযোগ সব সময় একই রেফ্রিজারেন্টের ত্রুটি ধরুন"
+            ],
+            "answer": 0
           }
-        ]
+        ],
+        "attemptSize": 10
       }
     ]
   },
@@ -4508,8 +6221,179 @@
               "এলইডি স্ট্রিপ"
             ],
             "answer": 1
+          },
+          {
+            "questionText": "Which board sits at the start of the television's power path, before the low-voltage supplies to other boards?",
+            "questionBn": "অন্যান্য বোর্ডে কম ভোল্টেজ সরবরাহের আগে টিভির পাওয়ার পথের শুরুতে কোন বোর্ড থাকে?",
+            "options": [
+              "T-Con board",
+              "SMPS (switch-mode power supply)",
+              "Backlight driver",
+              "Mainboard"
+            ],
+            "optionsBn": [
+              "টি-কন বোর্ড",
+              "এসএমপিএস বা সুইচ-মোড পাওয়ার সাপ্লাই",
+              "ব্যাকলাইট ড্রাইভার",
+              "মেইনবোর্ড"
+            ],
+            "answer": 1
+          },
+          {
+            "questionText": "Which function belongs to the mainboard when an HDMI programme supplies both sound and picture?",
+            "questionBn": "এইচডিএমআই দিয়ে শব্দ ও ছবি এলে মেইনবোর্ডের কাজ কোনটি?",
+            "options": [
+              "Produces the LCD backlight",
+              "Converts mains into standby voltage only",
+              "Converts mains AC into DC",
+              "Processes video/audio and sends processed video toward T-Con"
+            ],
+            "optionsBn": [
+              "এলসিডির ব্যাকলাইট তৈরি করে",
+              "শুধু মেইনস থেকে স্ট্যান্ডবাই ভোল্টেজ তৈরি করে",
+              "মেইনস এসি থেকে ডিসি তৈরি করে",
+              "ভিডিও/অডিও প্রক্রিয়া করে প্রস্তুত ভিডিও টি-কনের দিকে পাঠায়"
+            ],
+            "answer": 3
+          },
+          {
+            "questionText": "The panel needs correctly timed signals rather than an unprocessed video stream. What job does T-Con perform?",
+            "questionBn": "প্যানেলের কাঁচা ভিডিও ডেটার বদলে সঠিক সময়ে সংকেত দরকার। টি-কন কী কাজ করে?",
+            "options": [
+              "Receives infrared remote signals",
+              "Converts mains AC into DC",
+              "Converts video data into timed panel-driving signals and voltages",
+              "Produces speaker sound"
+            ],
+            "optionsBn": [
+              "রিমোটের অবলোহিত সিগন্যাল নেয়",
+              "মেইনস এসিকে ডিসিতে বদলায়",
+              "ভিডিও ডেটাকে সময়-সমন্বিত প্যানেল চালানোর সিগন্যাল ও ভোল্টেজে বদলায়",
+              "স্পিকারের শব্দ তৈরি করে"
+            ],
+            "answer": 2
+          },
+          {
+            "questionText": "How can an LCD picture become hard to see when the light behind it fails?",
+            "questionBn": "পেছনের আলো নষ্ট হলে এলসিডির ছবি দেখতে অসুবিধা হয় কেন?",
+            "options": [
+              "No, it controls transmission of light from the backlight",
+              "Yes, but only in direct-lit designs",
+              "No, the T-Con itself is its light source",
+              "Yes, liquid-crystal cells make their own light"
+            ],
+            "optionsBn": [
+              "না, ব্যাকলাইটের আলো পার হওয়া নিয়ন্ত্রণ করে",
+              "হ্যাঁ, তবে শুধু ডাইরেক্ট-লিট নকশায়",
+              "না, টি-কন নিজেই এর আলোর উৎস",
+              "হ্যাঁ, তরল-স্ফটিক কোষ নিজের আলো বানায়"
+            ],
+            "answer": 0
+          },
+          {
+            "questionText": "What would the panel lose if all of the LED backlight strips stopped working?",
+            "questionBn": "সব এলইডি ব্যাকলাইট স্ট্রিপ বন্ধ হলে প্যানেল কী হারাবে?",
+            "options": [
+              "Convert mains AC into DC",
+              "Generate pixel timing",
+              "Process HDMI video",
+              "Provide light that passes through the LCD panel"
+            ],
+            "optionsBn": [
+              "মেইনস এসিকে ডিসিতে বদলানো",
+              "পিক্সেলের টাইমিং তৈরি করা",
+              "HDMI ভিডিও প্রক্রিয়া করা",
+              "এলসিডি প্যানেল দিয়ে পার হওয়ার আলো দেওয়া"
+            ],
+            "answer": 3
+          },
+          {
+            "questionText": "Which task belongs to the backlight driver when the screen brightness setting changes?",
+            "questionBn": "স্ক্রিনের উজ্জ্বলতার সেটিং বদলালে ব্যাকলাইট ড্রাইভারের কোন কাজটি প্রাসঙ্গিক?",
+            "options": [
+              "Sends commands back to the remote",
+              "Runs the smart-TV operating system",
+              "Regulates LED supply/current and brightness",
+              "Converts input sources into video data"
+            ],
+            "optionsBn": [
+              "রিমোটে নির্দেশ ফেরত পাঠায়",
+              "স্মার্ট টিভির অপারেটিং সিস্টেম চালায়",
+              "এলইডির সরবরাহ/কারেন্ট ও উজ্জ্বলতা নিয়ন্ত্রণ করে",
+              "ইনপুট উৎসকে ভিডিও ডেটায় বদলায়"
+            ],
+            "answer": 2
+          },
+          {
+            "questionText": "Which board receives the command after the infrared receiver detects a remote keypress?",
+            "questionBn": "ইনফ্রারেড রিসিভার রিমোটের বোতাম চাপার সংকেত পেলে তা কোন বোর্ডে যায়?",
+            "options": [
+              "To the mainboard",
+              "Directly to the SMPS switching transistor",
+              "Directly to LCD cells",
+              "Directly to LED strips"
+            ],
+            "optionsBn": [
+              "মেইনবোর্ডে",
+              "সরাসরি এসএমপিএসের সুইচিং ট্রানজিস্টরে",
+              "সরাসরি এলসিডি কোষে",
+              "সরাসরি এলইডি স্ট্রিপে"
+            ],
+            "answer": 0
+          },
+          {
+            "questionText": "What could happen if every required DC output from the power supply disappeared?",
+            "questionBn": "পাওয়ার সাপ্লাইয়ের প্রয়োজনীয় সব ডিসি আউটপুট চলে গেলে কী হতে পারে?",
+            "options": [
+              "Boards lose their supply and the TV can be completely dead",
+              "The remote alone stops but the TV operates normally",
+              "Only sound is lost",
+              "Only the backlight stops while all other functions work"
+            ],
+            "optionsBn": [
+              "বোর্ডে সরবরাহ থাকে না এবং টিভি পুরো বন্ধ হতে পারে",
+              "শুধু রিমোট বন্ধ, টিভি স্বাভাবিক চলে",
+              "শুধু শব্দ বন্ধ হয়",
+              "শুধু ব্যাকলাইট বন্ধ, অন্য সব কাজ চলে"
+            ],
+            "answer": 0
+          },
+          {
+            "questionText": "The sound is normal and a flashlight reveals a dim moving picture through the closed screen. Which subsystem merits attention?",
+            "questionBn": "শব্দ স্বাভাবিক, আর অক্ষত স্ক্রিনে বাইরে থেকে টর্চ ধরলে ক্ষীণ চলমান ছবি দেখা যায়। কোন ব্যবস্থা যাচাইযোগ্য?",
+            "options": [
+              "Remote control replacement only",
+              "Mainboard replacement without other checks",
+              "Backlight system, including driver, LEDs and their supply/control",
+              "Complete absence of all SMPS power is proven"
+            ],
+            "optionsBn": [
+              "শুধু রিমোট বদলানো",
+              "অন্য পরীক্ষা ছাড়া মেইনবোর্ড বদলানো",
+              "ড্রাইভার, এলইডি ও তাদের সরবরাহ/নিয়ন্ত্রণসহ ব্যাকলাইট ব্যবস্থা",
+              "এসএমপিএসের সব বিদ্যুৎ নেই প্রমাণ হয়েছে"
+            ],
+            "answer": 2
+          },
+          {
+            "questionText": "If the remote is unavailable, which TV component can send a user's local command?",
+            "questionBn": "রিমোট না থাকলে টিভিতে কোন অংশ ব্যবহার করে সরাসরি নির্দেশ দেওয়া যায়?",
+            "options": [
+              "Buttons/control panel",
+              "Backlight driver",
+              "LED strips",
+              "T-Con board"
+            ],
+            "optionsBn": [
+              "বাটন/কন্ট্রোল প্যানেল",
+              "ব্যাকলাইট ড্রাইভার",
+              "এলইডি স্ট্রিপ",
+              "টি-কন বোর্ড"
+            ],
+            "answer": 0
           }
-        ]
+        ],
+        "attemptSize": 10
       },
       {
         "id": "tv-smps-check",
@@ -4688,8 +6572,179 @@
               "ব্রিজ রেক্টিফায়ার নিশ্চিত শর্ট"
             ],
             "answer": 1
+          },
+          {
+            "questionText": "Why does the supply specification call for a particular fuse rating?",
+            "questionBn": "পাওয়ার সাপ্লাইয়ের নির্দেশিকায় ফিউজের নির্দিষ্ট রেটিং দেওয়া থাকে কেন?",
+            "options": [
+              "Interrupt excessive current under its rated fault conditions",
+              "Convert AC into DC",
+              "Regulate output voltage",
+              "Smooth DC voltage"
+            ],
+            "optionsBn": [
+              "নির্ধারিত ত্রুটির অবস্থায় অতিরিক্ত কারেন্ট বিচ্ছিন্ন করা",
+              "এসিকে ডিসিতে বদলানো",
+              "আউটপুট ভোল্টেজ নিয়ন্ত্রণ করা",
+              "ডিসি ভোল্টেজ মসৃণ করা"
+            ],
+            "answer": 0
+          },
+          {
+            "questionText": "Which change in the input waveform takes place at the bridge rectifier?",
+            "questionBn": "ব্রিজ রেক্টিফায়ারে ইনপুট তরঙ্গের কী পরিবর্তন হয়?",
+            "options": [
+              "Smooths output DC rails",
+              "Monitors output feedback",
+              "Converts incoming AC into pulsating DC",
+              "Steps down secondary voltage by itself"
+            ],
+            "optionsBn": [
+              "আউটপুট ডিসি রেল মসৃণ করে",
+              "আউটপুট ফিডব্যাক দেখে",
+              "ইনপুট এসিকে স্পন্দিত ডিসিতে বদলায়",
+              "একা সেকেন্ডারি ভোল্টেজ কমায়"
+            ],
+            "answer": 2
+          },
+          {
+            "questionText": "In the isolated power supply, why transfer switched energy through a transformer?",
+            "questionBn": "বিচ্ছিন্ন পাওয়ার সাপ্লাইয়ে সুইচড শক্তি ট্রান্সফরমারের মাধ্যমে স্থানান্তর করা হয় কেন?",
+            "options": [
+              "Provides standby only and no other output",
+              "Stores electrical charge like a capacitor",
+              "Transfers switched energy to required secondary voltages and provides designed isolation",
+              "Converts steady DC without switching"
+            ],
+            "optionsBn": [
+              "শুধু স্ট্যান্ডবাই দেয়, অন্য আউটপুট নয়",
+              "ক্যাপাসিটরের মতো চার্জ জমায়",
+              "সুইচ করা শক্তি প্রয়োজনীয় সেকেন্ডারি ভোল্টেজে দেয় ও নির্ধারিত বিচ্ছিন্নতা দেয়",
+              "সুইচিং ছাড়া স্থির ডিসি রূপান্তর করে"
+            ],
+            "answer": 2
+          },
+          {
+            "questionText": "The TV appears off yet responds to a remote power command. What function makes that possible?",
+            "questionBn": "টিভি বন্ধ মনে হলেও রিমোটে পাওয়ার চাপলে সাড়া দেয়। কোন কাজটি তা সম্ভব করে?",
+            "options": [
+              "Command reception while the television appears off",
+              "Direct LED brightness regulation only",
+              "Conversion of video into audio",
+              "Picture display after every SMPS output fails"
+            ],
+            "optionsBn": [
+              "টিভি বন্ধ দেখালেও চালুর নির্দেশ গ্রহণ",
+              "শুধু সরাসরি এলইডির উজ্জ্বলতা নিয়ন্ত্রণ",
+              "ভিডিওকে অডিওতে বদলানো",
+              "এসএমপিএসের সব আউটপুট নষ্ট হলেও ছবি"
+            ],
+            "answer": 0
+          },
+          {
+            "questionText": "How can the switching controller receive output information while preserving designed isolation?",
+            "questionBn": "নকশার আইসোলেশন বজায় রেখে সুইচিং কন্ট্রোলার কীভাবে আউটপুটের তথ্য পায়?",
+            "options": [
+              "Rectify mains AC directly",
+              "Directly power every LED strip",
+              "Act alone as the entire mains-isolation system",
+              "Feed output information back across the designed barrier so switching can regulate the supply"
+            ],
+            "optionsBn": [
+              "সরাসরি মেইনস এসি রেক্টিফাই করা",
+              "সরাসরি সব এলইডি স্ট্রিপ চালানো",
+              "একা সম্পূর্ণ মেইনস বিচ্ছিন্নতার ব্যবস্থা হওয়া",
+              "সরবরাহ নিয়ন্ত্রণে সুইচিং বদলাতে নির্ধারিত বাধা পেরিয়ে আউটপুটের তথ্য ফেরানো"
+            ],
+            "answer": 3
+          },
+          {
+            "questionText": "Why would a test connection joining the primary and secondary grounds be hazardous?",
+            "questionBn": "পরীক্ষার সংযোগ দিয়ে প্রাইমারি ও সেকেন্ডারি গ্রাউন্ড যুক্ত করা বিপজ্জনক কেন?",
+            "options": [
+              "It always cools the optocoupler",
+              "It only changes the fuse colour",
+              "It can defeat designed isolation and create shock hazards",
+              "It only lowers standby brightness"
+            ],
+            "optionsBn": [
+              "এতে সব সময় অপটোকাপলার ঠান্ডা হয়",
+              "এতে শুধু ফিউজের রং বদলায়",
+              "নির্ধারিত বিচ্ছিন্নতা নষ্ট করে শকের ঝুঁকি বানাতে পারে",
+              "এতে শুধু স্ট্যান্ডবাইয়ের উজ্জ্বলতা কমে"
+            ],
+            "answer": 2
+          },
+          {
+            "questionText": "The outlet and cord have been checked, but standby and all controls remain dead. Which supply function warrants competent assessment?",
+            "questionBn": "সকেট ও কর্ড যাচাই করা হয়েছে, তবু স্ট্যান্ডবাই ও সব কন্ট্রোল নিষ্ক্রিয়। সরবরাহের কোন অংশ দক্ষ ব্যক্তির যাচাই করা উচিত?",
+            "options": [
+              "T-Con alone",
+              "SMPS/standby supply, while confirming other possible causes",
+              "LED strips alone",
+              "Video processor alone"
+            ],
+            "optionsBn": [
+              "শুধু টি-কন",
+              "অন্য সম্ভাবনাও যাচাই করে এসএমপিএস/স্ট্যান্ডবাই সরবরাহ",
+              "শুধু এলইডি স্ট্রিপ",
+              "শুধু ভিডিও প্রসেসর"
+            ],
+            "answer": 1
+          },
+          {
+            "questionText": "A safely isolated capacitor appears normal on the outside. Which specified test equipment may reveal hidden deterioration?",
+            "questionBn": "নিরাপদে বিচ্ছিন্ন ও সঞ্চিত শক্তি নিয়ন্ত্রিত ক্যাপাসিটর বাইরে স্বাভাবিক দেখায়। কোন নির্ধারিত যন্ত্রে ভেতরের অবনতি ধরা পড়তে পারে?",
+            "options": [
+              "Fuse inspection alone",
+              "Remote-control testing alone",
+              "A basic continuity test alone in every circuit",
+              "A suitable capacitance tester or ESR meter, interpreted to specification"
+            ],
+            "optionsBn": [
+              "শুধু ফিউজ দেখা",
+              "শুধু রিমোট পরীক্ষা",
+              "সব সার্কিটে শুধু সাধারণ কন্টিনিউটি পরীক্ষা",
+              "নির্ধারিত মান অনুযায়ী ব্যাখ্যাসহ উপযুক্ত ক্যাপাসিট্যান্স টেস্টার বা ESR মিটার"
+            ],
+            "answer": 3
+          },
+          {
+            "questionText": "Which listed component could disturb regulation by degrading the feedback signal across the isolation barrier?",
+            "questionBn": "আইসোলেশন বাধা পার হওয়া ফিডব্যাক সংকেত দুর্বল করে কোন অংশটি রেগুলেশনে সমস্যা ঘটাতে পারে?",
+            "options": [
+              "Remote batteries",
+              "An already open input fuse as a source of normal operating output",
+              "A degraded feedback optocoupler",
+              "A cracked LCD glass surface"
+            ],
+            "optionsBn": [
+              "রিমোটের ব্যাটারি",
+              "স্বাভাবিক চালনার আউটপুটের উৎস হিসেবে কাটা ইনপুট ফিউজ",
+              "অবনতি হওয়া ফিডব্যাক অপটোকাপলার",
+              "ফাটা এলসিডি কাচ"
+            ],
+            "answer": 2
+          },
+          {
+            "questionText": "The standby light is on but the TV cannot show a programme. What limited conclusion follows from the light?",
+            "questionBn": "স্ট্যান্ডবাই বাতি জ্বলছে কিন্তু ছবি আসছে না। বাতিটি দেখে কেবল কী সিদ্ধান্ত নেওয়া যায়?",
+            "options": [
+              "Some standby function exists; mainboard/display and operating supply/backlight faults still need checking",
+              "The input fuse is certainly open",
+              "The bridge rectifier is certainly shorted",
+              "All SMPS outputs have completely failed"
+            ],
+            "optionsBn": [
+              "কিছু স্ট্যান্ডবাই কাজ আছে; মেইনবোর্ড/ডিসপ্লে ও চালনার সরবরাহ/ব্যাকলাইটের ত্রুটি আরও দেখতে হবে",
+              "ইনপুট ফিউজ নিশ্চিত কাটা",
+              "ব্রিজ রেক্টিফায়ার নিশ্চিত শর্ট",
+              "এসএমপিএসের সব আউটপুট পুরো নষ্ট"
+            ],
+            "answer": 0
           }
-        ]
+        ],
+        "attemptSize": 10
       },
       {
         "id": "tv-display-check",
@@ -4868,8 +6923,179 @@
               "শুধু রিমোটের সিগন্যাল না থাকা"
             ],
             "answer": 1
+          },
+          {
+            "questionText": "Inputs can arrive in formats different from the panel format. What work does the video processor perform?",
+            "questionBn": "ইনপুটের ফরম্যাট প্যানেলের ফরম্যাট থেকে আলাদা হতে পারে। ভিডিও প্রসেসর কী কাজ করে?",
+            "options": [
+              "Scales, processes and converts input video into the required internal format",
+              "Regulates LED-strip current directly",
+              "Converts mains AC to DC",
+              "Provides the LCD's illumination"
+            ],
+            "optionsBn": [
+              "ইনপুট ভিডিওর আকার বদলে প্রক্রিয়া করে প্রয়োজনীয় অভ্যন্তরীণ ফরম্যাট বানায়",
+              "সরাসরি এলইডি স্ট্রিপের কারেন্ট নিয়ন্ত্রণ করে",
+              "মেইনস এসিকে ডিসিতে বদলায়",
+              "এলসিডিতে আলো দেয়"
+            ],
+            "answer": 0
+          },
+          {
+            "questionText": "Which signal route does a technician trace when following an LVDS link on this model's diagram?",
+            "questionBn": "এই মডেলের চিত্রে এলভিডিএস লিংক অনুসরণ করলে কোন সংকেতপথ পাওয়া যায়?",
+            "options": [
+              "Audio from mainboard to speakers",
+              "LED power from driver to strips",
+              "Mains power from SMPS to mainboard",
+              "Processed video data from mainboard to T-Con"
+            ],
+            "optionsBn": [
+              "মেইনবোর্ড থেকে স্পিকারে অডিও",
+              "ড্রাইভার থেকে স্ট্রিপে এলইডির বিদ্যুৎ",
+              "এসএমপিএস থেকে মেইনবোর্ডে মেইনস বিদ্যুৎ",
+              "মেইনবোর্ড থেকে টি-কনে প্রস্তুত ভিডিও ডেটা"
+            ],
+            "answer": 3
+          },
+          {
+            "questionText": "Which job is done at the pixel grid by gate and source driver chips?",
+            "questionBn": "গেট ও সোর্স ড্রাইভার চিপগুলো পিক্সেলের জালে কী কাজ করে?",
+            "options": [
+              "Generate the backlight",
+              "Decode HDMI at the input socket",
+              "Apply timing-controller signals to the panel pixel grid",
+              "Rectify mains AC"
+            ],
+            "optionsBn": [
+              "ব্যাকলাইট তৈরি করে",
+              "ইনপুট সকেটে HDMI ডিকোড করে",
+              "টাইমিং কন্ট্রোলারের সিগন্যাল প্যানেলের পিক্সেল জালে দেয়",
+              "মেইনস এসি রেক্টিফাই করে"
+            ],
+            "answer": 2
+          },
+          {
+            "questionText": "Why are optical sheets fitted between the light source and the panel on designs that use them?",
+            "questionBn": "প্রযোজ্য নকশায় আলোর উৎস ও প্যানেলের মধ্যে অপটিক্যাল শিট বসানো হয় কেন?",
+            "options": [
+              "Distribute backlight across the screen more evenly",
+              "Process mainboard video",
+              "Convert DC into mains AC",
+              "Always block all backlight"
+            ],
+            "optionsBn": [
+              "পর্দায় ব্যাকলাইট আরও সমানভাবে ছড়ায়",
+              "মেইনবোর্ডের ভিডিও প্রক্রিয়া করে",
+              "ডিসিকে মেইনস এসিতে বদলায়",
+              "সব সময় সব ব্যাকলাইট আটকায়"
+            ],
+            "answer": 0
+          },
+          {
+            "questionText": "How can one area of an LCD picture appear darker than another under the same backlight?",
+            "questionBn": "একই ব্যাকলাইট থাকা সত্ত্বেও এলসিডির ছবির একটি অংশ অন্য অংশের চেয়ে গাঢ় দেখায় কীভাবে?",
+            "options": [
+              "Generates light only in direct-lit models",
+              "Converts electrical signals into sound",
+              "Generates its own independent light",
+              "Controls how much backlight passes through it"
+            ],
+            "optionsBn": [
+              "শুধু ডাইরেক্ট-লিট মডেলে আলো তৈরি করে",
+              "বৈদ্যুতিক সিগন্যালকে শব্দে বদলায়",
+              "নিজস্ব স্বাধীন আলো তৈরি করে",
+              "নিজের মধ্য দিয়ে কত ব্যাকলাইট যাবে নিয়ন্ত্রণ করে"
+            ],
+            "answer": 3
+          },
+          {
+            "questionText": "Several known-good sources give no usable image. After supply checks, what internal signal path could account for this?",
+            "questionBn": "একাধিক সচল সোর্সেও ব্যবহারযোগ্য ছবি নেই। সরবরাহ যাচাইয়ের পর কোন অভ্যন্তরীণ সংকেতপথ এই সমস্যা ব্যাখ্যা করতে পারে?",
+            "options": [
+              "Remote batteries only",
+              "LED strips alone, excluding every other possibility",
+              "Video processor, data/LVDS connection, T-Con and panel drivers/panel, while retaining illumination possibilities",
+              "Speakers only"
+            ],
+            "optionsBn": [
+              "শুধু রিমোটের ব্যাটারি",
+              "অন্য সব বাদ দিয়ে শুধু এলইডি স্ট্রিপ",
+              "আলোর সম্ভাবনাও রেখে ভিডিও প্রসেসর, ডেটা/LVDS সংযোগ, টি-কন ও প্যানেল ড্রাইভার/প্যানেল",
+              "শুধু স্পিকার"
+            ],
+            "answer": 2
+          },
+          {
+            "questionText": "A picture becomes intermittent after repeated handling of the LVDS ribbon. Which kind of damage fits?",
+            "questionBn": "এলভিডিএস রিবন বারবার নাড়াচাড়ার পর মাঝে মাঝে ছবি থাকে না। কোন ধরনের ক্ষতি এর সঙ্গে মেলে?",
+            "options": [
+              "Repeated flexing, creasing or poor connector seating",
+              "A volume setting alone",
+              "An external channel number alone",
+              "Its normal role of carrying mains voltage"
+            ],
+            "optionsBn": [
+              "বারবার বাঁকানো, ভাঁজ বা কানেক্টর ঠিক না বসা",
+              "শুধু ভলিউম সেটিং",
+              "শুধু বাইরের চ্যানেল নম্বর",
+              "স্বাভাবিকভাবে মেইনস ভোল্টেজ বহন করা"
+            ],
+            "answer": 0
+          },
+          {
+            "questionText": "A flashlight reveals the outline of a menu on a dark, closed screen. Why is that observation diagnostically useful?",
+            "questionBn": "বন্ধ কেসের অন্ধকার স্ক্রিনে টর্চের আলোয় মেনুর রেখা দেখা যায়। ত্রুটি বোঝার জন্য এই তথ্য কাজে লাগে কেন?",
+            "options": [
+              "It measures exact LED voltage",
+              "It proves a particular HDMI cable is faulty",
+              "It directly tests the remote control",
+              "A faint image suggests some video function and supports backlight-system investigation"
+            ],
+            "optionsBn": [
+              "সঠিক এলইডি ভোল্টেজ মাপে",
+              "একটি নির্দিষ্ট HDMI কেবল নষ্ট প্রমাণ করে",
+              "সরাসরি রিমোট পরীক্ষা করে",
+              "ম্লান ছবি কিছু ভিডিও কাজের ইঙ্গিত দেয় ও ব্যাকলাইট ব্যবস্থা খুঁজতে সাহায্য করে"
+            ],
+            "answer": 3
+          },
+          {
+            "questionText": "Only one source has been tried on a TV with no picture. What external comparison comes before internal service?",
+            "questionBn": "ছবি না আসা টিভিতে শুধু একটি সোর্স চেষ্টা করা হয়েছে। ভেতরে কাজের আগে বাইরে থেকে কীভাবে তুলনা করবেন?",
+            "options": [
+              "Immediately replace LED strips",
+              "Immediately assume the video processor failed",
+              "Try a known-good source and compatible HDMI cable/selected input",
+              "Immediately replace T-Con"
+            ],
+            "optionsBn": [
+              "সঙ্গে সঙ্গে এলইডি স্ট্রিপ বদলান",
+              "সঙ্গে সঙ্গে ভিডিও প্রসেসর নষ্ট ধরুন",
+              "পরিচিত ভালো উৎস ও সামঞ্জস্যপূর্ণ HDMI কেবল/নির্বাচিত ইনপুট দিয়ে দেখুন",
+              "সঙ্গে সঙ্গে টি-কন বদলান"
+            ],
+            "answer": 2
+          },
+          {
+            "questionText": "What visible change could follow a fault in the connection between a panel driver and its pixels?",
+            "questionBn": "প্যানেল ড্রাইভার ও পিক্সেলের সংযোগে ত্রুটি হলে ছবিতে কী পরিবর্তন দেখা যেতে পারে?",
+            "options": [
+              "A missing picture section or distorted colours",
+              "Only loss of speaker sound",
+              "Only loss of remote signal",
+              "Only absence of standby in every case"
+            ],
+            "optionsBn": [
+              "ছবির অংশ না থাকা বা বিকৃত রং",
+              "শুধু স্পিকারের শব্দ না থাকা",
+              "শুধু রিমোটের সিগন্যাল না থাকা",
+              "সব ক্ষেত্রে শুধু স্ট্যান্ডবাই না থাকা"
+            ],
+            "answer": 0
           }
-        ]
+        ],
+        "attemptSize": 10
       },
       {
         "id": "tv-troubleshooting-check",
@@ -5049,8 +7275,179 @@
               "শুধু শব্দে প্রভাব, কখনো ছবিতে নয়"
             ],
             "answer": 1
+          },
+          {
+            "questionText": "A TV appears completely dead at the customer's home. Which checks should precede an internal diagnosis?",
+            "questionBn": "গ্রাহকের বাসায় টিভি সম্পূর্ণ নিষ্ক্রিয় মনে হচ্ছে। ভেতরের ত্রুটি নির্ণয়ের আগে কী দেখবেন?",
+            "options": [
+              "Accessible supply/outlet and power cord; then competent isolated fuse/supply checks if needed",
+              "T-Con first",
+              "Only remote IR",
+              "Backlight driver first"
+            ],
+            "optionsBn": [
+              "নাগালের সরবরাহ/সকেট ও পাওয়ার কর্ড; দরকার হলে পরে দক্ষ ব্যক্তির বিচ্ছিন্ন ফিউজ/সাপ্লাই পরীক্ষা",
+              "আগে টি-কন",
+              "শুধু রিমোট আইআর",
+              "আগে ব্যাকলাইট ড্রাইভার"
+            ],
+            "answer": 0
+          },
+          {
+            "questionText": "The standby lamp glows but neither local nor remote controls initiate startup. What control path could be involved?",
+            "questionBn": "স্ট্যান্ডবাই বাতি জ্বলে, কিন্তু স্থানীয় বোতাম বা রিমোটে স্টার্ট হয় না। কোন নিয়ন্ত্রণপথে সমস্যা থাকতে পারে?",
+            "options": [
+              "LED strips alone explain all control failures",
+              "Bent HDMI pins must stop local power",
+              "All SMPS outputs are necessarily absent",
+              "Mainboard command/control and startup sequence"
+            ],
+            "optionsBn": [
+              "শুধু এলইডি স্ট্রিপ সব কন্ট্রোল ব্যর্থতার ব্যাখ্যা",
+              "বাঁকা HDMI পিনেই স্থানীয় পাওয়ার বন্ধ হয়",
+              "এসএমপিএসের সব আউটপুট অবশ্যই অনুপস্থিত",
+              "মেইনবোর্ডের নির্দেশ/কন্ট্রোল ও চালুর ক্রম"
+            ],
+            "answer": 3
+          },
+          {
+            "questionText": "How can a technician look for an underlying picture on an intact dark display without opening the set?",
+            "questionBn": "সেট না খুলে অক্ষত অন্ধকার স্ক্রিনে ক্ষীণ ছবি আছে কি না কীভাবে দেখবেন?",
+            "options": [
+              "Forcing HDMI pins into place",
+              "Speaker rewiring while powered",
+              "A flashlight observation for a faint image without pressing the screen",
+              "Remote case replacement alone"
+            ],
+            "optionsBn": [
+              "জোর করে HDMI পিন সোজা করা",
+              "চালু অবস্থায় স্পিকারের তার বদলানো",
+              "পর্দায় চাপ না দিয়ে টর্চে ম্লান ছবি দেখা",
+              "শুধু রিমোটের খোলস বদলানো"
+            ],
+            "answer": 2
+          },
+          {
+            "questionText": "A flashlight reveals no discernible picture. What possibilities should remain under consideration?",
+            "questionBn": "টর্চের আলোতেও বোঝার মতো ছবি নেই। এরপরও কোন সম্ভাবনাগুলো বিবেচনায় থাকবে?",
+            "options": [
+              "Video processor, LVDS/data path, T-Con or panel drivers, without excluding power/illumination faults",
+              "Only speaker connections",
+              "Only remote buttons",
+              "Only backlight strips; all other causes are excluded"
+            ],
+            "optionsBn": [
+              "পাওয়ার/আলোর ত্রুটি বাদ না দিয়ে ভিডিও প্রসেসর, LVDS/ডেটা পথ, টি-কন বা প্যানেল ড্রাইভার",
+              "শুধু স্পিকারের সংযোগ",
+              "শুধু রিমোটের বাটন",
+              "শুধু ব্যাকলাইট স্ট্রিপ; অন্য সব বাদ"
+            ],
+            "answer": 0
+          },
+          {
+            "questionText": "After displaying the logo, a TV shuts down and retries. Which conditions could activate such protection?",
+            "questionBn": "লোগো দেখিয়ে টিভি বন্ধ হয় ও আবার চালু হওয়ার চেষ্টা করে। কোন অবস্থায় এমন সুরক্ষা সক্রিয় হতে পারে?",
+            "options": [
+              "A cracked panel always causes this exact symptom",
+              "A loose HDMI cable always causes mains cycling",
+              "A mute setting alone",
+              "Protection reacting to overheating, supply instability or a downstream short/overload"
+            ],
+            "optionsBn": [
+              "ফাটা প্যানেলে সব সময় ঠিক এই লক্ষণ হয়",
+              "ঢিলা HDMI কেবলে সব সময় মেইনস চালু-বন্ধ হয়",
+              "শুধু মিউট সেটিং",
+              "অতিরিক্ত তাপ, অস্থির সরবরাহ বা পরের শর্ট/ওভারলোডে সুরক্ষার প্রতিক্রিয়া"
+            ],
+            "answer": 3
+          },
+          {
+            "questionText": "A line stays in the same place in the menu and on several input sources. Which subsystem could explain it?",
+            "questionBn": "মেনু ও কয়েকটি ইনপুটেই একই জায়গায় একটি রেখা থাকে। কোন ব্যবস্থায় ত্রুটি এমনটি ঘটাতে পারে?",
+            "options": [
+              "SMPS fuse alone in every case",
+              "Speakers",
+              "T-Con, data/panel-driver or panel path, requiring confirmation",
+              "Remote control only"
+            ],
+            "optionsBn": [
+              "সব ক্ষেত্রে শুধু এসএমপিএস ফিউজ",
+              "স্পিকার",
+              "যাচাই প্রয়োজন এমন টি-কন, ডেটা/প্যানেল ড্রাইভার বা প্যানেলের পথ",
+              "শুধু রিমোট"
+            ],
+            "answer": 2
+          },
+          {
+            "questionText": "Every input has a clear picture and no audio. Which checks make sense before suspecting an internal amplifier?",
+            "questionBn": "সব ইনপুটেই ছবি স্পষ্ট কিন্তু শব্দ নেই। ভেতরের অ্যাম্প্লিফায়ারকে সন্দেহ করার আগে কী কী দেখবেন?",
+            "options": [
+              "Mute/volume and normal audio settings, then competent audio-section/speaker-connection assessment",
+              "Backlight driver replacement",
+              "HDMI pins alone for every input",
+              "T-Con replacement"
+            ],
+            "optionsBn": [
+              "মিউট/ভলিউম ও স্বাভাবিক অডিও সেটিং, পরে দক্ষ ব্যক্তির অডিও অংশ/স্পিকার সংযোগ মূল্যায়ন",
+              "ব্যাকলাইট ড্রাইভার বদলানো",
+              "সব ইনপুটের জন্য শুধু HDMI পিন",
+              "টি-কন বদলানো"
+            ],
+            "answer": 0
+          },
+          {
+            "questionText": "The speakers reproduce HDMI audio normally. What does that tell you about a complaint limited to the AV input?",
+            "questionBn": "এইচডিএমআইয়ের শব্দ স্পিকারে স্বাভাবিক। শুধু এভি ইনপুটে শব্দ না থাকার অভিযোগে এ থেকে কী বোঝা যায়?",
+            "options": [
+              "All mainboard control has failed",
+              "The backlight driver controls AV sound",
+              "Both speakers must be blown",
+              "Investigate that source/input's settings, cable or decoding path before blaming shared speakers/amplifier"
+            ],
+            "optionsBn": [
+              "মেইনবোর্ডের সব কন্ট্রোল নষ্ট",
+              "ব্যাকলাইট ড্রাইভার AV শব্দ নিয়ন্ত্রণ করে",
+              "দুই স্পিকার অবশ্যই নষ্ট",
+              "একই স্পিকার/অ্যাম্প্লিফায়ারকে দায়ী করার আগে ওই উৎস/ইনপুটের সেটিং, কেবল বা ডিকোডিং পথ দেখুন"
+            ],
+            "answer": 3
+          },
+          {
+            "questionText": "One HDMI socket fails with a known-good lead that works in another socket. What can be checked visually?",
+            "questionBn": "একই সচল কেবল একটি এইচডিএমআই সকেটে চলে, অন্যটিতে চলে না। বাইরে থেকে কী দেখা যায়?",
+            "options": [
+              "T-Con capacitors first",
+              "Speaker wiring first",
+              "The affected HDMI port for visible damage such as bent/missing contacts",
+              "Backlight driver first"
+            ],
+            "optionsBn": [
+              "আগে টি-কনের ক্যাপাসিটর",
+              "আগে স্পিকারের তার",
+              "বাঁকা/নেই এমন কন্টাক্টসহ সংশ্লিষ্ট HDMI পোর্টের দৃশ্যমান ক্ষতি",
+              "আগে ব্যাকলাইট ড্রাইভার"
+            ],
+            "answer": 2
+          },
+          {
+            "questionText": "Before quoting for a TV with visible impact cracks, why discuss the condition of the panel?",
+            "questionBn": "আঘাতে প্যানেলে ফাটল দেখা গেছে। খরচ জানানোর আগে গ্রাহকের সঙ্গে প্যানেলের অবস্থা নিয়ে আলোচনা করবেন কেন?",
+            "options": [
+              "Panel replacement may be costly; repair practicality and an estimate should be explained early",
+              "It is always repaired by reseating LVDS",
+              "It only affects sound and never picture",
+              "It always proves the SMPS needs replacement"
+            ],
+            "optionsBn": [
+              "প্যানেল বদলানো ব্যয়বহুল হতে পারে; মেরামতের বাস্তবতা ও খরচ শুরুতে ব্যাখ্যা করা উচিত",
+              "সব সময় LVDS খুলে বসালেই সারে",
+              "শুধু শব্দে প্রভাব, কখনো ছবিতে নয়",
+              "এতে সব সময় এসএমপিএস বদলানো প্রমাণ হয়"
+            ],
+            "answer": 0
           }
-        ]
+        ],
+        "attemptSize": 10
       }
     ]
   }

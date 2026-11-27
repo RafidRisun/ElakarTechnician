@@ -70,7 +70,7 @@ public sealed partial class CourseCatalog : ICourseCatalog
                 {
                     var lessonIds = c.Lessons.Select(l => l?.Id).ToArray();
                     valid = StableId().IsMatch(c.Id ?? "") && ids.Add(c.Id!) && c.Lessons.All(l => l is not null && StableId().IsMatch(l.Id ?? "") && Text(l.Title) && Text(l.TitleBn) && l.Blocks is { Length: > 0 } && l.Blocks.All(Block)) &&
-                        lessonIds.Distinct().Count() == lessonIds.Length && c.Quizzes is { Length: > 0 } && c.Quizzes.All(q => q is not null && StableId().IsMatch(q.Id ?? "") && Text(q.Title) && Text(q.TitleBn) && Strings(q.LessonIds) && q.Questions is { Length: 5 or 10 } && q.Questions.All(ValidQuestion)) &&
+                        lessonIds.Distinct().Count() == lessonIds.Length && c.Quizzes is { Length: > 0 } && c.Quizzes.All(q => q is not null && StableId().IsMatch(q.Id ?? "") && Text(q.Title) && Text(q.TitleBn) && Strings(q.LessonIds) && q.HasPublishableQuestionCount() && q.Questions.All(ValidQuestion)) &&
                         // Flattened lesson IDs must exactly match lesson order. This enforces one
                         // contiguous coverage of all lessons, including explicitly combined groups.
                         c.Quizzes.Select(q => q.Id).Distinct().Count() == c.Quizzes.Length && c.Quizzes.SelectMany(q => q.LessonIds).SequenceEqual(lessonIds);

@@ -29,12 +29,28 @@ async function language(page,bn){const target=button(page,bn?'বাংলায়
     let accountNo=0;
     const selected=process.argv[2]?catalog.filter(c=>c.id===process.argv[2]):courses;
     check(selected.length>0,'requested trade coverage is present');
+    let accountStarted=0;
     for(const course of selected)for(const bn of [false,true]){
+      // Browser requests and independent score/progress checks share one loopback IP.
+      // Give each accelerated learner journey its own API rate-limit window.
+      const untilNextWindow=accountStarted+61000-Date.now();
+      if(untilNextWindow>0)await new Promise(resolve=>setTimeout(resolve,untilNextWindow));
+      accountStarted=Date.now();
       const badge=course.badge;
       const phone='01700006'+String(++accountNo).padStart(3,'0');
       const account=await req('/auth/register',null,{name:'Trade publication fixture',phone,password:'Trade-journey-only!234',service:course.service==='all'?'Electrician':course.service,area:'Isolated fixture area',latitude:23.81,longitude:90.41,presentAddress:'12 Fixture Road',permanentAddress:'34 Fixture Road',gender:'other',dateOfBirth:'2000-02-29'});
       check(account.status===201,'isolated '+course.id+' account created');
       const token=account.data.token,publicCourse=await req('/courses/'+badge,token);
+      async function drawnQuestions(quiz) {
+        if (!quiz.attemptSize) return quiz.questions;
+        const draw = (await req('/courses/'+badge+'/quizzes/'+quiz.id+'/draw?revision='+publicCourse.data.revision,token,{})).data;
+        check(draw.questions.length===quiz.attemptSize&&!hasAnswer(draw),quiz.id+' draw has the configured length and hides all answers');
+        return draw.questions.map(q=>{
+          const source=quiz.questions.find(s=>s.questionText===q.questionText);
+          check(source&&source.questionBn===q.questionBn,quiz.id+' draw preserves paired question text');
+          return source;
+        });
+      }
       check(publicCourse.status===200&&publicCourse.data.id===course.id&&!hasAnswer(publicCourse.data),course.id+' service selects correct course without answer keys');
       const context=await browser.newContext({viewport:{width:390,height:844}}),page=await context.newPage(),errors=[];
       page.on('pageerror',e=>errors.push(e.message));page.setDefaultTimeout(20000);
@@ -60,7 +76,7 @@ async function language(page,bn){const target=button(page,bn?'বাংলায়
           await button(page,bn?'পাঠ শেষ করুন':'Complete lesson').click();
           await page.waitForURL('**/badge-intro?badge='+badge);
           const percent=Math.round((course.lessons.findIndex(l=>l.id===id)+1+groupIndex)/(course.lessons.length+course.quizzes.length)*100);
-          await page.getByText(bn?'অগ্রগতি ('+digits(percent,true)+'%)':'Progress ('+percent+'%)',{exact:true}).waitFor();
+          await page.getByTestId('module-progress').locator('[role="progressbar"][aria-valuenow="'+percent+'"]').waitFor();
           check(true,course.id+' reviewed lesson updates module progress');
           if(within<quiz.lessonIds.length-1){
             check(await button(page,bn?'কুইজ শুরু করুন':'Start the quiz').count()===0,course.id+' combined group does not split quiz');
@@ -76,19 +92,43 @@ async function language(page,bn){const target=button(page,bn?'বাংলায়
         // Intentionally fail the second English group, then reread only that group's lessons.
         // Earlier passes must survive, and failed/intermediate attempts must not become payable.
         if(groupIndex===1&&!bn){
-          for(const [index,q]of quiz.questions.entries()){
+          const failedDraw=await drawnQuestions(quiz);
+          for(const [index,q]of failedDraw.entries()){
             await page.getByText(q.questionText,{exact:true}).waitFor();
             await button(page,q.options[(q.answer+1)%4]).click();
-            await button(page,index===quiz.questions.length-1?'Finish quiz':'Next question').click();
+            await button(page,index===failedDraw.length-1?'Finish quiz':'Next question').click();
           }
-          await page.getByText('0/'+quiz.questions.length,{exact:true}).waitFor();
+          await page.getByText('0/'+failedDraw.length,{exact:true}).waitFor();
           const failedId=new URL(page.url()).searchParams.get('attempt');
           const failed=(await req('/attempts/'+failedId,token)).data;
           const review=(await req('/courses/'+badge,token)).data;
           check(!failed.passed&&!failed.qualifiesBadge&&review.passedQuizIds.length===1,course.id+' failure preserves earlier pass without payment eligibility');
           check(review.completed===course.lessons.findIndex(l=>l.id===quiz.lessonIds[0]),course.id+' failure resets only current group');
           check((await req('/me/pending-badges',token)).data.length===0,course.id+' failed group cannot pay');
-          await button(page,'Review lessons').click();
+          // Hold the real refocus response to exercise a fast return to the module
+          // while its cached progress still points to the quiz that just failed.
+          const courseUrl=base+'/courses/'+badge;
+          let release;
+          const held=new Promise(resolve=>{release=resolve;});
+          const pendingRoutes=[];
+          const holdCourse=route=>{
+            const forwarded=held.then(()=>route.continue());
+            pendingRoutes.push(forwarded);
+            return forwarded;
+          };
+          await page.route(courseUrl,holdCourse);
+          try {
+            const refresh=page.waitForRequest(courseUrl);
+            await button(page,'Review lessons').click();
+            await refresh;
+            await page.waitForURL('**/badge-intro?badge='+badge);
+            const next=page.getByTestId('module-next-step');
+            check(!(await next.count())||await next.isDisabled(),course.id+' module waits for confirmed reread progress before allowing the next action');
+          } finally {
+            release();
+            await Promise.all(pendingRoutes);
+            await page.unroute(courseUrl,holdCourse);
+          }
           await page.getByTestId('module-next-step').click();
           await page.getByText(course.lessons.find(l=>l.id===quiz.lessonIds[0]).title,{exact:true}).filter({visible:true}).waitFor();
           await page.reload({waitUntil:'domcontentloaded'});
@@ -105,20 +145,28 @@ async function language(page,bn){const target=button(page,bn?'বাংলায়
           await page.getByTestId('module-next-step').click();
         }
         // Choose reviewed source answers via the UI, then compare server totals/eligibility.
-        for(const [index,q]of quiz.questions.entries()){
+        const draw=await drawnQuestions(quiz);
+        for(const [index,q]of draw.entries()){
           await page.getByText(bn?q.questionBn:q.questionText,{exact:true}).waitFor();
+          if(index===0&&groupIndex===0){
+            await page.reload({waitUntil:'domcontentloaded'});await language(page,!bn);
+            await page.getByText(bn?q.questionText:q.questionBn,{exact:true}).waitFor();
+            await language(page,bn);
+            await page.getByText(bn?q.questionBn:q.questionText,{exact:true}).waitFor();
+            check(true,course.id+' first question remains stable across reload and language switch');
+          }
           if(index===0)await page.screenshot({path:path.join(output,course.id+'-'+(bn?'bn':'en')+'-quiz-'+groupIndex+'.png')});
           await button(page,(bn?q.optionsBn:q.options)[q.answer]).click();
-          await button(page,index===quiz.questions.length-1?(bn?'কুইজ শেষ করুন':'Finish quiz'):(bn?'পরের প্রশ্ন':'Next question')).click();
+          await button(page,index===draw.length-1?(bn?'কুইজ শেষ করুন':'Finish quiz'):(bn?'পরের প্রশ্ন':'Next question')).click();
         }
-        await page.getByText(digits(quiz.questions.length,bn)+'/'+digits(quiz.questions.length,bn),{exact:true}).waitFor();
+        await page.getByText(digits(draw.length,bn)+'/'+digits(draw.length,bn),{exact:true}).waitFor();
         const attemptId=new URL(page.url()).searchParams.get('attempt'),attempt=(await req('/attempts/'+attemptId,token)).data;
-        check(attempt.total===quiz.questions.length&&attempt.score===attempt.total&&attempt.qualifiesBadge===(groupIndex===course.quizzes.length-1),course.id+' source group score/eligibility correct');
+        check(attempt.total===draw.length&&attempt.score===attempt.total&&attempt.qualifiesBadge===(groupIndex===course.quizzes.length-1),course.id+' source group score/eligibility correct');
         check((await req('/courses/'+badge,token)).data.passedQuizIds.length===groupIndex+1,course.id+' group progress persisted');
-        await button(page,bn?'সম্পন্ন':'Done').click();
+        await button(page,bn?'শেষ':'Done').click();
         await page.waitForURL('**/badge-intro?badge='+badge);
         const percent=Math.round((course.lessons.findIndex(l=>l.id===quiz.lessonIds.at(-1))+1+groupIndex+1)/(course.lessons.length+course.quizzes.length)*100);
-        await page.getByText(bn?'অগ্রগতি ('+digits(percent,true)+'%)':'Progress ('+percent+'%)',{exact:true}).waitFor();
+        await page.getByTestId('module-progress').locator('[role="progressbar"][aria-valuenow="'+percent+'"]').waitFor();
         check(true,course.id+' passed quiz Done shows persisted module progress');
         if(groupIndex<course.quizzes.length-1){
           check((await req('/me/pending-badges',token)).data.length===0,course.id+' intermediate pass cannot enter payment');
@@ -126,8 +174,8 @@ async function language(page,bn){const target=button(page,bn?'বাংলায়
         }
       }
       await page.getByTestId('module-next-step').click();
-      await button(page,bn?'বিকাশ পেমেন্টের অনুকরণ · ২০০ টাকা':'Simulate bKash payment · BDT 200').click();
-      await page.getByText(bn?'ব্যাজ অর্জিত হয়েছে':'Badge earned',{exact:true}).waitFor();
+      await button(page,bn?'বিকাশে ডেমো পেমেন্ট · ২০০ টাকা':'Simulate bKash payment · BDT 200').click();
+      await page.getByText(bn?'আপনি ব্যাজ পেয়েছেন':'Badge earned',{exact:true}).waitFor();
       const profile=(await req('/me',token)).data;
       check(profile.badges.length===1&&profile.badges[0]===badge,course.id+' '+(bn?'bn':'en')+' complete course awards one badge');
       check(errors.length===0,course.id+' no browser runtime errors');

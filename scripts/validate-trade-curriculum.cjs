@@ -10,6 +10,15 @@ const root = path.resolve(__dirname, '..');
 const catalogPath = path.resolve(process.argv[2] || path.join(root, 'backend/ElakarTechnician.Api/Content/courses.json'));
 try {
   const courses = JSON.parse(fs.readFileSync(catalogPath, 'utf8'));
+  for (const course of courses) {
+    for (const group of course.quizzes) {
+      assert.ok(group.attemptSize != null, `${group.id}: randomized quiz required for the bundled curriculum`);
+      for (const field of ['questionText', 'questionBn']) {
+        const prompts = group.questions.map(q => q[field].trim().toLowerCase());
+        assert.equal(new Set(prompts).size, prompts.length, `${group.id}: duplicate ${field}`);
+      }
+    }
+  }
   const manifest = JSON.parse(fs.readFileSync(path.join(root, 'docs/course-publication-manifest.json'), 'utf8'));
   let lessons=0, groups=0, questions=0, images=0;
   // Byte hashes catch repackaged/replaced diagrams even when paths and dimensions still match.
@@ -34,13 +43,12 @@ try {
     for(const [index,quiz]of course.quizzes.entries()){
       const required=expected.groups[index];
       assert.deepEqual(quiz.lessonIds,required.lessons.map(n=>course.lessons[n-1].id),`${course.id}: source combined group ${index+1}`);
-      assert.equal(quiz.questions.length,required.questions,`${course.id}: supplied question count`);
-      assert.equal(new Set(quiz.questions.map(q=>q.questionText.trim().toLowerCase())).size,quiz.questions.length,`${course.id}: duplicate questions`);
+      assert.ok(quiz.questions.length >= 2 * required.questions, `${course.id}: include one reviewed variant per source question`);
       questions+=quiz.questions.length;
     }
     assert.ok(!/\b(?:TODO|lorem ipsum|placeholder)\b/i.test(JSON.stringify(course)),`${course.id}: unfinished content`);
     lessons+=course.lessons.length;groups+=course.quizzes.length;
   }
   execFileSync(process.execPath,[path.join(__dirname,'validate-course-content.cjs'),catalogPath],{stdio:'inherit'});
-  console.log(`Trade release complete: ${lessons} lessons, ${groups} groups, ${questions} supplied questions, ${images} original diagrams. Common Safety retained.`);
+  console.log(`Trade release complete: ${lessons} lessons, ${groups} groups, ${questions} bank questions, ${images} original diagrams. Common Safety retained.`);
 }catch(error){console.error('Trade release validation failed: '+error.message);process.exitCode=1;}

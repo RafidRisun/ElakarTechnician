@@ -1,6 +1,20 @@
 # Elakar Technician: SMS-first live/store launch roadmap
 
-Prepared 2026-10-29; launch scope revised through 2026-10-31. Prioritize real SMS verification, show badges as "Coming soon", release Android/iOS on Google Play/App Store, and do badge functionality with bKash payments at the very end after launch. Public web-app deployment is excluded; the VPS still hosts the public HTTPS API/media/native map assets and required store URL resources. This supersedes the earlier web-release and wait-for-payments requirements. This roadmap plans the work; it does not itself deploy, buy services, charge users or implement optional later features.
+## Current delivery order — updated 2026-11-23
+
+The first release includes [temporary manual bKash invoices and admin badge controls](manual-bkash-requirements.md) at **BDT 200 per badge**, with personal Send Money recipient **01671048227**. The local app supports invoice PDFs and audited badge activation. Signed-device testing and distribution approval remain open. Automated bKash gateway integration remains later work. The [PRD](prd.md) and [implementation checklist](implementation-checklist.md) track the current scope and launch gates.
+
+1. Complete real SMS verification/recovery, durable abuse/spend controls and demo-account migration; preserve mobile-only/Bengali-first scope.
+2. Retain the course/module journey and implement provider-owned invoices, reference-entry instructions, admin user/latest-reference search/completion visibility and protected per-badge enable/disable. Preserve progress/history and separate real/manual badges from demo awards.
+3. Finish the existing VPS/security/backup/support/privacy work, manual payment review/refund and native purchase-arrangement decisions, signed builds, bilingual/device acceptance and controlled testing. Test invoice/admin state and live badge ranking in addition to core discovery/accounts.
+4. Release approved Android/iOS apps and their HTTPS backend/supporting resources; no public Expo web app. Monitor both core journeys and manual invoice/review operations.
+5. Add automated gateway confirmation/reconciliation later through a migration that preserves manual records and activation history. BDT 200 is now the approved temporary price, not an open demo-price question.
+
+## Historical roadmap baseline — before the manual-payment decision
+
+The remaining sections preserve the earlier assessment, workstreams and evidence. Their blanket first-release "Coming soon", disabled learning/badges/payments, open badge price and post-launch-only badge/payment statements are superseded by the 2026-11-23 scope above. Other undecided technical recommendations remain proposals; old test/audit results are not fresh verification. Use the current linked checklist for active release requirements.
+
+Historical summary (prepared 2026-10-29; revised through 2026-10-31): prioritize real SMS verification, show badges as "Coming soon", release Android/iOS on Google Play/App Store, and do badge functionality with bKash payments at the end after launch. Public web-app deployment was excluded; the VPS still hosts the public HTTPS API/media/native map assets and required store URL resources. This superseded the earlier web-release and wait-for-payments requirements. This historical roadmap did not itself deploy, buy services, charge users or implement optional later features.
 
 ## Owner decisions and boundaries
 
@@ -98,10 +112,10 @@ The owner-selected order is SMS first, unavailable badges, production/store read
 
 **B. Forgot/change password and account recovery**
 
-- [ ] Add Bengali/English Forgot Password → phone → SMS code → short-lived reset permission → new/confirmed password → sign-in. Use the previously verified phone; return a generic request response whether an account exists.
-- [ ] Bind reset permission to one account and purpose. Atomically update the password, invalidate all old sessions and outstanding recovery challenges, and notify the user without sending the password. Changing a password while signed in requires the current password.
-- [ ] Add secure phone change, current-session/logout-all controls and handling of stolen/lost devices. Reverify the new number before changing discovery contact details; revoke or rotate affected sessions.
-- [ ] Agree on lost-SIM, recycled-number and suspected SIM-swap recovery. SMS possession does not prove professional identity. Consider one-time recovery codes or an assisted recovery procedure; public DOB/address answers are not sufficient proof. No email fallback is added.
+- [x] Offer Bengali and English password recovery on the permanent, previously verified number. Return a generic request response. With the SMS code and new password, complete the reset and return to sign-in.
+- [x] Bind the single-use code to the provider and reset purpose, share the verification send caps, and revoke every provider session when the password changes through recovery.
+- [x] Record the owner's permanent-number policy. Receiving SMS on the registered number is the only recovery route. A provider who loses access to it cannot reset their password.
+- [ ] Review separate signed-in password-change and session-management controls.
 - [ ] Add admin MFA, protected recovery and session revocation before real-user operations; prefer an authenticator/passkey over SMS alone for privileged administration.
 
 **Touchpoints:** `src/features/auth`, `src/features/profile`, translations; backend `Features/Auth`, `Features/Providers`, `Features/CourseAdmin`, middleware and new additive SQL migrations. Proposed new verification/notification services should remain feature-owned and testable with fake gateways.

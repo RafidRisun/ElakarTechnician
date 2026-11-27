@@ -2,11 +2,13 @@
 
 Expo 58 / React Native 0.88 / React 19.3 for Android, iOS, and web, with a .NET 10 API and PostgreSQL/PostGIS. The existing Bengali-first interface, English toggle, routes, illustrations, and shared styling are retained.
 
-Guests choose a service and a location, find technicians within **exactly 500 metres**, and call directly. Providers register with phone/password, confirm a saved map pin, and complete clearly labelled simulated phone verification. Signing out does not remove their listing. Results rank by earned badge count, then distance.
+Guests choose a service and a location, find technicians within **exactly 500 metres**, and call directly. Providers register with phone/password and confirm a saved map pin. SMS mode requires proof of phone ownership before a provider appears in search. The local demo offers simulated verification. Signing out preserves the listing. Results rank by applicable badge count, then distance.
 
 Services: Electrician, Fridge Mechanic, AC Mechanic, and TV Mechanic. Maps use OpenStreetMap and Leaflet; explicit provider-form place searches use Nominatim through the API. Customer place searches use Photon and run only when submitted.
 
-**Five courses are published in English and Bengali:** Common Safety plus Electrician, Refrigerator, AC and TV fundamentals, with 22 lessons, 17 quiz groups, 140 questions and 21 original diagrams. The learning system supports explicit combined lesson groups, saved progress and server scoring. See [course authoring](docs/course-content.md) and [source coverage/corrections](docs/course-sources.md).
+**Five courses are published in English and Bengali:** Common Safety plus Electrician, Refrigerator, AC and TV fundamentals, with 22 lessons, 17 quiz groups, 280 questions and 21 original diagrams. The learning system supports explicit combined lesson groups, saved progress and server scoring. See [course authoring](docs/course-content.md) and [source coverage/corrections](docs/course-sources.md).
+
+After qualifying, providers can create a non-expiring BDT 200 invoice, reopen it from Profile and save it as a PDF. Admins review transfers under **Providers and badges** in Course Studio. The default backend setting is `Badges:PaymentMode=manual`. Set `Badges__PaymentMode=demo` for the legacy simulated-payment tests. Each mode uses its own badge source for profiles and discovery. See the [admin guide](docs/admin-dashboard.md).
 
 ## Code structure and checks
 
@@ -75,7 +77,7 @@ Do not delete .local/pgdata or .local/db-password.txt to restart; they hold pers
 
 The current testing setup is a **physical iPhone running Expo Go**, with the database, .NET API, and Expo development server running on this Windows computer. Follow this section for phone testing. The Windows startup section above launches the web app and binds the API to localhost by default.
 
-Provider accounts, locations and learning progress persist in the local database. Phone verification and BDT 200 bKash badge payments are clearly labelled simulations: no SMS is sent and no money is charged. Common Safety is available to every service; each provider's selected service opens the corresponding fundamental course. Physical iPhone testing has not yet been confirmed.
+Provider accounts, locations and learning progress persist in the local database. Phone verification is simulated. In manual badge mode, Pay creates a BDT 200 invoice and the technician handles any transfer outside the app. For demonstrations, select demo badge mode to simulate payment without sending money. Common Safety is available to every service, and each provider’s service opens its corresponding fundamental course. Physical iPhone acceptance remains pending.
 
 ### 1. Prepare the phone and network
 
@@ -260,28 +262,37 @@ Server defaults are in backend/ElakarTechnician.Api/appsettings.json. appsetting
 | PlaceSuggestions:BaseUrl | Photon-compatible autocomplete host (default public demo: https://photon.komoot.io/) |
 | PlaceSuggestions:Enabled | Enable/disable customer place search without affecting GPS/manual selection |
 | Maps:TileUrl | OSM-compatible tile service |
-| Demo:Enabled | Enable/disable simulated verification/payment |
-| Sms:Enabled | Enable the internal sms.bd sender; defaults to false |
+| Demo:Enabled | Enable simulated verification and permit simulated payment when badge payment mode is demo |
+| Badges:PaymentMode | `manual` (default) uses non-expiring invoices and admin-reviewed badges. `demo` uses the simulated award flow. |
+| Sms:Enabled | Enable sms.bd for signup, provider phone verification and password recovery. Defaults to false. |
 | Sms:ApiKey | Private backend credential; use `Sms__ApiKey` in protected server configuration |
+| Sms:VerificationKey | Server-only Base64 encoding of 32 random bytes, used to verify OTP digests. Keep the same value across API instances and restarts. |
 | ContentPath | Backend-only course catalog |
 
 ### SMS backend sender
 
 The backend has an internal `ISmsSender` using the [official sms.bd API](https://sms.bd/api). It sends a form-encoded HTTPS POST to the fixed sending endpoint, supports Bengali/English text and returns Disabled, Accepted, Rejected or Unknown. Accepted means gateway submission; it does not confirm handset delivery. Timeout/interrupted/ambiguous outcomes remain Unknown, with no application retry. Redirects, cookies and HTTP-client logging are disabled for this named client. Provider response text, message contents and credentials are excluded from results.
 
-Keep `Sms:Enabled` false during normal demo use. Enabling requires a nonblank private key; configure `Sms__ApiKey` through the protected backend service environment or ignored `appsettings.Local.json`. Never put it in `EXPO_PUBLIC_*`, tracked settings, URLs or chat. No real key is included in the example settings. Configuration changes require an API restart.
+For local demo verification, use `Demo__Enabled=true` and `Sms__Enabled=false`. Enabling SMS requires the sms.bd API key and a separate OTP digest key in protected backend configuration (`Sms__ApiKey` and `Sms__VerificationKey`). Set `Demo__Enabled=false` on the live server. With demo disabled and the gateway off, real verification remains required and sending is unavailable. Restart the API after changing configuration.
 
-Run `npm run test:sms` for offline sender checks; these use synthetic credentials and a controlled HTTP handler without a database or real SMS credit. No public send endpoint or OTP workflow is added by this transport increment. Registration, discovery and the app's verification screen still use the existing demo behavior. Real verification/recovery will add durable challenge, resend/attempt and spending controls before exposing SMS sends. The 800-character transport bound is not a single-segment/cost guarantee. See the [sender design](docs/superpowers/specs/2026-11-07-smsbd-backend-design.md).
+Signup, existing-account verification and password recovery share a PostgreSQL send ledger. The API allows five sends per normalized phone number and five across the app per rolling 30 minutes. Reservations count before gateway dispatch, including uncertain outcomes. One phone must wait 60 seconds between sends. Each six-digit code expires after five minutes or five wrong guesses. Run `npm run test:sms` for offline sender checks. See the [API contract](docs/api.md).
+
+Use **Forgot password?** on the Bengali or English sign-in screen to recover a provider account via its permanent, verified number. Losing access to that number prevents password recovery. Resetting the password signs out all devices.
+
+Run `npm run test:phone-verification` against the local test PostGIS instance for signup, verification, recovery and rolling-limit integration checks. Set `ELAKAR_TEST_DB_PORT` if the test database uses a custom port. The test host uses a fake SMS sender and a disposable database.
 
 Back up the database and wwwroot/uploads. The local demo uses public OSM tiles and Nominatim with attribution, explicit searches, caching, and request coordination. Before scaling, select appropriate hosts and coordinate Nominatim traffic across every API instance.
 
 Customer place searches start only on button/keyboard submission, are cached server-side for 24 hours, and use a separate coordinated Photon proxy. The [public Photon demo](https://github.com/komoot/photon) permits moderate usage, may throttle, and offers no availability guarantee. Select an appropriate host before public rollout. English requests use English labels; Bengali requests use local/default names when available. Both providers receive the place query, not provider account details.
 
-Deploy frontend/API under the same site over HTTPS with matching CORS and secure cookies. Turning demo mode off does not create real verification or payment integrations. The owner selected their VPS for a controlled real-user pilot, using SMS verification/recovery without email; VPS details, budget, deadline and distribution remain open. Nothing is deployed. See the [pilot roadmap](docs/pilot-roadmap.md) for gaps, delivery order and launch gates.
+Deploy frontend/API under the same site over HTTPS with matching CORS and secure cookies. The owner selected their VPS for a controlled real-user pilot. Production deployment, handset acceptance and store distribution remain open. See the [pilot roadmap](docs/pilot-roadmap.md) for delivery order and launch gates.
 
 ## Project guidance
 
-- [Developer hand-off package guide](HANDOFF.md)
+- [Product requirements document (PRD)](docs/prd.md)
+- [Implementation checklist: complete, partial and remaining](docs/implementation-checklist.md)
+- [Temporary manual bKash invoice/admin requirements](docs/manual-bkash-requirements.md)
+- [Developer hand-off package guide](handoff/HANDOFF.md)
 - [Product decisions](docs/product.md)
 - [Architecture](docs/architecture.md)
 - [Current plan and verification](docs/current-plan.md)

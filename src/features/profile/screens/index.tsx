@@ -1,5 +1,5 @@
 /**
- * Compact account overview connecting profile details, simulated verification,
+ * Compact account overview connecting profile details, phone verification,
  * recoverable badge payments and learning modules through the authenticated profile flow.
  */
 import { Button, Screen } from "@/components/app-ui";
@@ -23,7 +23,7 @@ export default function ProfileOverviewScreen() {
   const { t } = useI18n();
   const router = useRouter();
   return (
-    <Screen scroll contentStyle={tw`pt-4`}>
+    <Screen scroll keyboard contentStyle={tw`pt-4`}>
       <ProfileSummary profile={profile} />
       <View style={tw`gap-3 mt-5`}>
         <Button

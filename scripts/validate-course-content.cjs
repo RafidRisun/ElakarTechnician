@@ -90,7 +90,15 @@ try {
       check(id.test(q.id || ''), where, 'stable quiz ID required');
       pair(q.title, q.titleBn, `${where}.${q.id}.title`);
       check(Array.isArray(q.lessonIds) && q.lessonIds.length > 0, where, 'explicit lesson coverage required');
-      check(Array.isArray(q.questions) && [5, 10].includes(q.questions.length), where, '5 or 10 questions per quiz required');
+      check(Array.isArray(q.questions), q.id, 'questions must be an array');
+      if (q.attemptSize == null) {
+        check([5, 10].includes(q.questions.length), q.id, 'fixed quizzes require five or ten questions');
+      } else {
+        check(Number.isInteger(q.attemptSize) && q.attemptSize >= 1 && q.attemptSize <= q.questions.length,
+          q.id, 'questions per attempt must be a whole number from 1 through the question bank size');
+        for (const field of ['questionText', 'questionBn'])
+          unique(q.questions.map(question => question[field]?.trim().toLowerCase()), q.id + '.' + field);
+      }
       q.questions.forEach((question, i) => {
         const qw = `${where}.${q.id}.questions[${i}]`;
         pair(question.questionText, question.questionBn, qw);
@@ -111,9 +119,11 @@ try {
       assert.deepEqual(c.quizzes.map(q => q.id), ['safe-isolation-check', 'safe-tools-and-earthing-check', 'appliance-and-worksite-safety-check']);
       c.quizzes.forEach((q, i) => {
         assert.deepEqual(q.lessonIds, [c.lessons[i].id], `${where}: each safety lesson has its own quiz`);
-        check(q.questions.length === 5, q.id, 'Common Safety needs five questions per lesson');
-        q.questions.forEach((question, n) => {
-          const [en, bn] = safetyAnswers[i][n];
+        const outcomes = safetyAnswers[i];
+        const reviewedCount = 2 * outcomes.length;
+        check(q.questions.length >= reviewedCount, q.id, 'include the original safety questions and their reviewed variants');
+        q.questions.slice(0, reviewedCount).forEach((question, n) => {
+          const [en, bn] = outcomes[n % outcomes.length];
           check(en.test(question.options[question.answer]) && bn.test(question.optionsBn[question.answer]), `${q.id}.questions[${n}]`, 'answer differs from the reviewed bilingual learning outcome');
         });
       });

@@ -2,12 +2,16 @@
  * Typed UI translation dictionary. Base strings are combined with feature/admin strings, and the language context performs placeholder substitution for callers.
  */
 import { adminBn, adminEn } from "./admin";
+import { reviewBn, reviewEn } from "./badge-review";
 import { featureBn, featureEn } from "./features";
+import { invoiceBn, invoiceEn } from "./invoice";
 export type Language = "bn" | "en";
 
 const en = {
   ...adminEn,
+  ...reviewEn,
   ...featureEn,
+  ...invoiceEn,
   back: "Go back",
   brand: "Elakar Technician",
   switchEnglish: "Switch to English",
@@ -121,20 +125,22 @@ export type TranslationKey = keyof typeof en;
 
 const bn: Record<TranslationKey, string> = {
   ...adminBn,
+  ...reviewBn,
   ...featureBn,
+  ...invoiceBn,
   back: "পেছনে যান",
   brand: "এলাকার টেকনিশিয়ান",
   switchEnglish: "ইংরেজিতে দেখুন",
   switchBangla: "বাংলায় দেখুন",
-  whatDoYouNeed: "আপনার কী প্রয়োজন?",
+  whatDoYouNeed: "আপনার কী দরকার?",
   chooseUse: "অ্যাপটি কীভাবে ব্যবহার করতে চান?",
   hireSomeone: "টেকনিশিয়ান খুঁজুন",
   hireDetail: "কাছাকাছি বিশ্বস্ত টেকনিশিয়ান খুঁজে নিন",
   work: "কাজ করুন",
   onboardingNext: "পরবর্তী",
-  workDetail: "সার্ভিস প্রদানকারী হিসেবে যোগ দিন",
+  workDetail: "টেকনিশিয়ান হিসেবে যোগ দিন",
   nearbySlogan: "আপনার এলাকার টেকনিশিয়ানকে খুঁজুন।",
-  hireSubtitle: "আজ কোন সার্ভিস প্রয়োজন?",
+  hireSubtitle: "আজ কোন সার্ভিস লাগবে?",
   guestNoAccount: "অ্যাকাউন্টের প্রয়োজন নেই। সরাসরি টেকনিশিয়ানকে কল করুন।",
   mechanicsAvailable: "আশেপাশে {count} জন টেকনিশিয়ান আছেন",
   jobs: "টি কাজ",
@@ -145,7 +151,7 @@ const bn: Record<TranslationKey, string> = {
   callPerson: "{name}-কে কল করুন",
   workTitle: "এলাকার সঙ্গে কাজ করুন",
   workSubtitle: "আপনার দক্ষতাকে কাছাকাছি মানুষের বিশ্বস্ত সার্ভিসে পরিণত করুন।",
-  registerTitle: "সার্ভিস প্রদানকারী হিসেবে নিবন্ধন করুন",
+  registerTitle: "টেকনিশিয়ান হিসেবে অ্যাকাউন্ট খুলুন",
   registerDetail:
     "আপনার সার্ভিস ও ওয়ার্কশপের তথ্য দিয়ে সহজ একটি প্রোফাইল তৈরি করুন।",
   nearbyCallsTitle: "কাছাকাছি মানুষের কল পান",
@@ -155,9 +161,9 @@ const bn: Record<TranslationKey, string> = {
   getStarted: "শুরু করুন",
   profileFewMinutes: "প্রোফাইল তৈরি করতে মাত্র কয়েক মিনিট লাগবে।",
   signupTitle: "আপনার প্রোফাইল তৈরি করুন",
-  signupSubtitle: "কাছাকাছি কাজের কল পেতে নিবন্ধন করুন।",
+  signupSubtitle: "আশপাশের গ্রাহকের কল পেতে অ্যাকাউন্ট খুলুন।",
   signinTitle: "আবার স্বাগতম",
-  signinSubtitle: "সার্ভিস প্রদানকারী প্রোফাইল দেখতে সাইন ইন করুন।",
+  signinSubtitle: "আপনার প্রোফাইল দেখতে সাইন ইন করুন।",
   signup: "সাইন আপ",
   signin: "সাইন ইন",
   fullName: "পুরো নাম",
@@ -171,10 +177,10 @@ const bn: Record<TranslationKey, string> = {
   female: "নারী",
   other: "অন্যান্য",
   dateOfBirth: "জন্মতারিখ",
-  yourService: "সার্ভিস সমূহ",
+  yourService: "সার্ভিস",
   fourDigitPin: "৪ সংখ্যার পিন",
   createProfile: "প্রোফাইল তৈরি করুন",
-  demoData: "শুধু ডেমো · কোনো তথ্য পাঠানো বা সংরক্ষণ করা হয় না",
+  demoData: "শুধু ডেমো · কোনো তথ্য পাঠানো বা সেভ করা হয় না",
   checkDetails: "তথ্য যাচাই করুন",
   enterPhonePin: "আপনার ফোন নম্বর ও ৪ সংখ্যার পিন লিখুন।",
   completeProfile: "প্রোফাইল সম্পূর্ণ করুন",
@@ -190,7 +196,7 @@ const bn: Record<TranslationKey, string> = {
   workshop: "ওয়ার্কশপ",
   yourBadges: "আপনার ব্যাজ",
   badgesSubtitle: "শিখুন, ছোট কুইজ পাস করুন এবং আস্থা অর্জন করুন।",
-  allProviders: "সব সার্ভিস প্রদানকারীর জন্য",
+  allProviders: "সব টেকনিশিয়ানের জন্য",
   start: "শুরু করুন",
   earned: "অর্জিত",
   learningPath: "{service} শেখার পথ",
@@ -222,7 +228,7 @@ const bn: Record<TranslationKey, string> = {
   nextQuestion: "পরের প্রশ্ন",
   badgeReady: "ব্যাজ আনলক করার জন্য প্রস্তুত!",
   completionMessage:
-    "আপনি সফলভাবে সব পাঠ ও কুইজ শেষ করেছেন। অন্য সার্ভিস প্রদানকারীদের থেকে এগিয়ে থাকতে আপনার প্রোফাইলে {badge} ব্যাজ আনলক করে প্রদর্শন করুন।",
+    "সব পাঠ আর কুইজ শেষ করেছেন! {badge} ব্যাজ আনলক করলে গ্রাহক আপনার প্রোফাইলে সেটি দেখতে পাবেন।",
   quizScore: "কুইজের স্কোর",
   oneTimePrice: "একবারের মূল্য",
   unlockBkash: "বিকাশে আনলক করুন · ২০০ টাকা",

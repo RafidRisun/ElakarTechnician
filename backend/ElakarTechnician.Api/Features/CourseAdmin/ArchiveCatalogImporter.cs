@@ -7,7 +7,7 @@ namespace ElakarTechnician.Api;
 // once. Database changes made later remain authoritative across API restarts.
 public sealed class ArchiveCatalogImporter(Database db)
 {
-    public async Task Import(string path)
+    public async Task Import(string path, bool bundled)
     {
         await using var connection = await db.Source.OpenConnectionAsync();
         await using var transaction = await connection.BeginTransactionAsync();
@@ -17,6 +17,7 @@ public sealed class ArchiveCatalogImporter(Database db)
         await using (var exists = Database.Command(connection, "SELECT EXISTS(SELECT 1 FROM course_catalog_imports WHERE name=$1)", ImportName))
             if ((bool)(await exists.ExecuteScalarAsync())!)
             {
+                if (bundled) await UpgradeQuestionBanks(connection, path);
                 await transaction.CommitAsync();
                 return;
             }
@@ -37,4 +38,46 @@ public sealed class ArchiveCatalogImporter(Database db)
         await transaction.CommitAsync();
     }
 
+    // These are the immutable revisions of the shipped fixed courses before banks were added.
+    // A later edit to a bank or its attempt size cannot identify that historical publication.
+    private static readonly IReadOnlyDictionary<string, string> FixedRevisions = new Dictionary<string, string>
+    {
+        ["common-safety"] = "43C0962F24490400B1C18FFEDD215E1FF383E8E4800624E142D736492EDE2407",
+        ["fundamental-electrician"] = "9F8F0A25A90D13FA7049B1E4732C9E860F50131724E509C42B571FCEB19DBC6C",
+        ["fundamental-fridge"] = "523A24EC33D28A127166B20A4D252499D74B7CBF85D8B4F0F39677BAC18C503F",
+        ["fundamental-ac"] = "AA37082E37E629AB8C50AB1F4C77361B36656408B24E56DA7427168CC8C4763D",
+        ["fundamental-tv"] = "84003733C2ECEAAAFAD2D2027C4688061B00CD7350222C87F171F16BFD4CBC3E"
+    };
+
+    // Only the shipped archive has an automatic upgrade path. Preserve both prior
+    // publications and operator changes, including private edits waiting for publication.
+    private static async Task UpgradeQuestionBanks(Npgsql.NpgsqlConnection connection, string path)
+    {
+        const string release = "bundled-quiz-banks-2026-11";
+        await using var marker = Database.Command(connection, "SELECT 1 FROM course_catalog_imports WHERE name=$1", release);
+        if (await marker.ExecuteScalarAsync() is not null) return;
+
+        var upgraded = 0;
+        foreach (var expanded in new CourseCatalog(path).Courses)
+        {
+            var id = CatalogId(expanded);
+            if (!FixedRevisions.TryGetValue(id, out var originalRevision) ||
+                expanded.Quizzes?.Any(group => group.AttemptSize is not null) != true) continue;
+            await using var match = Database.Command(connection,
+                "SELECT id FROM courses WHERE id=$1 AND published_revision=$2 FOR UPDATE", id, originalRevision);
+            if (await match.ExecuteScalarAsync() is null) continue;
+            var draft = await Read(connection, id);
+            if (draft.Dirty) continue;
+
+            await WriteChildren(connection, id, expanded, replace: true);
+            await PublishSnapshot(connection, id, expanded);
+            await using var version = Database.Command(connection,
+                "UPDATE courses SET version=version+1,updated_at=now() WHERE id=$1", id);
+            await version.ExecuteNonQueryAsync();
+            upgraded++;
+        }
+        await using var mark = Database.Command(connection,
+            "INSERT INTO course_catalog_imports(name,course_count) VALUES($1,$2)", release, upgraded);
+        await mark.ExecuteNonQueryAsync();
+    }
 }

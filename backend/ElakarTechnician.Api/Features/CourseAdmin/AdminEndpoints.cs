@@ -9,5 +9,6 @@ public static class AdminEndpoints
         var admin = api.MapGroup("/admin");
         AdminAuthEndpoints.Map(admin);
         CourseContentEndpoints.Map(admin);
+        BadgeReviewEndpoints.Map(admin);
     }
 }

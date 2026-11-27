@@ -10,7 +10,20 @@ import {
   useState,
 } from "react";
 import type { ServiceCategory } from "@/domain/services";
-import { ApiError } from "@/lib/http/api-error";
+import { ApiError, errorCode } from "@/lib/http/api-error";
+import { usePathname } from "expo-router";
+import { sendSignupCode } from "./auth-api";
+import {
+  authWriteUncertain,
+  mobileNumber,
+  smsProof,
+  VerificationMode,
+} from "./phone-verification";
+import {
+  SmsChallengeState,
+  useSmsChallenge,
+  useVerificationMode,
+} from "./use-phone-verification";
 import { Point } from "@/domain/location";
 import {
   ProfilePhoto,
@@ -54,71 +67,125 @@ type SignupState = {
   accountCreated: boolean;
   saving: boolean;
   completed: boolean;
+  signinNotice: SigninNotice | null;
+  setSigninNotice: (notice: SigninNotice | null) => void;
   error: string | null;
   clearError: () => void;
+  mode: VerificationMode | undefined;
+  modeError: string | null;
+  reloadMode: () => void;
+  sms: SmsChallengeState;
+  sendCode: () => Promise<void>;
+  registrationUncertain: boolean;
+  checkRegistration: () => Promise<void>;
   finish: (skipPhoto: boolean) => Promise<void>;
 };
 const SignupContext = createContext<SignupState | null>(null);
+export type SigninNotice = "passwordResetComplete" | "passwordResetUncertain";
+
+export function passwordError(password: string, confirmation: string) {
+  if (!password.trim() || password.length < 10 || password.length > 128)
+    return "invalid_password";
+  if (password !== confirmation) return "password_mismatch";
+  return null;
+}
 
 // Shared prerequisite validation is reused by the first form, deep-link guards
 // and final submission so bypassing a screen does not bypass its requirements.
 export function credentialsError(draft: SignupDraft): string | null {
   if (draft.name.trim().length < 2 || draft.name.trim().length > 100)
     return "invalid_name";
-  if (!/^(?:\+?88)?01[3-9]\d{8}$/.test(draft.phone.trim().replace(/[ -]/g, "")))
-    return "invalid_phone";
-  if (
-    !draft.password.trim() ||
-    draft.password.length < 10 ||
-    draft.password.length > 128
-  )
-    return "invalid_password";
-  if (draft.password !== draft.confirmPassword) return "password_mismatch";
-  return null;
+  if (!mobileNumber(draft.phone)) return "invalid_phone";
+  return passwordError(draft.password, draft.confirmPassword);
 }
 
 // Scoped to the auth stack: back keeps the draft, leaving/reloading discards it.
 export function SignupProvider({ children }: PropsWithChildren) {
-  const { register, setProfile } = useProviderSession();
+  const { register, signIn, setProfile } = useProviderSession();
   const [draft, setDraft] = useState<SignupDraft>(emptyDraft);
   const [accountCreated, setAccountCreated] = useState(false);
+  const [registrationUncertain, setRegistrationUncertain] = useState(false);
   const [saving, setSaving] = useState(false);
   const [completed, setCompleted] = useState(false);
+  const [signinNotice, setSigninNotice] = useState<SigninNotice | null>(null);
   const [error, setError] = useState<string | null>(null);
   const submitting = useRef(false);
-  const finish = async (skipPhoto: boolean) => {
+  const sms = useSmsChallenge();
+  const pathname = usePathname();
+  const config = useVerificationMode(
+    pathname === "/auth/photo" && !accountCreated,
+  );
+  const mode = config.error ? undefined : config.data;
+  const action = async (work: () => Promise<void>) => {
     if (submitting.current || completed) return;
-    // Own the request here, not in a screen that browser Back can unmount.
-    // React state updates replace draft objects, so this is an immutable snapshot.
-    const submission = draft;
     submitting.current = true;
     setSaving(true);
     setError(null);
     try {
+      await work();
+    } catch (e) {
+      const reason = errorCode(e);
+      sms.handleProofError(reason);
+      setError(reason);
+    } finally {
+      submitting.current = false;
+      setSaving(false);
+    }
+  };
+  const acceptAccount = () => {
+    setAccountCreated(true);
+    setRegistrationUncertain(false);
+    sms.clear();
+    setDraft((current) => ({ ...current, password: "", confirmPassword: "" }));
+  };
+  const checkRegistration = () =>
+    action(async () => {
+      if (!registrationUncertain) return;
+      try {
+        await signIn(mobileNumber(draft.phone)!, draft.password);
+      } catch (e) {
+        if (errorCode(e) === "invalid_credentials") {
+          setRegistrationUncertain(false);
+          throw new ApiError("otp_registration_unconfirmed");
+        }
+        throw e;
+      }
+      acceptAccount();
+    });
+  const finish = (skipPhoto: boolean) =>
+    action(async () => {
+      if (registrationUncertain) return;
+      const submission = draft;
       if (!accountCreated) {
         const invalid =
           credentialsError(submission) ?? privateDetailsError(submission);
         if (invalid) throw new ApiError(invalid);
         if (!submission.service) throw new ApiError("invalid_service");
         if (!submission.location) throw new ApiError("invalid_location");
-        await register({
-          ...normalizePrivateDetails(submission),
-          name: submission.name.trim(),
-          phone: submission.phone.trim(),
-          password: submission.password,
-          service: submission.service,
-          area: submission.area.trim(),
-          latitude: submission.location.latitude,
-          longitude: submission.location.longitude,
-        });
+        if (!mode) throw new ApiError("otp_unavailable");
+        const proof =
+          mode === "sms" ? smsProof(sms.challenge, sms.code) : undefined;
+        try {
+          await register({
+            ...normalizePrivateDetails(submission),
+            ...proof,
+            name: submission.name.trim(),
+            phone: mobileNumber(submission.phone)!,
+            password: submission.password,
+            service: submission.service,
+            area: submission.area.trim(),
+            latitude: submission.location.latitude,
+            longitude: submission.location.longitude,
+          });
+        } catch (e) {
+          if (authWriteUncertain(e)) {
+            setRegistrationUncertain(true);
+          }
+          throw e;
+        }
         // Remember the successful account write before the separate photo upload.
         // A later upload retry must reuse this session rather than register the phone again.
-        setAccountCreated(true);
-        setDraft((current) => ({
-          ...current,
-          password: "",
-          confirmPassword: "",
-        }));
+        acceptAccount();
       }
       if (!skipPhoto && submission.photo) {
         // Registration has established a new token version. Bind this upload to it
@@ -133,13 +200,7 @@ export function SignupProvider({ children }: PropsWithChildren) {
       // draft; a failed upload leaves the selected image available for retry.
       setDraft(emptyDraft);
       setCompleted(true);
-    } catch (e) {
-      setError(e instanceof ApiError ? e.code : "network_error");
-    } finally {
-      submitting.current = false;
-      setSaving(false);
-    }
-  };
+    });
   return (
     <SignupContext.Provider
       value={{
@@ -147,18 +208,44 @@ export function SignupProvider({ children }: PropsWithChildren) {
         accountCreated,
         saving,
         completed,
+        signinNotice,
+        setSigninNotice,
         error,
+        mode,
+        modeError: config.error ? errorCode(config.error) : null,
+        reloadMode: () => void config.refetch(),
+        sms,
+        registrationUncertain,
+        checkRegistration,
+        sendCode: () =>
+          action(async () => {
+            const phone = mobileNumber(draft.phone);
+            if (!phone) throw new ApiError("invalid_phone");
+            if (mode !== "sms") throw new ApiError("otp_unavailable");
+            await sms.send(() => sendSignupCode(phone));
+          }),
         finish,
         clearError: () => setError(null),
         update: (fields) => {
-          if (!submitting.current)
+          if (!submitting.current) {
+            if (
+              fields.phone !== undefined &&
+              mobileNumber(fields.phone) !== mobileNumber(draft.phone)
+            ) {
+              sms.clear();
+              setRegistrationUncertain(false);
+            }
             setDraft((current) => ({ ...current, ...fields }));
+          }
         },
         reset: () => {
           if (submitting.current) return;
           setDraft(emptyDraft);
           setAccountCreated(false);
+          setRegistrationUncertain(false);
+          sms.clear();
           setCompleted(false);
+          setSigninNotice(null);
           setError(null);
         },
       }}

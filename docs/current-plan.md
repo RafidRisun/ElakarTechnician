@@ -1,6 +1,75 @@
 # Current plan: Elakar Technician
 
-## Active roadmap: SMS-first Android/iOS release (updated 2026-11-07)
+## Profile save feedback and code review (2026-11-25)
+
+The Profile editor keeps Save and its feedback visible while fields scroll. Full Profile confirms a successful save. The [frontend and backend review](codebase-review-2026-11-25.md) records the browser results, API packaging issue and recommended follow-up work.
+
+## SMS password recovery (2026-11-24)
+
+The owner confirmed that the registered phone number is permanent and access to that number is required for recovery. Recovery is available in Bengali and English for providers who have already verified the number by SMS.
+
+1. Reuse the verification ledger, both rolling five-send limits, the 60-second cooldown, five-minute code expiry and five-guess limit. Return a generic send response so the recovery screen does not disclose registration or verification status.
+2. Consume a recovery code, replace the password and revoke every provider session atomically. Require a fresh sign-in after the reset.
+3. Exercise the bilingual sign-in and recovery screens, migration, mixed-purpose limits, expiry, replay and session revocation using a fake SMS sender. Confirm real delivery on signed devices before release.
+
+Local verification passed all 12 PostgreSQL identity scenarios and 73 offline SMS transport checks. Chrome passed 195 authentication checks and 32 Back-navigation checks across Bengali and English, including explicit sign-in after a reset and recovery from a lost confirmation response. Lint, TypeScript, frontend unit tests, the .NET build and Expo web, Android and iOS exports passed. Live SMS delivery on signed devices remains open.
+
+An upgrade check staged signup and existing-account codes under migration 009, applied migration 010 and successfully used both original codes with their previous guess counts intact.
+
+## Signup and account phone verification (2026-11-24)
+
+The owner set two rolling 30-minute limits. Up to five verification SMS may be sent to a normalized phone number and up to five across the app. Initial sends and resends for both signup and existing providers share the limits. The 60-second cooldown applies to the same phone.
+
+1. Reserve each gateway submission in PostgreSQL before dispatch. Store a keyed digest for the six-digit code, enforce five-minute expiry and at most five wrong attempts, and consume the proof atomically with registration or existing-account verification. Count uncertain deliveries against the limits.
+2. Add Bengali and English send, enter-code and retry actions at the final signup step and on an existing provider's profile. Live discovery requires a recorded real verification. Keep the local demo selectable.
+3. Verify both caps with a fake sender against a disposable database, including concurrent requests, API restarts and the rolling boundary. Check the signup and profile screens in both languages. Real handset and signed-device testing are separate release checks.
+
+The six PostgreSQL phone-verification scenarios passed with a fake SMS sender. They cover concurrent reservations across two API instances, rollback, wrong-code limits, expiry, purpose binding, uncertain delivery, migration from demo verification and restart durability. The existing suites passed 73 SMS transport checks, 134 API checks and 51 Course Studio migration/API checks.
+
+Chrome passed 173 signup checks across Bengali and English, including displaying the send limit, recovering from a lost registration response without sending a second SMS, and verifying an existing account from Profile. Lint, TypeScript, frontend unit tests, the .NET build and Expo web, Android and iOS exports passed. The gateway remains disabled in the tracked configuration. Integrated handset delivery and signed-device acceptance remain open.
+
+## Local implementation — non-expiring invoices and quiz banks (2026-11-24)
+
+1. **Provider invoice API.** Use an additive SQL migration. Keep one invoice per provider and badge, with a short numeric reference assigned by PostgreSQL, the qualifying attempt, provider name, BDT amount, recipient, support phone and creation time. The stored pass identifies the completed course revision. In one transaction, check ownership and final passing score, insert once and return the existing row on conflict. Read by reference under the provider session. No expiry job or expiry field is required.
+2. **Provider screen and PDF.** The existing module/attempt and profile resume actions should open the same invoice in manual mode. Reuse the invoice data and selected language for the screen and downloadable PDF. Show the reference, creation date, badge, amount, recipient, review delay and transfer support number. Verify Bengali font shaping, file saving and reopening on Android/iOS. Keep real payment instructions out of the demo journey.
+3. **Admin review and live badges.** Extend the separately authenticated Course Studio with a paginated provider list, latest invoice, phone/reference search and per-badge review. Distinguish current-revision learning progress from an earlier qualifying pass. Record each actual enable/disable transition with admin, invoice, time and previous/new state in one transaction. Reject stale conflicting updates. Read enabled manual badges for live profile, results and ranking. Keep demo awards separate. Verify admin/provider authorization and two-admin conflicts before live enablement.
+4. **Quiz banks.** Add 140 bilingual variants tied to the same lesson objectives across all 17 groups. Extend Course Studio validation, publication and editing to support a bank and an attempt size. Keep old publications readable. For new attempts, select questions without replacement and shuffle their order on the server. Save the ordered bank positions with provider, immutable revision and group so refresh, language switch and retry of a submission reuse the draw. A new attempt after the required lesson review gets a fresh draw. Preserve prior qualifications when publishing. Test group boundaries, scoring, translation alignment and previous-revision eligibility.
+
+The owner confirmed that admins set the number of questions per attempt separately for each quiz, from one through its bank size. A bank of 30 can serve five randomly selected questions. The 80% threshold applies to the number drawn. The invoice reference format and one invoice per badge are implementation choices. Refund outcomes, live distribution arrangements and review turnaround remain open. Continue the separate real SMS work in the release checklist.
+
+**Local implementation.** Providers can create an invoice, reopen it from Profile or the module and save a PDF in Bengali or English. Admins can look up a provider, inspect the qualifying revision and review the correct badge. New banks contain 280 questions across 17 groups. Each draw retains its order across reloads and answer submission retries. Republishing preserves earlier qualifying attempts and invoices.
+
+**Database verification.** The main API suite passed 134 checks on disposable PostGIS. These include concurrent invoice creation, ownership, separation of manual and demo awards, old-revision qualification, upgrading an existing publication, preserving a private edited draft and restarting without repeating the upgrade. The modular learning suite passed 47 checks, including draws of 1, 5, 13 and 30 from a bank of 30. The Course Studio API passed 50 checks. Chrome passed 29 Course Studio checks and six learner journey checks, including a five-question draw from 30 and a seven-question draw graded in Bengali. Signed-device acceptance and production rollout remain open.
+
+**Admin and interface verification.** The 21 badge-review checks passed against PostGIS. Chrome exercised lookup, activation, revocation and stale-version recovery in both languages against the review API. Provider browser checks downloaded and rendered the Bengali and English one-page PDFs, then reopened the same invoice after activation and revocation. Lint, TypeScript, frontend unit contracts, the .NET build and Expo web/Android/iOS exports passed. Native export checks JavaScript bundles. The signed-device file picker, PDF rendering and saving still require physical acceptance.
+
+The default local payment mode is manual. To exercise the legacy simulation, use the explicit demo setting in the [README](../README.md). Signed-device acceptance, real SMS identity and store payment arrangements remain release work.
+
+**Published-course checks.** Chrome completed all five courses in Bengali and English, with 825 checks across the ten journeys. The AC run exposed a brief stale quiz action after a failed attempt. The corrected module waits for authoritative progress before offering the required reread, verified with a deliberately delayed response. Course Studio also passed 22 bilingual editor browser checks, including publishing an expanded bank. The migration suite ran the previous API binary before switching to the updated one and verified existing account, publication, progress and award records.
+
+## Earlier requirements checkpoint (2026-11-23)
+
+The owner requests adding a temporary manual-payment requirement and confirms **first-public-release availability** and **BDT 200 per badge**. Pay must generate an invoice/reference and show personal bKash Send Money recipient **01671048227**, reference-entry instructions and a manual-review delay notice. The admin dashboard must list users/latest references, support number search, show module completion and enable/disable the selected badge. See the [detailed requirements and acceptance checks](manual-bkash-requirements.md), [updated PRD](prd.md) and [implementation checklist](implementation-checklist.md).
+
+This supersedes the earlier first-release "Coming soon"/learning/badge/payment deferral. Retain the existing lesson/quiz eligibility, real SMS-first identity work, mobile-only distribution and separate provider/admin sessions. Automated bKash gateway integration stays deferred; live manual-payment review/refund and native purchase-arrangement questions remain to be settled. The request is to record requirements, not implement app code in this task.
+
+- [x] Inspect current Pay/simulation, quiz eligibility, badge storage and Course Studio/admin routes; confirm invoice/reference/user-badge management does not exist.
+- [x] Record the accepted recipient, BDT 200 price, first-release timing, provider/admin behavior and bilingual invoice wording; distinguish implementation proposals and unresolved policies.
+- [x] Prepare the focused invoice/live-entitlement/admin data/API/UI design, including duplicate/lost-response handling, completion/revision rules, history/provenance and safe enable/disable. See the 2026-11-24 plan above.
+- [x] Implement provider invoice create/read/resume, admin user/reference search/completion/status and protected badge controls using additive migrations and existing feature/session/query patterns.
+- [ ] Verify invoice/review/activation in both languages, API ownership/concurrency/idempotency and target signed devices; complete applicable release/distribution/operations checks before enabling live payments.
+
+Requirements/documentation update only: no app code, dependencies, database records, payment, SMS or deployment changed. Verification: all 80 added/updated local Markdown links and anchors resolve; new-document whitespace checks and `git diff --check` pass. Reviewed first-release timing, BDT 200 price, recipient, completion/activation separation and superseded deferral text for consistency. Application/runtime/device tests were not rerun for this update. Unrelated SMS/TLS history and earlier completion records below are preserved.
+
+## Completed: PRD and implementation-status audit (2026-11-22)
+
+Added a consolidated [PRD](prd.md) and separate [implementation checklist](implementation-checklist.md), linked from the product brief and README. The existing product brief served as the requirements/decision history; no dedicated PRD existed. The new documents preserve accepted mobile-only/SMS-first scope, existing learning/admin functionality and deferred badge/payment work, while distinguishing local completion, partial SMS/TLS preparation, pending launch work and unverified device/production behavior. The product summary now explicitly describes "Coming soon" and VPS API use as planned release behavior, not completed local/deployed behavior.
+
+Source/configuration inspection confirms discovery still filters `demo_verified`, profile still exposes learning/pending simulations, the internal SMS sender is default-off with no OTP/recovery endpoints, and native app identifiers/release configuration remain incomplete. A fresh archive count confirms 5 courses, 22 lessons, 17 groups and 140 questions; existing source records document 21 diagrams. The owner's sole operations/support responsibility and latest recorded OTP/SMS/TLS checkpoints are preserved. Historical test results below are not presented as rerun results. No product code, dependencies, services, database records, VPS configuration or release scope changed.
+
+Documentation verification: all 55 added/updated local Markdown links and their anchors resolve; new-document whitespace checks and `git diff --check` pass. Checklist consistency was reviewed against the inspected source and latest recorded owner decisions. No application build, runtime test, live SMS, VPS inspection or physical-device check was run for this documentation-only task. The active release roadmap and unrelated completion records below remain in place.
+
+## Prior release checkpoint: SMS-first Android/iOS (2026-11-07; badge/payment scope superseded by P41)
 
 **OTP settings accepted (2026-11-07):** the owner accepts 6-digit codes, 5-minute expiry, 5 wrong attempts and a 60-second resend cooldown as starting settings for the next real phone-verification increment. These are accepted requirements, not implemented behavior. Durable resend/guessing budgets, per-phone/IP/global send controls, numerical test/daily/monthly caps and recovery policy remain to be completed before exposing sends.
 
@@ -75,7 +144,7 @@ The next engineering deliverable is the focused SMS verification/recovery design
 | Workstream | Complete result / gate |
 | --- | --- |
 | 0. Launch prerequisites | Confirm SMS supplier/trial/spend cap, website/domain/server inventory, store-account/signing/device readiness, initial load assumptions, support ownership and privacy/recovery policy. Merchant approval and badge commercial terms are outside this phase. |
-| 1. SMS identity and recovery | Real verification and verified-only discovery first; SMS password recovery, password/phone changes and session revocation; admin protection. Add additive migrations, durable guessing/resend/spend controls and explicit handling of incomplete/demo accounts. Pass bilingual real-delivery and abuse/concurrency checks. |
+| 1. SMS identity and recovery | Real verification, verified-only discovery and SMS password recovery on the permanent registered number. Revoke existing sessions on reset. Protect admin access and pass bilingual real-delivery and abuse/concurrency checks. |
 | 2. Badges "Coming soon" | Use an informative bilingual state without Unlock/Pay/Resume or earned-badge claims. Exclude the unfinished learning/payment flow from the production navigation and release routes; reject direct API attempts. Preserve course/source/admin data for later; do not import demo awards as live entitlements or ranking advantages. |
 | 3. VPS release and security | Reproducible API/native-supporting artifacts, TLS/proxy trust, private API/database, protected secrets, persistent safe media, capability-aware startup checks, restart/smoke tests and compatible rollback. Nginx/systemd with one API and PostgreSQL/PostGIS is proposed; choose after inventory. |
 | 4. Operations, privacy and support | Health/alerts, restored off-host backups, retention/runbooks, public-phone/location consent, report/suspend/hide and verified deletion/export. Add the in-app deletion path and Google Play web deletion resource. CI/security/dependency checks start with the first change. |

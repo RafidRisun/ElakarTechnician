@@ -24,19 +24,28 @@ public static class ApiServices
         builder.Services.AddSingleton<SessionService>();
         builder.Services.AddSingleton<AdminSessionService>();
         builder.Services.AddSingleton<AuthWorkflows>();
+        builder.Services.AddSingleton<PhoneCodeDelivery>();
+        builder.Services.AddHostedService(services => services.GetRequiredService<PhoneCodeDelivery>());
+        builder.Services.AddSingleton<PhoneVerification>();
         builder.Services.AddSingleton<ProviderQueries>();
         builder.Services.AddSingleton<ProviderWorkflows>();
         builder.Services.AddSingleton<ProfilePhotoStorage>();
         builder.Services.AddSingleton<CourseImageStorage>();
         builder.Services.AddSingleton<LearningQueries>();
+        builder.Services.AddSingleton<BadgeInvoices>();
         builder.Services.AddSingleton<LearningWorkflows>();
         builder.Services.AddSingleton<CourseEditor>();
+        builder.Services.AddSingleton<BadgeReview>();
         // These services must be shared within this process: their semaphores and
         // next-request times coordinate all calls to each external place service.
         builder.Services.AddSingleton<Geocoder>();
         builder.Services.AddSingleton<PlaceSuggestions>();
         builder.Services.AddHttpClient();
         builder.Services.AddSms(builder.Configuration);
+        builder.Services.AddOptions<SmsBdOptions>()
+            .Validate(options => !options.Enabled || PhoneVerification.ValidKey(options.VerificationKey),
+                "Set the private backend Sms__VerificationKey to 32 random bytes encoded as Base64 before enabling SMS.")
+            .ValidateOnStart();
         builder.Services.AddMemoryCache();
         // Credentialed browser requests are allowed only from configured origins.
         // SessionMiddleware separately checks write origins before changing data.

@@ -78,7 +78,7 @@ async function run() {
     await field(lang === 'en' ? 'Full name' : 'পুরো নাম').fill('Terminology Test');
     await field(lang === 'en' ? 'Phone number' : 'ফোন নম্বর').fill('01700000000');
     await field(lang === 'en' ? 'Password' : 'পাসওয়ার্ড').fill('Terminology-password!');
-    await field(lang === 'en' ? 'Confirm password' : 'পাসওয়ার্ড কনফার্ম করুন').fill('Terminology-password!');
+    await field(lang === 'en' ? 'Confirm password' : 'পাসওয়ার্ড আবার লিখুন').fill('Terminology-password!');
     await button(page, lang === 'en' ? 'Continue' : 'পরবর্তী').click();
     await field(lang === 'en' ? 'Present address' : 'বর্তমান ঠিকানা').fill('Present');
     await field(lang === 'en' ? 'Permanent address' : 'স্থায়ী ঠিকানা').fill('Permanent');

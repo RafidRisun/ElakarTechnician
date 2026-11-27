@@ -238,8 +238,17 @@ public static partial class CourseValidation
             if (q.LessonIds is null || q.LessonIds.Length > 50 || publication && q.LessonIds.Length == 0 ||
                 q.LessonIds is not null && (q.LessonIds.Any(id => id is null || !lessonIds.Contains(id)) || q.LessonIds.Distinct().Count() != q.LessonIds.Length))
                 Issue(path + ".lessonIds", "Select existing lessons once within this group.", "এই গ্রুপে বিদ্যমান পাঠ একবার করে বাছুন।");
-            if (q.Questions is null || q.Questions.Length > 10 || publication && q.Questions.Length is not (5 or 10))
-                Issue(path + ".questions", "Publication requires five or ten questions in each group.", "প্রকাশের জন্য প্রতি গ্রুপে পাঁচটি বা দশটি প্রশ্ন দিন।");
+            if (q.Questions is null)
+                Issue(path + ".questions", "Provide a question list. A draft may use an empty list.", "প্রশ্নের তালিকা দিন। খসড়ায় তালিকা খালি থাকতে পারে।");
+            if (q.AttemptSize is int size)
+            {
+                if (size < 1)
+                    Issue(path + ".attemptSize", "Enter a positive whole number of questions per attempt.", "প্রতি কুইজে প্রশ্নের সংখ্যার জন্য একটি ধনাত্মক পূর্ণসংখ্যা দিন।");
+                else if (publication && q.Questions is not null && !q.HasPublishableQuestionCount())
+                    Issue(path + ".attemptSize", "The number drawn cannot exceed the number of questions in the bank.", "প্রতি কুইজে প্রশ্নের সংখ্যা প্রশ্নভান্ডারের মোট প্রশ্নের চেয়ে বেশি হতে পারবে না।");
+            }
+            else if (q.Questions is not null && (q.Questions.Length > 10 || publication && !q.HasPublishableQuestionCount()))
+                Issue(path + ".questions", "Publication requires five or ten questions in each fixed group.", "প্রকাশের জন্য প্রতি নির্দিষ্ট কুইজ গ্রুপে পাঁচটি বা দশটি প্রশ্ন দিন।");
             foreach (var (question, j) in (q.Questions ?? []).Select((question, j) => (question, j))) Question(question, $"{path}.questions[{j}]");
         }
         // Publication checks global lesson coverage after individual groups: the

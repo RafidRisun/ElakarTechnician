@@ -7,9 +7,11 @@ import type { ServiceCategory } from "@/domain/services";
 import type { ProviderProfile } from "@/features/profile/profile-model";
 import { api } from "@/lib/api";
 import type { PrivateDetails } from "@/lib/private-details";
+import type { SmsChallenge, SmsProof } from "./phone-verification";
 
 export type Registration = Point &
-  PrivateDetails & {
+  PrivateDetails &
+  Partial<SmsProof> & {
     name: string;
     phone: string;
     password: string;
@@ -24,6 +26,29 @@ export type AuthenticationResult = {
 };
 export const getCurrentProvider = (signal?: AbortSignal) =>
   api<ProviderProfile>("/me", { signal });
+export const sendSignupCode = (phone: string) =>
+  // The gateway can take 30 seconds before returning an unknown delivery result.
+  api<SmsChallenge>("/auth/phone-verification/send", {
+    method: "POST",
+    body: { phone },
+    timeoutMs: 45_000,
+  });
+export const sendPasswordResetCode = (phone: string) =>
+  api<SmsChallenge>("/auth/password-reset/send", {
+    method: "POST",
+    body: { phone },
+    timeoutMs: 45_000,
+  });
+export const confirmPasswordReset = (
+  details: SmsProof & {
+    phone: string;
+    newPassword: string;
+  },
+) =>
+  api<void>("/auth/password-reset/confirm", {
+    method: "POST",
+    body: details,
+  });
 export const registerProvider = (details: Registration) =>
   api<AuthenticationResult>("/auth/register", {
     method: "POST",

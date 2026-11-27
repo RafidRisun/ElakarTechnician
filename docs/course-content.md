@@ -1,6 +1,6 @@
 # Maintain bilingual course content
 
-The initial [catalog archive](../backend/ElakarTechnician.Api/Content/courses.json) contains five complete bilingual courses: shared Common Safety and Electrician, Refrigerator, AC and TV fundamentals. That original release has 22 lessons, 17 explicitly grouped quizzes, 140 questions and 21 original trade diagrams. Common Safety is an awareness module, not a qualification for electrical or refrigerant work. See [source coverage and corrections](course-sources.md) and the [trade editorial audit](course-trade-audit.md).
+The [catalog archive](../backend/ElakarTechnician.Api/Content/courses.json) contains five bilingual courses covering shared Common Safety and Electrician, Refrigerator, AC and TV fundamentals. The 22 lessons include 21 original trade diagrams. The 17 quiz groups contain 140 original questions and 140 bilingual variants. Common Safety teaches hazard awareness. Electrical or refrigerant work requires the appropriate professional qualifications. See [source coverage and corrections](course-sources.md) and the [trade editorial audit](course-trade-audit.md).
 
 The runtime now reads published courses from PostgreSQL through `ICourseCatalog`. Use the separate [Course Studio admin dashboard](admin-dashboard.md) at `/admin` to add/edit lessons, rich blocks, images and quizzes, save drafts, preview both languages and publish. The existing catalog is imported once with identical revision keys and retained as an archive/bootstrap input; ordinary maintenance requires no JSON editing.
 
@@ -27,12 +27,12 @@ The published file is an array of course objects. A draft command writes one obj
 | --- | --- |
 | Course | `schemaVersion: 2`, `id`, `badge`, `service`, `title`, `titleBn`, `lessons`, `quizzes` |
 | Lesson | `id`, `title`, `titleBn`, `blocks` |
-| Quiz | `id`, `title`, `titleBn`, `lessonIds`, `questions` |
+| Quiz | `id`, `title`, `titleBn`, `lessonIds`, `questions`. Add `attemptSize` for a randomized question bank. |
 | Question | `questionText`, `questionBn`, `options`, `optionsBn`, `answer` |
 
 IDs use lowercase letters/numbers separated by single hyphens. Each course contains 1–50 ordered lessons. All user-visible fields must have complete English and Bengali text. Each question has exactly four nonempty, distinct choices in matching translation order and one integer `answer` from 0 to 3. Answer 0 means the first choice. Do not put answer keys in frontend files, image assets or `wwwroot`.
 
-Each quiz has **5 or 10 questions** and an explicit ordered `lessonIds` array. Its lessons must be consecutive. Concatenating all quiz `lessonIds` must exactly equal all lesson IDs in reading order, with no omissions, overlap or duplicates. A combined lesson group gets one quiz after its last lesson; do not split it because the source has multiple numbered frames.
+For a randomized quiz, `questions` holds the entire bilingual bank. Set `attemptSize` to any integer from 1 through `questions.length`. The server draws that many distinct positions for each attempt and saves their order against the immutable publication. A legacy fixed group omits `attemptSize` and contains five or ten questions. The ordered `lessonIds` in each group cover consecutive lessons. Concatenating the groups' `lessonIds` must exactly reproduce the lesson order. A combined group gets one quiz after its last lesson.
 
 ```json
 {
@@ -40,11 +40,12 @@ Each quiz has **5 or 10 questions** and an explicit ordered `lessonIds` array. I
   "title": "Wiring check",
   "titleBn": "তার সংযোগ যাচাই",
   "lessonIds": ["switch-socket", "switch-board"],
+  "attemptSize": 5,
   "questions": []
 }
 ```
 
-This abbreviated example is intentionally invalid until five or ten fully authored questions are added. Source/provenance annotations such as `sourceNodes` may accompany content; the runtime ignores them.
+For a five-question draw from a bank of 30, fill the example's `questions` array with 30 bilingual questions and keep `attemptSize` at 5. Source annotations such as `sourceNodes` may accompany content.
 
 ## Rich lesson blocks
 
@@ -76,12 +77,12 @@ node scripts/validate-trade-curriculum.cjs
 npm run content:validate
 ```
 
-The Node publication check requires the released Common Safety module, validates every schema2 course's bilingual fields, option counts, ordered coverage and referenced asset files, and binds the 15 released safety answer choices to reviewed bilingual outcomes. It permits additional complete courses. The trade release check additionally binds the four published trade courses to the source lesson/group/question coverage and reviewed diagram hashes in `docs/course-publication-manifest.json`; update that manifest deliberately when a later source revision changes coverage or illustrations. Update those outcome checks and the source audit deliberately if changing a safety question. Automated checks cannot establish semantic translation quality or safety: editorial review remains required. The backend command independently validates the runtime schema, IDs and groups. Legacy schema1 fixtures remain supported by the backend, but new published courses use schema2.
+The Node publication check validates bilingual fields, distinct bank questions, answer options, ordered lesson coverage and referenced assets. It checks all 30 Common Safety answer keys against the 15 original bilingual learning outcomes. The trade validator compares the four trade courses against the lesson coverage and diagram hashes in `docs/course-publication-manifest.json`. Update the manifest and source audit when a reviewed revision changes coverage, illustrations or outcomes. An editor reviews safety and translation meaning. The backend command independently validates the runtime schema, IDs and groups. New published courses use schema2. The backend also reads legacy schema1 fixtures.
 
-The file is read only for the database's first transactional import (including an empty import); a marker prevents subsequent restarts from overwriting edits. Publish live changes through Course Studio. They take effect immediately without restarting the API. Reload/reopen a learner course to fetch its published revision. Revisions are content hashes: changed content starts separate lesson/group progress, and stale submissions must reload. Existing earned badges and eligible pending attempts remain saved. Never reset accounts or progress as a publication shortcut.
+The first transactional import records a marker, including for an empty catalog. The bundled quiz-bank release also has a one-time upgrade for unchanged original publications with clean drafts. It preserves edited publications and private drafts. Publish subsequent live changes through Course Studio. They take effect immediately. Reopening a learner course fetches the new revision. Changed content starts separate lesson and group progress. Earlier earned badges and qualifying attempts remain saved.
 
 ## Check the learner flow
 
-Use a provider of the relevant service. Check Bengali and English and the intended phone/device layout. Lessons must be reviewed in order; each quiz blocks the next group until passed. The server's 80% threshold is 4/5 or 8/10. Failure requires rereading only that group's lessons. Repeating a passed group does not create another passing attempt.
+Use a provider of the relevant service. Check Bengali and English and the intended phone/device layout. Lessons must be reviewed in order. Each quiz blocks the next group until passed. The passing score is 80% of the number drawn, rounded up to a whole question. Failure requires rereading only that group's lessons. Repeating a passed group does not create another passing attempt.
 
-Only passing every required group permits the final, clearly labelled BDT 200 bKash simulation. Earlier group passes cannot pay or award a badge. A qualifying pending simulation can resume from profile; payment remains idempotent. The simulation does not process money. Check retry, resume, changed revisions and navigation errors as well as the successful path. Physical Android/iOS behavior requires actual device checks; a browser or native bundle export alone does not establish it.
+Open a bank quiz, switch languages and reload. The same question selection and order should appear. Retry a submission after a lost response to recover the recorded grade. After a failure, review the assigned lessons and start a fresh draw. Passing the final group qualifies the provider for the badge payment workflow. Check the release-mode invoice and the separate demo payment flow under their respective configurations. Verify the learner experience on physical Android and iOS devices.

@@ -52,11 +52,11 @@ def req(path, data=None, token=None, status=200):
     return body
 
 # Run the API's content validator against controlled mutations before starting a test server.
-def validate(courses, valid=True):
+def validate(courses, valid=True, label=None):
     content.write_text(json.dumps(courses, ensure_ascii=False), encoding='utf-8')
     result = subprocess.run(['dotnet', dll, '--validate-content'], cwd=api_dir,
         env={**env, 'ContentPath': str(content)}, capture_output=True, text=True)
-    check((result.returncode == 0) == valid, 'catalog ' + ('accepts valid rich bilingual blocks' if valid else 'rejects malformed catalog'))
+    check((result.returncode == 0) == valid, label or ('catalog ' + ('accepts valid rich bilingual blocks' if valid else 'rejects malformed catalog')))
 
 # Own only this DLL process, route it to the fresh database, and wait for semantic health.
 def start():
@@ -65,7 +65,7 @@ def start():
     log = log_path.open('a', encoding='utf-8')
     server = subprocess.Popen(['dotnet', dll], cwd=api_dir, env={**env,
         'ConnectionStrings__Database': f'Host=127.0.0.1;Port={database_port};Database={database};Username=elakar;Password={password}',
-        'ContentPath': str(content), 'Urls': 'http://127.0.0.1:5109', 'Geocoding__Enabled': 'false'},
+        'ContentPath': str(content), 'Urls': 'http://127.0.0.1:5109', 'Geocoding__Enabled': 'false', 'Badges__PaymentMode': 'demo'},
         stdout=log, stderr=log, creationflags=subprocess.CREATE_NO_WINDOW)
     for _ in range(100):
         if server.poll() is not None: raise RuntimeError('API stopped; read ' + str(log_path))
@@ -96,14 +96,24 @@ blocks = [
     {'type':'table','headers':['Type','Value'],'headersBn':['ধরন','মান'],'rows':[['A','B']],'rowsBn':[['ক','খ']]},
     {'type':'image','src':'/course-assets/fixture.png','alt':'Diagram','altBn':'চিত্র','width':100,'height':50}]
 course = {'schemaVersion':2,'id':'fixture-fundamental','badge':'fundamental','service':'Electrician','title':'Fixture','titleBn':'উপকরণ',
-    'lessons':[{'id':f'lesson-{i}','title':f'Lesson {i}','titleBn':'পাঠ','blocks':copy.deepcopy(blocks)} for i in range(1,5)],
+    'lessons':[{'id':f'lesson-{i}','title':f'Lesson {i}','titleBn':'পাঠ','blocks':copy.deepcopy(blocks)} for i in range(1,7)],
     'quizzes':[
-        {'id':'combined-1-2','title':'Combined','titleBn':'সমন্বিত','lessonIds':['lesson-1','lesson-2'],'questions':[copy.deepcopy(q) for _ in range(5)]},
-        {'id':'group-3','title':'Third','titleBn':'তৃতীয়','lessonIds':['lesson-3'],'questions':[copy.deepcopy(q) for _ in range(10)]},
-        {'id':'group-4','title':'Fourth','titleBn':'চতুর্থ','lessonIds':['lesson-4'],'questions':[copy.deepcopy(q) for _ in range(5)]}]}
+        {'id':'combined-1-2','title':'Combined','titleBn':'সমন্বিত','lessonIds':['lesson-1','lesson-2'],'attemptSize':5},
+        {'id':'group-3','title':'Third','titleBn':'তৃতীয়','lessonIds':['lesson-3'],'attemptSize':13},
+        {'id':'group-4','title':'Fourth','titleBn':'চতুর্থ','lessonIds':['lesson-4'],'questions':[copy.deepcopy(q) for _ in range(5)]},
+        {'id':'group-5','title':'Fifth','titleBn':'পঞ্চম','lessonIds':['lesson-5'],'attemptSize':1},
+        {'id':'group-6','title':'Sixth','titleBn':'ষষ্ঠ','lessonIds':['lesson-6'],'attemptSize':30}]}
+for group in course['quizzes']:
+    if 'attemptSize' in group:
+        group['questions'] = [{**q, 'questionText': f'Fixture question {i}', 'questionBn': f'পরীক্ষার প্রশ্ন {i}', 'answer': i % 4}
+                              for i in range(30)]
 created = False
 try:
-    validate([course])
+    validate([course], label='catalog accepts independent draws of 1, 5, 13 and 30 from banks of 30')
+    for size, count in ((0, 30), (-1, 30), (31, 30), (1, 0), (1.5, 30), (None, 20)):
+        bad = copy.deepcopy(course)
+        bad['quizzes'][0].update(attemptSize=size, questions=[q] * count)
+        validate([bad], False, f'catalog rejects attempt size {size} with {count} bank questions')
     invalids = []
     for change in ('duplicate-id','out-of-order','uncovered','bad-image','bad-list','bad-table','bad-answer','bad-heading'):
         bad = copy.deepcopy(course)
@@ -127,7 +137,20 @@ try:
         "INSERT INTO sessions(token_hash,provider_id,expires_at) VALUES('" + hashlib.sha256(prior_token.encode()).hexdigest().upper() + "','" + prior_id + "',now()+interval '1 day'); "
         "INSERT INTO quiz_attempts(id,provider_id,badge,course_key,score,paid_at) VALUES('" + prior_pending + "','" + prior_id + "','fundamental','old-course',8,NULL),('" + prior_paid + "','" + prior_id + "','safety','old-safety',10,now()); "
         "INSERT INTO earned_badges(provider_id,badge,attempt_id) VALUES('" + prior_id + "','safety','" + prior_paid + "')")
+    # Previously deployed bank settings and active draws already satisfy migration 007.
+    # Run 008 on those populated tables, just as an upgrade would.
+    for migration in sorted((api_dir / 'Sql').glob('00[2-7]_*.sql')):
+        sql(migration.read_text() + f"\nINSERT INTO schema_migrations(name) VALUES('{migration.name}')")
+    prior_draw = str(uuid.uuid4())
+    sql("INSERT INTO courses(id,schema_version,badge,service,title,title_bn) VALUES('older-draft',2,'safety','all','',''); "
+        "INSERT INTO course_quiz_groups(course_id,position,id,title,title_bn,lesson_ids,attempt_size) "
+        "VALUES('older-draft',0,'old-group','','',ARRAY['lesson'],5); "
+        f"INSERT INTO quiz_draws(id,provider_id,course_key,quiz_id,question_positions) "
+        f"VALUES('{prior_draw}','{prior_id}','old-course','old-group',ARRAY[9,1,7,8,2])")
     start()
+    check(sql("SELECT attempt_size FROM course_quiz_groups WHERE course_id='older-draft'") == '5'
+          and sql(f"SELECT question_positions FROM quiz_draws WHERE id='{prior_draw}' AND attempt_id IS NULL") == '{9,1,7,8,2}',
+          'migration 008 preserves existing quiz settings and the order of an open draw')
     check(req('/me', token=prior_token)['badges'] == ['safety'] and req('/attempts/' + prior_paid, token=prior_token)['paid'], 'additive migration preserves prior session and earned badge')
     prior = req('/me/pending-badges', token=prior_token)[0]
     check(prior['id'] == prior_pending and prior['total'] == 10 and prior['qualifiesBadge'] and prior['quizId'] is None, 'pre-migration pending attempt receives compatible defaults')
@@ -136,12 +159,15 @@ try:
     # Public learner projections must retain stable metadata while excluding all answer keys.
     c = req('/courses/fundamental', token=token)
     rev = c['revision']
-    check(c['schemaVersion'] == 2 and c['id'] == 'fixture-fundamental' and c['questionCount'] == 20 and c['passPercent'] == 80, 'public modular metadata and totals')
+    check(c['schemaVersion'] == 2 and c['id'] == 'fixture-fundamental' and c['questionCount'] == 54
+          and c['passPercent'] == 80 and c['passScore'] == 4, 'public metadata counts drawn questions and gives the next group pass score')
     check(set(c) == {'id','revision','schemaVersion','badge','title','titleBn','lessons','questions','quizzes','passedQuizIds',
         'completed','lessonCount','questionCount','passPercent','passScore','priceBdt'}
-        and set(c['quizzes'][0]) == {'id','title','titleBn','lessonIds','questions'}
-        and set(c['quizzes'][0]['questions'][0]) == {'questionText','questionBn','options','optionsBn'},
-        'named modular learner contracts preserve exact fields and public answer allowlist')
+        and set(c['quizzes'][0]) == {'id','title','titleBn','lessonIds','questions','attemptSize'}
+        and c['quizzes'][0]['questions'] == [] and c['quizzes'][0]['attemptSize'] == 5
+        and set(c['quizzes'][2]) == {'id','title','titleBn','lessonIds','questions'}
+        and set(c['quizzes'][2]['questions'][0]) == {'questionText','questionBn','options','optionsBn'},
+        'bank metadata hides undrawn questions and fixed groups retain the old contract')
     check(c['quizzes'][0]['lessonIds'] == ['lesson-1','lesson-2'] and c['lessons'][0]['blocks'] == blocks, 'combined grouping and all rich blocks survive projection')
     check('answer' not in json.dumps(c).lower(), 'no correct answers in public course projection')
     req('/courses/fundamental/lessons/0', {}, token, 409)
@@ -151,25 +177,58 @@ try:
     unmatched = account(3, 'Fridge Mechanic')
     req('/courses/fundamental?service=Electrician', token=unmatched['token'], status=404)
     def lesson(i, t=token, revision=rev): return req(f'/courses/fundamental/lessons/{i}?revision={revision}', {}, t)
-    def quiz(qid, answers, t=token, revision=rev, status=200):
-        return req('/courses/fundamental/quizzes/' + qid, {'answers':answers,'revision':revision}, t, status)
+    def draw(qid, t=token, revision=rev, status=200):
+        return req(f'/courses/fundamental/quizzes/{qid}/draw?revision={revision}', {}, t, status)
+    def quiz(qid, answers, t=token, revision=rev, status=200, draw_id=None):
+        return req('/courses/fundamental/quizzes/' + qid, {'answers':answers,'revision':revision,'drawId':draw_id}, t, status)
+    samples = []
+    def attempt_answers(selection, group, correct_count):
+        source = {q['questionText']: q for q in group['questions']}
+        assert len(selection['questions']) == group['attemptSize']
+        assert len({q['questionText'] for q in selection['questions']}) == group['attemptSize']
+        result = []
+        for i, item in enumerate(selection['questions']):
+            original = source[item['questionText']]
+            assert item == {key: original[key] for key in ['questionText','questionBn','options','optionsBn']}
+            result.append(original['answer'] if i < correct_count else (original['answer'] + 1) % 4)
+        samples.append([group['questions'].index(source[item['questionText']]) for item in selection['questions']])
+        return result
+    g1, g2, _, single, full = course['quizzes']
     quiz('combined-1-2', [0]*5, status=409)
+    draw('combined-1-2', status=409)
     lesson(0)
+    draw('combined-1-2', status=409)
     req(f'/courses/fundamental/lessons/2?revision={rev}', {}, token, 409)
     lesson(1)
+    draw('group-3', status=409)
+    draw('combined-1-2', revision='stale', status=409)
+    with ThreadPoolExecutor(max_workers=5) as pool:
+        draws = list(pool.map(lambda _: draw(g1['id']), range(5)))
+    first_draw = draws[0]
+    check(all(d == first_draw for d in draws), 'simultaneous starts resume one persisted five-question draw')
+    stop(); start()
+    check(draw(g1['id']) == first_draw, 'restart resumes the original draw in the same bilingual order')
+    quiz(g1['id'], [0]*5, t=foreign, draw_id=first_draw['id'], status=404)
     req(f'/courses/fundamental/lessons/2?revision={rev}', {}, token, 409)
-    quiz('group-3', [0]*10, status=409)
+    quiz('group-3', [0]*13, status=409)
     quiz('combined-1-2', [0]*5, revision='stale', status=409)
     quiz('combined-1-2', [0]*4, status=400)
     quiz('combined-1-2', [0]*4+[4], status=400)
     # Fail/pass each boundary, including concurrent repeats, to establish server-authoritative
     # scores, group-specific rereads and final-only payment eligibility.
-    failed = quiz('combined-1-2', [0]*3+[1]*2)
+    fail_answers = attempt_answers(first_draw, g1, 3)
+    failed = quiz(g1['id'], fail_answers, draw_id=first_draw['id'])
     check(failed['score'] == 3 and failed['total'] == 5 and not failed['passed'] and not failed['qualifiesBadge'], '3/5 fails server score and cannot qualify')
     check(req('/courses/fundamental', token=token)['completed'] == 0, 'combined failure resets only its group start')
+    draw(g1['id'], status=409)
+    check(quiz(g1['id'], fail_answers, draw_id=first_draw['id']) == failed, 'lost failure response replays its grade without requiring another reread')
     lesson(0); lesson(1)
+    next_draw = draw(g1['id'])
+    check(next_draw['id'] != first_draw['id'], 'review opens a new attempt after failure')
+    pass_answers = attempt_answers(next_draw, g1, 4)
+    check(quiz(g1['id'], fail_answers, draw_id=first_draw['id']) == failed and draw(g1['id']) == next_draw, 'replaying an older failure preserves the new draw and reviewed lessons')
     with ThreadPoolExecutor(max_workers=5) as pool:
-        passes = list(pool.map(lambda _: quiz('combined-1-2', [0]*4+[1]), range(5)))
+        passes = list(pool.map(lambda _: quiz(g1['id'], pass_answers, draw_id=next_draw['id']), range(5)))
     first = passes[0]
     check(len({p['id'] for p in passes}) == 1 and first['passed'] and not first['qualifiesBadge'], 'concurrent duplicate 4/5 passes return one recorded attempt')
     check(req('/me/pending-badges', token=token) == [], 'earlier quiz passes never enter pending payment')
@@ -177,16 +236,35 @@ try:
     req('/attempts/' + first['id'], token=foreign, status=404)
     req('/attempts/' + first['id'] + '/pay-demo', {'confirmSimulation':True}, foreign, 404)
     lesson(2)
-    fail10 = quiz('group-3', [0]*7+[1]*3)
-    check(not fail10['passed'] and fail10['total'] == 10 and req('/courses/fundamental', token=token)['completed'] == 2, '7/10 fails and preserves earlier combined pass')
-    quiz('group-3', [0]*10, status=409)
-    check(quiz('combined-1-2', [0]*5)['id'] == first['id'], 'passed group retry is idempotent during later reread')
+    thirteen = draw(g2['id'])
+    quiz(g2['id'], [0]*13, draw_id=next_draw['id'], status=404)
+    fail13 = quiz(g2['id'], attempt_answers(thirteen, g2, 10), draw_id=thirteen['id'])
+    current = req('/courses/fundamental', token=token)
+    check(not fail13['passed'] and fail13['total'] == 13 and current['completed'] == 2
+          and current['passScore'] == 11, '10/13 fails, preserving the earlier pass and rounding the threshold up to 11')
+    quiz('group-3', [0]*13, status=409)
+    check(quiz(g1['id'], pass_answers, draw_id=next_draw['id'])['id'] == first['id'], 'passed group retry is idempotent during later reread')
     lesson(2)
-    pass10 = quiz('group-3', [0]*8+[1]*2)
-    check(pass10['passed'] and not pass10['qualifiesBadge'], '8/10 passes without early badge qualification')
+    thirteen = draw(g2['id'])
+    pass13 = quiz(g2['id'], attempt_answers(thirteen, g2, 11), draw_id=thirteen['id'])
+    # Individual fresh draws may overlap or even coincide by chance. Check across
+    # four independent draws from 30 to detect always taking the first
+    # N questions or always displaying a selected subset in its original bank order.
+    check(any(max(sample) >= len(sample) for sample in samples) and
+          any(sample != sorted(sample) for sample in samples), 'fresh quizzes sample beyond the first N positions and shuffle presentation order')
+    check(pass13['score'] == 11 and pass13['passed'] and not pass13['qualifiesBadge'], '11/13 passes without early badge qualification')
     lesson(3)
-    final = quiz('group-4', [0]*4+[1])
-    check(final['passed'] and final['qualifiesBadge'] and final['quizId'] == 'group-4', 'all groups qualify the final 4/5 passing attempt')
+    check(quiz('group-4', [0]*4+[1])['passed'], 'fixed group still accepts its five answers without a draw')
+    lesson(4)
+    one = draw(single['id'])
+    one_pass = quiz(single['id'], attempt_answers(one, single, 1), draw_id=one['id'])
+    check(one_pass['score'] == one_pass['total'] == 1 and one_pass['passed'], 'a one-question attempt grades and persists')
+    lesson(5)
+    whole_bank = draw(full['id'])
+    final = quiz(full['id'], attempt_answers(whole_bank, full, 24), draw_id=whole_bank['id'])
+    check(final['passed'] and final['score'] == 24 and final['total'] == 30 and final['qualifiesBadge']
+          and final['quizId'] == full['id'] and req('/attempts/' + final['id'], token=token) == final,
+          'a full-bank draw persists all 30 distinct questions and its qualifying 24/30 result')
     check(req('/me/pending-badges', token=token)[0]['id'] == final['id'], 'only final qualifying pass is recoverable on profile')
     old_attempt = str(uuid.uuid4())
     sql("INSERT INTO quiz_attempts(id,provider_id,badge,course_key,score) VALUES('" + old_attempt + "','" + b['profile']['id'] + "','safety','legacy',8)")
@@ -213,7 +291,7 @@ try:
     old_profile = req('/attempts/' + prior_pending + '/pay-demo', {'confirmSimulation':True}, prior_token)
     check(old_profile['badges'] == ['fundamental','safety'], 'pre-migration pending payment preserves earned badge across new revision')
     check(req('/attempts/' + final['id'], token=token)['paid'] and req('/me/pending-badges', token=token) == [], 'paid attempts retain payment and leave pending')
-    check(sql("SELECT count(*) FROM quiz_group_passes WHERE provider_id='" + a['profile']['id'] + "'") == '3', 'exactly three revision-scoped pass rows persisted')
+    check(sql("SELECT count(*) FROM quiz_group_passes WHERE provider_id='" + a['profile']['id'] + "'") == '5', 'exactly five revision-scoped pass rows persisted')
     print(f'\n{checks} modular integration checks passed.', flush=True)
 # Stop the owned API before terminating fixture connections and removing only its resources.
 finally:

@@ -37,15 +37,25 @@ async function setup(course = fixture(), url='/quiz?badge=fundamental', language
   state.profile=profile;
   page.on('pageerror',e=>state.errors.push(e.message));
   await context.route('**/course-assets/browser-fixture.png',route=>route.fulfill({body:Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAIAAAABCAYAAAD0In+KAAAADklEQVQIHWP4z8DwH4QBAA/+A/2BZ8rPAAAAAElFTkSuQmCC','base64'),contentType:'image/png'}));
+  let sessionExpired = false;
+  const expiredResponse = {status:401,json:{code:'session_expired'}};
   await context.route('**/api/**',async route=>{
     const request=route.request(), p=new URL(request.url()).pathname.replace('/api','');
+    if(p==='/config')return route.fulfill({json:{badgePaymentMode:'demo'}});
+    if(sessionExpired)return route.fulfill(expiredResponse);
     if(p==='/me')return route.fulfill({json:profile});
     if(p==='/me/pending-badges')return state.pendingGetError ? route.fulfill({status:503,json:{code:state.pendingGetError}}) : route.fulfill({json:Object.values(state.attempts).filter(a=>a.passed&&(a.qualifiesBadge??true)&&!a.paid)});
-    if(p==='/courses/'+state.course.badge&&request.method()==='GET')return state.getError ? route.fulfill({status:state.getError==='session_expired'?401:503,json:{code:state.getError}}) : route.fulfill({json:state.course});
+    if(p==='/courses/'+state.course.badge&&request.method()==='GET'){
+      sessionExpired = state.getError === 'session_expired';
+      if(sessionExpired)return route.fulfill(expiredResponse);
+      return state.getError ? route.fulfill({status:503,json:{code:state.getError}}) : route.fulfill({json:state.course});
+    }
     if(request.method()==='POST'){
       state.posts.push({path:p,body:request.postDataJSON(),search:new URL(request.url()).search});
       if(state.pending)await state.pending;
-      if(state.postError)return route.fulfill({status:state.postError==='session_expired'?401:409,json:{code:state.postError}});
+      sessionExpired = state.postError === 'session_expired';
+      if(sessionExpired)return route.fulfill(expiredResponse);
+      if(state.postError)return route.fulfill({status:409,json:{code:state.postError}});
       if(p.includes('/lessons/')) {state.course.completed++;return route.fulfill({json:{completed:state.course.completed}});}
       if(p.includes('/quizzes/')||p.endsWith('/quiz')){
         const group=state.course.quizzes?.find(q=>p.endsWith('/'+q.id));
@@ -64,7 +74,8 @@ async function setup(course = fixture(), url='/quiz?badge=fundamental', language
   });
   await page.goto(web+url);
   if(language==='en')await button(page,'ইংরেজিতে দেখুন').click();
-  await page.getByText('Loading…',{exact:true}).waitFor({state:'hidden'});
+  const loading = language === 'bn' ? 'লোড হচ্ছে…' : 'Loading…';
+  await page.getByText(loading, {exact:true}).filter({visible:true}).first().waitFor({state:'hidden'});
   return {context,page,state};
 }
 // Collect independent boundary failures so one unusable group does not hide the others.
@@ -79,7 +90,7 @@ async function initialRegressions() {
 }
 const copy={
   en:{complete:'Complete lesson',start:'Start the quiz',next:'Next question',finish:'Finish quiz',review:'Review lessons',continue:'Continue lessons',reload:'Reload course',profile:'Back to profile',later:'Maybe later',pay:'Simulate bKash payment · BDT 200',zero:'0',one:'1',language:'বাংলায় দেখুন',failed:'At least 80% is needed. Review this quiz group\'s lessons before another attempt.',changed:'The course has changed. Reload it to continue with the current lessons and questions.'},
-  bn:{complete:'পাঠ শেষ করুন',start:'কুইজ শুরু করুন',next:'পরের প্রশ্ন',finish:'কুইজ শেষ করুন',review:'পাঠ পর্যালোচনা করুন',continue:'পরের পাঠ পড়ুন',reload:'কোর্স আবার লোড করুন',profile:'প্রোফাইলে ফিরুন',later:'পরে করব',pay:'বিকাশ পেমেন্টের অনুকরণ · ২০০ টাকা',zero:'০',one:'১',language:'ইংরেজিতে দেখুন',failed:'অন্তত ৮০% নম্বর প্রয়োজন। আবার চেষ্টা করার আগে এই কুইজের পাঠগুলো পড়ুন।',changed:'কোর্স পরিবর্তিত হয়েছে। বর্তমান পাঠ ও প্রশ্ন নিয়ে এগোতে কোর্স আবার লোড করুন।'}
+  bn:{complete:'পাঠ শেষ করুন',start:'কুইজ শুরু করুন',next:'পরের প্রশ্ন',finish:'কুইজ শেষ করুন',review:'পাঠগুলো আবার পড়ুন',continue:'পরের পাঠ পড়ুন',reload:'কোর্স আবার লোড করুন',profile:'প্রোফাইলে ফিরুন',later:'পরে করব',pay:'বিকাশে ডেমো পেমেন্ট · ২০০ টাকা',zero:'০',one:'১',language:'ইংরেজিতে দেখুন',failed:'অন্তত ৮০% নম্বর প্রয়োজন। আবার চেষ্টা করার আগে এই কুইজের পাঠগুলো পড়ুন।',changed:'কোর্স পরিবর্তিত হয়েছে। বর্তমান পাঠ ও প্রশ্ন নিয়ে এগোতে কোর্স আবার লোড করুন।'}
 };
 // Drive answer controls question by question; duplicate mode synchronously clicks Finish twice
 // to test the app's request lock rather than relying on Playwright's sequential click timing.
@@ -128,14 +139,31 @@ async function realJourney(){
   await context.route('**/api/**',async route=>{const u=new URL(route.request().url());const response=await route.fetch({url:base+u.pathname.slice('/api'.length)+u.search,headers:{...route.request().headers(),Authorization:'Bearer '+account.token,'X-Elakar-Client':'native'}});await route.fulfill({response});});
   try{
     await page.goto(web+'/lessons?badge=fundamental');await button(page,'ইংরেজিতে দেখুন').click();
-    await button(page,copy.en.complete).click();await page.getByTestId('module-next-step').click();await answer(page,copy.en,5,3);
+    await button(page,copy.en.complete).click();
+    const firstDraw = page.waitForResponse(response =>
+      new URL(response.url()).pathname.endsWith('/quizzes/first/draw') && response.ok());
+    await page.getByTestId('module-next-step').click();
+    const { questions } = await (await firstDraw).json();
+    check(questions.length === 5 && new Set(questions.map(q => q.questionText)).size === 5,
+      'real API: five distinct questions drawn from the bank of thirty');
+    await page.getByText(questions[0].questionText, { exact: true }).waitFor();
+    await page.reload();
+    const firstInEnglish = page.getByText(questions[0].questionText, { exact: true });
+    const firstInBengali = page.getByText(questions[0].questionBn, { exact: true });
+    await firstInEnglish.or(firstInBengali).waitFor();
+    if (await button(page,'ইংরেজিতে দেখুন').isVisible()) await button(page,'ইংরেজিতে দেখুন').click();
+    await answer(page,copy.en,5,3);
     await page.getByText('3/5',{exact:true}).waitFor();check(await button(page,copy.en.pay).count()===0,'real API: 3/5 group failure cannot pay');
     await button(page,copy.en.review).click();await page.getByTestId('module-next-step').click();await button(page,copy.en.complete).click();await page.getByTestId('module-next-step').click();await answer(page,copy.en,5,4,true);
     await button(page,'Done').click();await page.getByTestId('module-next-step').click();check(await button(page,copy.en.pay).count()===0,'real API: 4/5 intermediate pass continues lessons');
     await button(page,copy.en.complete).click();await page.getByTestId('module-next-step').click();await page.getByText('Lesson 3 of 4',{exact:true}).waitFor();await button(page,copy.en.complete).click();await page.getByTestId('module-next-step').click();
-    await page.getByText('Question 1 of 10',{exact:true}).waitFor();await button(page,'বাংলায় দেখুন').click();await answer(page,copy.bn,10,8);
-    await page.getByText('৮/১০',{exact:true}).waitFor();await button(page,'সম্পন্ন').click();await page.getByTestId('module-next-step').click();await button(page,copy.bn.complete).click();await page.getByTestId('module-next-step').click();await answer(page,copy.bn,5,4);
-    await button(page,'সম্পন্ন').click();await page.getByTestId('module-next-step').click();await button(page,copy.bn.later).click();await button(page,'পেছনে যান').click();await page.getByRole('button',{name:/অসম্পূর্ণ ব্যাজ অর্জন শেষ করুন/}).click();await button(page,copy.bn.pay).click();await page.getByText('ব্যাজ অর্জিত হয়েছে',{exact:true}).waitFor();
+    await page.getByText('Question 1 of 7', {exact:true}).waitFor();
+    await button(page,'বাংলায় দেখুন').click();
+    await answer(page,copy.bn,7,6);
+    await page.getByText('৬/৭', {exact:true}).waitFor();
+    check(true, 'Bengali result displays six correct from the seven-question draw');
+    await button(page,'শেষ').click();await page.getByTestId('module-next-step').click();await button(page,copy.bn.complete).click();await page.getByTestId('module-next-step').click();await answer(page,copy.bn,5,4);
+    await button(page,'শেষ').click();await page.getByTestId('module-next-step').click();await button(page,copy.bn.later).click();await button(page,'পেছনে যান').click();await page.getByRole('button',{name:/ব্যাজের পেমেন্টে যান/}).click();await button(page,copy.bn.pay).click();await page.getByText('আপনি ব্যাজ পেয়েছেন',{exact:true}).waitFor();
     const profile=await(await fetch(base+'/me',{headers:{Authorization:'Bearer '+account.token}})).json();
     check(profile.badges.length===1&&profile.badges[0]==='fundamental','real API: combined group, final qualifying pass, profile recovery and persisted simulated award');
     await page.screenshot({path:path.join(output,'real-api-award-bn-mobile.png')});check(!errors.length,'real API: no browser runtime errors');

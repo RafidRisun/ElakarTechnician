@@ -1,5 +1,7 @@
 # Phase 0: SMS-first launch prerequisites
 
+**Scope update 2026-11-23:** [temporary manual bKash invoices/admin badge activation](manual-bkash-requirements.md) are now first-release requirements at BDT 200 per badge, using personal Send Money recipient 01671048227. Prior "Coming soon"/all-payment deferral and open-price statements in this historical worksheet are superseded. Automated gateway onboarding/integration is later work; the selected manual experience still needs review/refund and native distribution/payment readiness. This update is requirements documentation, not implementation, payment-provider approval or a live test. See the [current checklist](implementation-checklist.md).
+
 Prepared 2026-10-30; latest HTTPS checkpoint 2026-11-01. Companion to the [SMS-first launch brief](pilot-brief.md). The core app launches with SMS verification and badges "Coming soon"; badge functionality and bKash are the final post-launch workstream. Unchecked items are unfinished. Public vendor descriptions establish candidates, not delivery results, eligibility or approval. The owner has executed the authorized server TLS changes recorded below; no SMS messages or provider purchases are established by this inventory.
 
 ## VPS and domain inventory
@@ -127,7 +129,7 @@ Sources: [SSL Wireless messaging](https://www.sslwireless.com/), [Twilio Verify 
 
 The owner can use this request when initiating provider contact; it has not been sent:
 
-> We are preparing Elakar Technician, a Bengali/English application in Bangladesh. We need transactional OTPs for phone verification, password recovery and phone changes. Please confirm eligibility, sender/template approval and timelines; API, delivery-receipt and error documentation; coverage of Grameenphone, Robi/Airtel, Banglalink and Teletalk including ported numbers; Bengali/Unicode segmentation; trial restrictions; setup/minimum/prepaid charges, taxes and failed/retried-send billing; support escalation; retention/subprocessors; and enforceable daily/monthly spend caps. Please quote for our supplied expected volume and identify the unit charged, including any managed-verification fee.
+> We are preparing Elakar Technician, a Bengali/English application in Bangladesh. We need transactional OTPs for phone verification and password recovery on the registered number. Please confirm eligibility, sender/template approval and timelines; API, delivery-receipt and error documentation; coverage of Grameenphone, Robi/Airtel, Banglalink and Teletalk including ported numbers; Bengali/Unicode segmentation; trial restrictions; setup/minimum/prepaid charges, taxes and failed/retried-send billing; support escalation; retention/subprocessors; and enforceable daily/monthly spend caps. Please quote for our supplied expected volume and identify the unit charged, including any managed-verification fee.
 
 ### Capped delivery test
 

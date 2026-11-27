@@ -9,7 +9,15 @@ namespace ElakarTechnician.Api;
 // keys. Learner endpoints project these into separate answer-free response records.
 public sealed record Lesson(string Title, string TitleBn, string? Body, string? BodyBn, string? Id, JsonElement[]? Blocks);
 public sealed record Question(string QuestionText, string QuestionBn, string[] Options, string[] OptionsBn, [property: JsonRequired] int Answer);
-public sealed record CourseQuiz(string Id, string Title, string TitleBn, string[] LessonIds, Question[] Questions);
+public sealed record CourseQuiz(string Id, string Title, string TitleBn, string[] LessonIds, Question[] Questions,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] int? AttemptSize = null)
+{
+    // Omitting a null AttemptSize above preserves the revision hash of existing publications.
+    [JsonIgnore] public int QuestionCount => AttemptSize ?? Questions.Length;
+    internal bool HasPublishableQuestionCount() => AttemptSize is int size
+        ? size > 0 && Questions is not null && size <= Questions.Length
+        : Questions is { Length: 5 or 10 };
+}
 public sealed record Course(string Badge, string Service, string Title, string TitleBn, Lesson[] Lessons, Question[]? Questions, int SchemaVersion = 1, string? Id = null, CourseQuiz[]? Quizzes = null)
 {
     // Key is a content revision, not the stable course ID. Progress is scoped by

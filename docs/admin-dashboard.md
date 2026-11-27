@@ -2,6 +2,15 @@
 
 Course Studio is the separate administrator dashboard at **http://192.168.68.105:8081/admin** on this computer's current network. Use the launcher's current LAN address with `http://` and `/admin`, including on the PC itself. Using the same hostname for the app and API keeps browser sign-in cookies working; a localhost alias may differ from the configured LAN API. If the PC's address changes, use the new launcher address. The learner app still runs in Expo Go; course administration is designed for a web browser.
 
+## Review a provider's invoice and badge
+
+1. After signing in and changing the initial password, choose **Providers and badges**. Each row shows the provider's name, phone and latest invoice, including its badge and issue time. Accounts without invoices also appear. Search using the full provider phone number or either badge's exact invoice reference. An older invoice brings up its owner and the row still shows their latest invoice. Use **Show all** to clear a search or **Refresh** to check for new invoices.
+2. Choose **Review badges**. Fundamental and Safety each show the published module for the provider's service, its revision, saved progress and completion. An earlier qualifying pass is listed separately and remains eligible after publication changes. Each badge has its own invoice, so opening the provider by phone also lets you review their other badge.
+3. In manual payment mode, match the transfer in the recipient's bKash records against the provider's invoice reference, amount and recipient. Once you confirm the transfer, choose **Enable badge** on that badge. **Disable badge** removes it from the live provider profile and discovery results while preserving the invoice, module progress and action history. Refreshed results use the updated badge count for ranking.
+4. If another administrator changes the badge first, refresh and review the latest state before submitting another change. Repeated requests for the current state leave the history intact. Each transition records its invoice, administrator, time, version and previous and resulting states. Demo awards are stored independently.
+
+The payment instructions and support number are in the [manual bKash requirements](manual-bkash-requirements.md).
+
 ## First sign-in
 
 The administrator account is independent of provider accounts. Providers cannot access the editor with their phone/password login. There is no public administrator signup.
@@ -25,7 +34,7 @@ Open the credentials file locally, sign in at `/admin`, and change the password 
 1. Choose **Edit course** in the course list. The current five courses have been imported with their IDs, bilingual text, diagrams and combined groups preserved.
 2. In **Lesson content**, choose a lesson. Edit its English and Bengali titles and blocks. Add/move/delete lessons or content blocks using the controls. Text, headings, lists and table cells have fields for both languages.
 3. For an image, choose **Upload PNG or JPEG**, then enter a meaningful image description in both languages. JPEGs are converted to PNG in the browser. Uploads are limited to 3 MiB; the browser also limits images to 4096 pixels per side. Uploading creates a new file and never overwrites an existing published diagram.
-4. In **Quiz groups**, choose the first and last consecutive lesson covered by each quiz. For example, choosing lessons 2–3 keeps their one combined quiz. Complete every question and all four choices in both languages, then explicitly select the correct answer. Groups use 5 or 10 questions and retain the 80% learner pass threshold.
+4. In **Quiz groups**, choose the first and last consecutive lesson covered by each quiz. Enter the questions and four choices in both languages and select each correct answer. For a randomized quiz, set the questions per attempt independently for that group. With 30 questions in the bank and the setting at five, each attempt shows five randomly selected questions. Changing the setting preserves the full bank. The passing threshold is 80% of the questions shown.
 5. Use **Preview** and the language toggle to check the same rich content renderer used by learners.
 6. Choose **Save draft**. The draft is stored in PostgreSQL; learners continue to see the published version.
 7. Choose **Publish course** after saving. Publication validates bilingual completeness, answer choices and complete consecutive lesson coverage. Resolve the listed lesson/block/question issues and save again if needed. Successful publication reaches learners immediately without restarting the backend or Expo.
@@ -53,8 +62,11 @@ Back up the PostgreSQL database and `backend/ElakarTechnician.Api/wwwroot/course
 ```powershell
 npm run backend:build
 npm run test:admin
+npm run test:badges
 ```
 
 The admin test uses disposable databases/APIs and removes only its fixtures. It checks revision hashes, separate authentication, publication/conflicts, uploaded files, failed/empty imports and restart behavior. `ELAKAR_TEST_API_DLL` selects an isolated backend build; `ELAKAR_OLD_API_DLL` selects an actual pre-migration baseline for the upgrade test. This workspace retains that baseline under ignored `.local/course-admin/pre-migration-api`; a fresh checkout without it uses a fresh-install/restart baseline unless the old build is supplied.
 
 For `npm run test:admin:web`, first serve a current web export on `http://localhost:8082` built with `EXPO_PUBLIC_API_URL=http://localhost:5102`. The test starts its disposable API on 5102 and exercises the bilingual dashboard. Browser/export checks do not replace actual device checks for the learner application.
+
+The badge review test uses its own disposable database and API on port 5114. It exercises authorization, the two badge states, concurrent reviews, audit records and public ranking. To exercise both dashboard languages, set `ELAKAR_REVIEW_WEB_EXPORT` to a current web export directory, or `ELAKAR_WEB_URL` to a running app's origin. Run `npm run test:badges -- --browser`. The browser test sends API traffic to the fixture database.

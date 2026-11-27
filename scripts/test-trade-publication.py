@@ -9,10 +9,11 @@ workspace.mkdir(parents=True,exist_ok=True)
 api=root/'backend/ElakarTechnician.Api'
 password=(root/'.local/db-password.txt').read_text().strip()
 env={**os.environ,'PGPASSWORD':password}
+database_port=os.environ.get('ELAKAR_TEST_DB_PORT','55432')
 node=os.environ.get('ELAKAR_NODE','node')
 api_dll=Path(os.environ.get('ELAKAR_TEST_API_DLL',str(api/'bin/Debug/net10.0/ElakarTechnician.Api.dll')))
 def sql(query):
-    subprocess.run([str(root/'.local/pgsql/bin/psql.exe'),'-h','127.0.0.1','-p','55432','-U','elakar','-d','postgres','-v','ON_ERROR_STOP=1','-Atc',query],env=env,capture_output=True,check=True)
+    subprocess.run([str(root/'.local/pgsql/bin/psql.exe'),'-h','127.0.0.1','-p',database_port,'-U','elakar','-d','postgres','-v','ON_ERROR_STOP=1','-Atc',query],env=env,capture_output=True,check=True)
 # Own one API process/database per selected course so learner history cannot leak between runs.
 def run_course(course_id):
     database='elakar_trade_publication_'+uuid.uuid4().hex[:10]
@@ -21,7 +22,8 @@ def run_course(course_id):
         sql('CREATE DATABASE "'+database+'"');created=True
         with (workspace/'test-api.log').open('w',encoding='utf-8') as log:
             server=subprocess.Popen(['dotnet',str(api_dll)],cwd=api,env={**env,
-                'ConnectionStrings__Database':f'Host=127.0.0.1;Port=55432;Database={database};Username=elakar;Password={password}',
+                'ConnectionStrings__Database':f'Host=127.0.0.1;Port={database_port};Database={database};Username=elakar;Password={password}',
+                'Badges__PaymentMode':'demo',
                 'Cors__Origins__0':'http://localhost:8082','ContentPath':str(api/'Content/courses.json'),'Urls':'http://127.0.0.1:5101','Geocoding__Enabled':'false'},stdout=log,stderr=log,creationflags=subprocess.CREATE_NO_WINDOW)
             # Probe health before handing the chosen course to the real-browser test.
             for _ in range(150):

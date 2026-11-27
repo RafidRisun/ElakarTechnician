@@ -4,6 +4,10 @@ Audit date: 2026-10-25. Sources: the [owner-supplied Figma curriculum](https://w
 
 ## Supplied exports and publication coverage
 
+When an existing database uses the bundled archive, the API upgrades a course only if its published revision and private draft both match the original. Earlier publications, qualifying attempts and invoices remain available. If a course already has local edits, use Course Studio to review the lesson objectives, add compatible variants to its draft, set the attempt size and publish the reviewed version. Custom bootstrap files remain under operator control.
+
+The table below counts the original questions. On 2026-11-24 each group gained one bilingual variant per original question. The variants use new scenarios or prompts that test the same lesson objective, with the reviewed answer choices and their translations kept together. The resulting banks contain 30 Common Safety, 50 Electrician, 60 Refrigerator, 60 AC and 80 TV questions. The bundled groups start with five or ten questions per attempt. Course Studio admins can change each group's draw size independently of its bank. The source manifest continues to describe the original supplied materials.
+
 All 35 one-page PDFs were text-extracted and rendered for visual comparison: 21 lesson parts and 14 quiz documents. They provide 19 logical trade lessons and 125 source questions. Electrician lesson 1 has three PDF/image parts within one lesson. All 21 original diagrams were visually inspected, matched in lesson order and packaged locally. Nineteen PNGs are byte-for-byte copies; two TV JPEGs are losslessly encoded as PNG, with identical decoded RGBA pixels. Originals remain untouched. Diagram text is explained in bilingual legends; incorrect or unsafe drawing details have adjacent bilingual corrections, placed before the image where needed.
 
 | Published course | Stable ID | Lessons | Quiz groups | Questions | Diagrams | Explicit quiz boundaries |

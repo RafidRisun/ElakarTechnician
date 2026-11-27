@@ -43,8 +43,8 @@ internal static class CourseDraftStore
         {
             var quiz = groups[position];
             await using (var insert = Database.Command(connection, """
-                INSERT INTO course_quiz_groups(course_id,position,id,title,title_bn,lesson_ids) VALUES($1,$2,$3,$4,$5,$6)
-                """, courseId, position, quiz.Id, quiz.Title, quiz.TitleBn, quiz.LessonIds)) await insert.ExecuteNonQueryAsync();
+                INSERT INTO course_quiz_groups(course_id,position,id,title,title_bn,lesson_ids,attempt_size) VALUES($1,$2,$3,$4,$5,$6,$7)
+                """, courseId, position, quiz.Id, quiz.Title, quiz.TitleBn, quiz.LessonIds, quiz.AttemptSize)) await insert.ExecuteNonQueryAsync();
             for (int questionPosition = 0; questionPosition < quiz.Questions.Length; questionPosition++)
             {
                 var question = quiz.Questions[questionPosition];
@@ -100,12 +100,13 @@ internal static class CourseDraftStore
                 items.Add(new(reader.GetString(1), reader.GetString(2), reader.GetFieldValue<string[]>(3), reader.GetFieldValue<string[]>(4), reader.GetInt32(5)));
             }
         List<CourseQuiz> groups = [];
-        await using (var command = Database.Command(connection, "SELECT position,id,title,title_bn,lesson_ids FROM course_quiz_groups WHERE course_id=$1 ORDER BY position", courseId))
+        await using (var command = Database.Command(connection, "SELECT position,id,title,title_bn,lesson_ids,attempt_size FROM course_quiz_groups WHERE course_id=$1 ORDER BY position", courseId))
         await using (var reader = await command.ExecuteReaderAsync())
             while (await reader.ReadAsync())
             {
                 groups.Add(new(reader.GetString(1), reader.GetString(2), reader.GetString(3),
-                    reader.GetFieldValue<string[]>(4), questions.GetValueOrDefault(reader.GetInt32(0), []).ToArray()));
+                    reader.GetFieldValue<string[]>(4), questions.GetValueOrDefault(reader.GetInt32(0), []).ToArray(),
+                    reader.IsDBNull(5) ? null : reader.GetInt32(5)));
             }
         var course = new Course(badge, service, title, titleBn, lessons.ToArray(),
             schemaVersion == 1 ? groups.SelectMany(quiz => quiz.Questions).ToArray() : null,

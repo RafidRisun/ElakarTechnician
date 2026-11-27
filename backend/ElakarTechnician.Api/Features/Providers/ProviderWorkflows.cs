@@ -8,7 +8,7 @@ public sealed class ProviderWorkflows(Database db, ProviderQueries providers, Pr
     // It makes no SMS request and does not establish real phone ownership.
     public async Task<ProviderProfile> VerifyDemo(Guid providerId, DemoPaymentRequest request)
     {
-        if (!configuration.GetValue<bool>("Demo:Enabled")) throw new ApiError(403, "demo_disabled");
+        if (PhoneVerificationMode.IsSms(configuration)) throw new ApiError(403, "demo_disabled");
         if (!request.ConfirmSimulation) throw new ApiError(400, "confirm_simulation");
         await db.Execute("UPDATE providers SET demo_verified=true WHERE id=$1", providerId);
         return await providers.GetProfile(providerId);

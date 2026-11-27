@@ -28,7 +28,36 @@ export function AdminQuizEditor({
   disabled: boolean;
 }) {
   const { t, language, formatNumber } = useI18n();
-  const [reduceQuestions, setReduceQuestions] = useState(false);
+  const [reduction, setReduction] = useState<{
+    count: number;
+    attemptSize?: number;
+  } | null>(null);
+  const bankSize = quiz.questions.length;
+  const drawSize = quiz.attemptSize;
+  const isBank = drawSize != null;
+  const fixedCounts = [5, 10];
+  // Incomplete fixed drafts can have fewer than five questions.
+  if (!isBank && !fixedCounts.includes(bankSize)) fixedCounts.unshift(bankSize);
+  const formats = [
+    { value: "bank", label: t("adminRandomQuiz") },
+    ...fixedCounts.map((count) => ({
+      value: String(count),
+      label: t("adminFixedQuiz", { count: formatNumber(count) }),
+    })),
+  ];
+  const drawOptions = quiz.questions.map((_, index) => ({
+    value: String(index + 1),
+    label: formatNumber(index + 1),
+  }));
+  // Older saved banks may still be missing questions for their configured draw.
+  if (isBank && drawSize > bankSize)
+    drawOptions.push({ value: String(drawSize), label: formatNumber(drawSize) });
+  const resize = (count: number, attemptSize?: number) =>
+    onChange({
+      ...quiz,
+      attemptSize,
+      questions: resizeQuestions(quiz.questions, count),
+    });
   const options = [
     { value: "", label: t("adminSelectLesson") },
     ...course.lessons.map((lesson, i) => ({
@@ -69,24 +98,62 @@ export function AdminQuizEditor({
           disabled={disabled}
           onChange={(value) => setRange(first || value, value)}
         />
+      </View>
+      <View style={tw`flex-row flex-wrap gap-4`}>
         <AdminSelect
-          label={t("adminQuestionCount")}
-          value={String(quiz.questions.length)}
+          label={t("adminQuizFormat")}
+          value={isBank ? "bank" : String(bankSize)}
           disabled={disabled}
-          options={[5, 10].map((count) => ({
-            value: String(count),
-            label: formatNumber(count),
-          }))}
+          options={formats}
           onChange={(value) => {
-            if (Number(value) < quiz.questions.length) setReduceQuestions(true);
-            else
-              onChange({
-                ...quiz,
-                questions: resizeQuestions(quiz.questions, Number(value)),
-              });
+            if (value === "bank") {
+              if (bankSize) onChange({ ...quiz, attemptSize: bankSize });
+              else resize(1, 1);
+              return;
+            }
+            const count = Number(value);
+            if (count < bankSize) setReduction({ count });
+            else resize(count);
           }}
         />
+        {isBank ? (
+          <AdminSelect
+            label={t("adminAttemptSize")}
+            value={String(drawSize)}
+            options={drawOptions}
+            disabled={disabled}
+            onChange={(value) => onChange({ ...quiz, attemptSize: Number(value) })}
+          />
+        ) : null}
       </View>
+      {isBank ? (
+        <View style={tw`gap-3`}>
+          <AppText style={tw`text-sm font-semibold`}>
+            {t("adminBankSize")} · {formatNumber(bankSize)}
+          </AppText>
+          <View style={tw`flex-row flex-wrap gap-2`}>
+            {[1, 5].map((count) => (
+              <AdminButton
+                key={count}
+                label={t(count === 1 ? "adminAddQuestion" : "adminAddFiveQuestions")}
+                testID={count === 1 ? "admin-add-question" : "admin-add-five-questions"}
+                secondary
+                small
+                disabled={disabled}
+                onPress={() => resize(bankSize + count, drawSize)}
+              />
+            ))}
+            <AdminButton
+              label={t("adminRemoveLastQuestion")}
+              testID="admin-remove-last-question"
+              secondary
+              small
+              disabled={disabled || bankSize <= drawSize}
+              onPress={() => setReduction({ count: bankSize - 1, attemptSize: drawSize })}
+            />
+          </View>
+        </View>
+      ) : null}
       {badRange ? (
         <AdminNotice>
           <AppText style={tw`text-sm leading-6`}>
@@ -190,28 +257,20 @@ export function AdminQuizEditor({
           </View>
         </View>
       ))}
-      {!quiz.questions.length ? (
-        <AdminButton
-          label={`${t("adminQuestionCount")} · ${formatNumber(5)}`}
-          secondary
-          disabled={disabled}
-          onPress={() =>
-            onChange({ ...quiz, questions: resizeQuestions([], 5) })
-          }
-        />
-      ) : null}
-      {reduceQuestions ? (
+      {reduction ? (
         <AdminConfirm
-          title={t("adminReduceQuestions")}
-          detail={t("adminReduceQuestionsDetail")}
+          title={t("adminReduceQuestions", {
+            count: formatNumber(reduction.count),
+          })}
+          detail={t("adminReduceQuestionsDetail", {
+            first: formatNumber(reduction.count + 1),
+            last: formatNumber(quiz.questions.length),
+          })}
           confirmLabel={t("adminDelete")}
-          onCancel={() => setReduceQuestions(false)}
+          onCancel={() => setReduction(null)}
           onConfirm={() => {
-            setReduceQuestions(false);
-            onChange({
-              ...quiz,
-              questions: resizeQuestions(quiz.questions, 5),
-            });
+            resize(reduction.count, reduction.attemptSize);
+            setReduction(null);
           }}
         />
       ) : null}

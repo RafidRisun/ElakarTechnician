@@ -4,7 +4,19 @@
  */
 import { errorCode, ApiError } from "@/lib/http/api-error";
 
-import { saveProfileDetails, verifyProviderDemo } from "./profile-api";
+import {
+  confirmProfileCode,
+  saveProfileDetails,
+  sendProfileCode,
+  verifyProviderDemo,
+} from "./profile-api";
+import { smsProof, VerificationMode } from "@/features/auth/phone-verification";
+import {
+  SmsChallengeState,
+  useSmsChallenge,
+  useVerificationMode,
+} from "@/features/auth/use-phone-verification";
+import { getCurrentProvider } from "@/features/auth/auth-api";
 import { Point } from "@/domain/location";
 import { ProviderProfile } from "@/features/profile/profile-model";
 import {
@@ -46,6 +58,7 @@ type Flow = {
   profile: ProviderProfile;
   draft: Draft;
   busy: boolean;
+  saving: boolean;
   error: string | null;
   feedback: "profileSaved" | null;
   selectedPhoto: ProfilePhoto | null;
@@ -57,6 +70,11 @@ type Flow = {
   save: () => Promise<void>;
   photo: () => Promise<void>;
   verify: () => Promise<void>;
+  verificationMode: VerificationMode | undefined;
+  modeError: string | null;
+  reloadMode: () => void;
+  sms: SmsChallengeState;
+  sendCode: () => Promise<void>;
   logout: () => Promise<void>;
 };
 const ProfileFlow = createContext<Flow | null>(null);
@@ -74,11 +92,18 @@ export function ProfileFlowProvider({
     currentPath.current = pathname;
   }, [pathname]);
   const [draft, setDraft] = useState(() => draftFor(profile));
-  const [busy, setBusy] = useState(false);
+  const [pending, setPending] = useState<"save" | "other" | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<Flow["feedback"]>(null);
   const [selectedPhoto, setSelectedPhoto] = useState<ProfilePhoto | null>(null);
   const [partialSave, setPartialSave] = useState(false);
+  const sms = useSmsChallenge();
+  const profileMode =
+    profile.verificationMode === "sms" || profile.verificationMode === "demo"
+      ? profile.verificationMode
+      : undefined;
+  const config = useVerificationMode(!profileMode);
+  const mode = profileMode ?? (config.error ? undefined : config.data);
   // This flag protects unfinished edits when saved profile data refreshes or the
   // user returns to Edit after an error, picker cancellation or another profile action.
   const preserveDraft = useRef(false);
@@ -92,10 +117,10 @@ export function ProfileFlowProvider({
   }, []);
   // All account actions share one synchronous lock. The mounted flag prevents
   // late requests from updating a flow that has already left the profile stack.
-  const action = async (work: () => Promise<void>) => {
+  const action = async (kind: "save" | "other", work: () => Promise<void>) => {
     if (lock.current || !active.current) return;
     lock.current = true;
-    setBusy(true);
+    setPending(kind);
     setError(null);
     setFeedback(null);
     setPartialSave(false);
@@ -105,15 +130,35 @@ export function ProfileFlowProvider({
       if (active.current) setError(errorCode(e));
     } finally {
       lock.current = false;
-      if (active.current) setBusy(false);
+      if (active.current) setPending(null);
     }
   };
+  // Another handset may have confirmed this account, or a prior confirm
+  // response may have been lost. Read the owned profile to reconcile it.
+  const verificationAction = (work: () => Promise<void>) =>
+    action("other", async () => {
+      try {
+        await work();
+      } catch (e) {
+        const reason = errorCode(e);
+        sms.handleProofError(reason);
+        if (reason !== "phone_already_verified" && reason !== "network_error")
+          throw e;
+        const updated = await getCurrentProvider();
+        if (!updated.phoneVerified) throw e;
+        if (active.current && isCurrentSession()) {
+          await setProfile(updated);
+          sms.clear();
+        }
+      }
+    });
   return (
     <ProfileFlow.Provider
       value={{
         profile,
         draft,
-        busy,
+        busy: pending !== null,
+        saving: pending === "save",
         error,
         feedback,
         selectedPhoto,
@@ -148,7 +193,7 @@ export function ProfileFlowProvider({
           router.dismissTo("/profile/details");
         },
         save: () =>
-          action(async () => {
+          action("save", async () => {
             preserveDraft.current = true;
             const submission = draft;
             const photoToSave = selectedPhoto;
@@ -190,19 +235,35 @@ export function ProfileFlowProvider({
             else router.dismissTo("/profile/details");
           }),
         photo: () =>
-          action(async () => {
+          action("other", async () => {
             const selected = await pickProfilePhoto();
             if (!selected || !active.current) return;
             preserveDraft.current = true;
             setSelectedPhoto(selected);
           }),
+        verificationMode: mode,
+        modeError: config.error ? errorCode(config.error) : null,
+        reloadMode: () => void config.refetch(),
+        sms,
+        sendCode: () =>
+          verificationAction(async () => {
+            if (mode !== "sms") throw new ApiError("otp_unavailable");
+            await sms.send(sendProfileCode);
+          }),
         verify: () =>
-          action(async () => {
-            const updated = await verifyProviderDemo();
-            if (active.current && isCurrentSession()) await setProfile(updated);
+          verificationAction(async () => {
+            if (!mode) throw new ApiError("otp_unavailable");
+            const updated =
+              mode === "demo"
+                ? await verifyProviderDemo()
+                : await confirmProfileCode(smsProof(sms.challenge, sms.code));
+            if (active.current && isCurrentSession()) {
+              await setProfile(updated);
+              sms.clear();
+            }
           }),
         logout: () =>
-          action(async () => {
+          action("other", async () => {
             await signOut();
             router.replace("/choose");
           }),

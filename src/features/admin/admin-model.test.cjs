@@ -164,6 +164,18 @@ const issueCourse = {
 const en = (key) => strings.exports.adminEn[key];
 const bn = (key) => strings.exports.adminBn[key];
 assert.equal(
+  model.adminIssueLocation("quizzes[0].attemptSize", issueCourse, "en", en),
+  "Quiz group 1 — Safety check · Questions per attempt",
+);
+const bankCourse = {
+  ...issueCourse,
+  quizzes: [{ ...issueCourse.quizzes[0], attemptSize: 5 }],
+};
+assert.equal(
+  model.adminIssueLocation("quizzes[0].questions", bankCourse, "bn", bn),
+  "কুইজ গ্রুপ ১ — নিরাপত্তার পরীক্ষা · প্রশ্নব্যাংকে মোট প্রশ্ন",
+);
+assert.equal(
   model.adminIssueLocation(
     "quizzes[0].questions[2].optionsBn[1]",
     issueCourse,
