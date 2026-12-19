@@ -1,0 +1,197 @@
+# Standalone Ubuntu deployment. Do not merge with the local demo files.
+name: elakar-production
+
+x-runtime: &runtime
+  restart: unless-stopped
+  logging:
+    driver: local
+    options: { max-size: "10m", max-file: "3" }
+  security_opt: ["no-new-privileges:true"]
+
+x-api: &api-build
+  context: .
+  dockerfile: docker/api.Dockerfile
+
+x-learning: &learning
+  <<: *runtime
+  build:
+    context: backend/ai-learning
+    dockerfile: ../../docker/learning.Dockerfile
+  depends_on:
+    api:
+      condition: service_healthy
+  environment: &python-env
+    AI_DATABASE_URL: postgresql://elakar_ai@db:5432/elakar
+    PGPASSWORD: ${ELAKAR_AI_PASSWORD:?Missing learning database password}
+    AI_SERVICE_TOKEN: ${ELAKAR_AI_TOKEN:?Missing internal service token}
+    AI_SOURCE_DIRECTORY: /data/books
+    AI_GEMINI_MODEL: ${AI_GEMINI_MODEL:-gemini-3.1-flash-lite}
+    AI_EMBEDDING_MODEL: ${AI_EMBEDDING_MODEL:-gemini-embedding-2}
+    GEMINI_API_KEY: ${GEMINI_API_KEY:?Missing Gemini API key}
+    AI_ALLOW_ASSESSMENTS: "1"
+    AI_VECTOR_SEARCH: "1"
+    AI_MINUTE_CALL_LIMIT: ${AI_MINUTE_CALL_LIMIT:-5}
+    AI_DAILY_CALL_LIMIT: ${AI_DAILY_CALL_LIMIT:-50}
+    LANGSMITH_TRACING: "false"
+    OMP_THREAD_LIMIT: "1"
+  volumes:
+    - books:/data/books:ro
+  networks: [backend]
+
+services:
+  db:
+    <<: *runtime
+    build:
+      context: .
+      dockerfile: docker/postgres.Dockerfile
+    environment:
+      POSTGRES_DB: elakar
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${ELAKAR_DB_PASSWORD:?Missing database owner password}
+    volumes:
+      - postgres:/var/lib/postgresql
+    networks: [backend]
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres", "-d", "elakar"]
+      interval: 5s
+      timeout: 4s
+      retries: 30
+
+  provision:
+    image: postgis/postgis:18-3.6
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      PGPASSWORD: ${ELAKAR_DB_PASSWORD:?Missing database owner password}
+      MIGRATE_PASSWORD: ${ELAKAR_MIGRATE_PASSWORD:?Missing migration password}
+      API_PASSWORD: ${ELAKAR_API_PASSWORD:?Missing runtime password}
+      AI_PASSWORD: ${ELAKAR_AI_PASSWORD:?Missing learning database password}
+    volumes:
+      - ./docker/provision.sql:/provision.sql:ro
+    command: ["psql", "-X", "-h", "db", "-U", "postgres", "-d", "elakar", "-v", "ON_ERROR_STOP=1", "-1", "-f", "/provision.sql"]
+    networks: [backend]
+
+  migrate:
+    build: *api-build
+    depends_on:
+      provision:
+        condition: service_completed_successfully
+    environment:
+      ConnectionStrings__Database: Host=db;Database=elakar;Username=elakar_migrate
+      PGPASSWORD: ${ELAKAR_MIGRATE_PASSWORD:?Missing migration password}
+      Demo__Enabled: "false"
+    command: ["--migrate-database"]
+    networks: [backend]
+
+  grants:
+    image: postgis/postgis:18-3.6
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    environment:
+      PGPASSWORD: ${ELAKAR_MIGRATE_PASSWORD:?Missing migration password}
+    volumes:
+      - ./docker/grant-api.sql:/grant-api.sql:ro
+      - ./backend/deployment/grant-learning.sql:/grant-learning.sql:ro
+    command: ["psql", "-X", "-h", "db", "-U", "elakar_migrate", "-d", "elakar", "-v", "ON_ERROR_STOP=1", "-1", "-f", "/grant-api.sql", "-f", "/grant-learning.sql"]
+    networks: [backend]
+
+  api:
+    <<: *runtime
+    build: *api-build
+    depends_on:
+      grants:
+        condition: service_completed_successfully
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      Urls: http://0.0.0.0:5080
+      AllowedHosts: ${ELAKAR_HOST:?Set the public hostname};127.0.0.1;localhost
+      Proxy__Address: 172.30.81.2
+      Cors__Origins__0: https://${ELAKAR_HOST:?Set the public hostname}
+      Cors__Origins__1: https://${ELAKAR_HOST:?Set the public hostname}
+      ConnectionStrings__Database: Host=db;Database=elakar;Username=elakar_app
+      PGPASSWORD: ${ELAKAR_API_PASSWORD:?Missing runtime password}
+      Database__MigrateOnStartup: "false"
+      Demo__Enabled: "false"
+      Badges__PaymentMode: manual
+      Sms__Enabled: "true"
+      Sms__ApiKey: ${SMS_API_KEY:?Missing sms.bd API key}
+      Sms__VerificationKey: ${SMS_VERIFICATION_KEY:?Missing OTP verification key}
+      AiLearning__Url: http://learning:8910
+      AiLearning__ServiceToken: ${ELAKAR_AI_TOKEN:?Missing internal service token}
+      AiLearning__SourceDirectory: /data/books
+      AiLearning__AssessmentsEnabled: "true"
+    volumes:
+      - profile_photos:/app/wwwroot/uploads
+      - course_images:/app/wwwroot/course-assets
+      - books:/data/books
+    networks: [gateway, backend]
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:5080/api/health"]
+      interval: 15s
+      start_period: 30s
+      start_interval: 3s
+      timeout: 5s
+      retries: 6
+
+  worker:
+    <<: *learning
+    command: ["worker"]
+    cpus: 1.0
+    mem_limit: 1200m
+
+  learning:
+    <<: *learning
+    environment:
+      <<: *python-env
+      AI_LISTEN_HOST: 0.0.0.0
+    command: ["serve"]
+    depends_on:
+      api:
+        condition: service_healthy
+      worker:
+        condition: service_started
+    healthcheck:
+      test: ["CMD", "python", "-c", "import json,urllib.request as u; assert json.load(u.urlopen('http://127.0.0.1:8910/health', timeout=4))['worker']"]
+      interval: 15s
+      start_period: 40s
+      start_interval: 3s
+      timeout: 6s
+      retries: 5
+
+  web:
+    <<: *runtime
+    build:
+      context: .
+      dockerfile: docker/web.Dockerfile
+    depends_on:
+      api:
+        condition: service_healthy
+    networks:
+      gateway:
+        ipv4_address: 172.30.81.2
+    ports:
+      - "127.0.0.1:${ELAKAR_WEB_PORT:-18082}:80"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO /dev/null http://127.0.0.1/admin && wget -qO /dev/null http://127.0.0.1/api/health"]
+      interval: 15s
+      start_period: 15s
+      start_interval: 3s
+      timeout: 5s
+      retries: 5
+
+networks:
+  gateway:
+    ipam:
+      config:
+        - subnet: 172.30.81.0/24
+          # Reserve the lower half for fixed addresses, including the proxy.
+          ip_range: 172.30.81.128/25
+  backend: {}
+
+volumes:
+  postgres:
+  profile_photos:
+  course_images:
+  books:
