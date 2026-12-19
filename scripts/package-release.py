@@ -26,7 +26,7 @@ for required in ("api/ElakarTechnician.Api.dll", "api/appsettings.json", "web/ad
     if required not in inputs:
         raise SystemExit(f"Missing {required}")
 for name in ("requirements.txt", "service.py", "assessment.py", "book_import.py", "conceptual.py",
-             "sources.py", "store.py", "runtime_config.py"):
+             "sources.py", "retrieval.py", "store.py", "runtime_config.py"):
     inputs["learning/" + name] = root / "backend/ai-learning" / name
 for name in ("api.env.example", "learning.env.example", "elakar-api.service", "elakar-learning@.service",
              "nginx.conf", "nginx-pdf-uploads.conf", "grant-learning.sql"):

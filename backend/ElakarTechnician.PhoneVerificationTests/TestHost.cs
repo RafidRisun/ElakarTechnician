@@ -60,7 +60,8 @@ sealed class TestDatabase : IAsyncDisposable
             Host = "127.0.0.1",
             Port = int.Parse(Environment.GetEnvironmentVariable("ELAKAR_TEST_DB_PORT") ?? "55432"),
             Username = "elakar", Database = "postgres", Pooling = false,
-            Password = (await File.ReadAllTextAsync(".local/db-password.txt")).Trim()
+            Password = Environment.GetEnvironmentVariable("ELAKAR_TEST_DB_PASSWORD")
+                ?? (await File.ReadAllTextAsync(".local/db-password.txt")).Trim()
         });
         await db.admin.OpenAsync();
         await using var create = new NpgsqlCommand($"CREATE DATABASE {db.name}", db.admin);

@@ -27,12 +27,12 @@ internal sealed class AiLearningClient(HttpClient http, IConfiguration configura
     }
 
     internal Task<AiResult> Send(string kind, Guid id, object? payload, CancellationToken token) =>
-        Request<AiResult>($"/v1/operations/{kind}/{id}", payload, token);
+        Request<AiResult>($"/v1/operations/{kind}/{id}", payload, token, background: kind is "import" or "index");
 
     internal Task<JsonElement> ReadPages(Guid id, Guid document, int after, CancellationToken token) =>
         Request<JsonElement>($"/v1/operations/import/{id}/documents/{document}/pages?after={after}", null, token);
 
-    private async Task<T> Request<T>(string path, object? payload, CancellationToken token)
+    private async Task<T> Request<T>(string path, object? payload, CancellationToken token, bool background = false)
     {
         if (!Configured) throw new ApiError(503, "ai_unavailable");
         using var request = new HttpRequestMessage(payload is null ? HttpMethod.Get : HttpMethod.Put,
@@ -44,6 +44,8 @@ internal sealed class AiLearningClient(HttpClient http, IConfiguration configura
             using var response = await http.SendAsync(request, token);
             if (response.StatusCode == HttpStatusCode.TooManyRequests)
                 throw new ApiError(429, "ai_busy");
+            if (background && (int)response.StatusCode is >= 400 and < 500 && response.StatusCode != HttpStatusCode.RequestTimeout)
+                throw new ApiError(503, "ai_request_rejected");
             if (!response.IsSuccessStatusCode)
                 throw new ApiError(503, "ai_unavailable");
             return await response.Content.ReadFromJsonAsync<T>(Json, token) is { } result

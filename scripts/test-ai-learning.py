@@ -33,6 +33,7 @@ sys.path.insert(0, str(root / "backend/ai-learning"))
 import assessment
 import sources
 import service
+import retrieval
 import store
 
 
@@ -120,6 +121,11 @@ class QuotaFixture(Exception):
 
 class FakeGemini:
     chat_name = "fixture-model"
+    embed_name = "synthetic-integration"
+
+    def embeddings(self, texts):
+        return [[1.0] + [0.0] * 767 for _ in texts]
+
     calls = {"Draft": 0, "Questions": 0, "Grades": 0, "EvidenceNotes": 0}
     visual_calls = []
     quota_once = False
@@ -467,17 +473,34 @@ def vector_check():
     with patch.dict(os.environ, AI_VECTOR_SEARCH="1"):
         job = {"payload": {**scope, "lessons": [{"id": "a", "blocks": blocks},
                                                {"id": "b", "blocks": [blocks[1]]}]}}
-        result = service.lessons_index(job, model)
-        assert result["blocks"] == 52
-        evidence = [{"index": i, "block": {"text": "x" * 1700}} for i in range(25)]
+        result = retrieval.index(job, model)
+        assert result["chunks"] == 52
+        evidence = [{"index": i, "block": block} for i, block in enumerate(blocks)]
         payload = {**scope, "lesson": "a", "title": "label", "titleBn": "বাংলা", "evidence": evidence}
-        assert service.retrieve(payload, model) == evidence[1:]
-        assert service.retrieve({**payload, "revision": "v2"}, model) == evidence
-        check(True, "private PostgreSQL vector search stays within a lesson and revision")
+        assert retrieval.retrieve(payload, model) == evidence[1:]
+        # The index must also rank short lessons and never fall back to raw
+        # evidence on a revision mismatch, stale block or failed reindex.
+        for change in ({"revision": "v2"}, {"lesson": "other"}, {"badge": "other"},
+                       {"evidence": [{"index": i, "block": {}} for i in range(25)]}):
+            try:
+                retrieval.retrieve({**payload, **change}, model)
+            except retrieval.IndexPending:
+                continue
+            raise AssertionError("unexpected evidence fallback")
+        with patch.object(model, "embeddings", return_value=[[float("nan")] * 768]):
+            try:
+                retrieval.index(job, model)
+            except ValueError:
+                pass
+            else:
+                raise AssertionError("invalid embeddings accepted")
+        assert retrieval.retrieve(payload, model) == evidence[1:]
+        check(True, "pgvector ranks short bilingual lessons, rejects stale evidence and survives failed reindexing")
 
 
 def main():
-    password = (root / ".local/db-password.txt").read_text().strip()
+    (root / ".local").mkdir(exist_ok=True)
+    password = os.environ.get("ELAKAR_TEST_DB_PASSWORD") or (root / ".local/db-password.txt").read_text().strip()
     pg_port = int(os.environ.get("ELAKAR_TEST_DB_PORT", 55432))
     database = f"elakar_ai_{uuid.uuid4().hex[:12]}"
     conn = {"host": "127.0.0.1", "port": pg_port, "user": "elakar", "password": password}
@@ -491,7 +514,7 @@ def main():
             assessment.Gemini = FakeGemini
             os.environ.update(ELAKAR_FIXTURE_WEB_PORT=str(web_port), AI_DATABASE_URL=psycopg.conninfo.make_conninfo(dbname=database, **conn),
                               AI_SERVICE_TOKEN=uuid.uuid4().hex, AI_ALLOW_ASSESSMENTS="1",
-                              AI_DAILY_CALL_LIMIT="120", AI_MINUTE_CALL_LIMIT="120", AI_VECTOR_SEARCH="0")
+                              AI_DAILY_CALL_LIMIT="120", AI_MINUTE_CALL_LIMIT="120", AI_VECTOR_SEARCH="1")
             with tempfile.TemporaryDirectory(dir=root / ".local", prefix="ai-learning-") as temporary:
                 sources_dir = Path(temporary) / "private-sources"
                 web_root = Path(temporary) / "web"

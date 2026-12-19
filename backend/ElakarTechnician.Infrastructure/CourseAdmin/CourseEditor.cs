@@ -99,7 +99,7 @@ internal sealed class CourseEditor(ElakarDbContext context) : ICourseEditorOpera
             {
                 badge = courseId,
                 revision = draft.Course.Key,
-                lessons = draft.Course.Lessons.Select(lesson => new { lesson.Id, lesson.Blocks })
+                lessons = draft.Course.Lessons.Select(lesson => new { lesson.Id, lesson.Title, lesson.TitleBn, lesson.Blocks })
             });
         await AdvanceVersion(context, courseId);
         var result = await Read(context, courseId);

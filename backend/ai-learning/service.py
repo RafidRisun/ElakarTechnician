@@ -4,19 +4,17 @@ from contextlib import contextmanager
 import hmac
 from datetime import datetime, timezone
 from email.utils import parsedate_to_datetime
-import json
 import logging
 import os
 import time
-from hashlib import sha256
 from typing import Literal
 from uuid import UUID
 
 from fastapi import FastAPI, Header, HTTPException
-from psycopg.types.json import Jsonb
 
 import assessment
 import book_import
+import retrieval
 import store
 
 
@@ -35,6 +33,9 @@ def authorize(authorization):
 def health():
     with store.connection() as db:
         db.execute("SELECT 1 FROM ai.operations LIMIT 1")
+        if retrieval.enabled():
+            # Also verify the restricted role can read the installed vector type.
+            db.execute("SELECT embedding <=> embedding FROM ai.lesson_vectors LIMIT 1")
         worker_up = db.execute("""
             SELECT EXISTS(SELECT 1 FROM pg_locks WHERE locktype='advisory'
               AND database=(SELECT oid FROM pg_database WHERE datname=current_database())
@@ -81,75 +82,6 @@ def pages(id: UUID, document: UUID, after: int = 0, authorization: str | None = 
     return store.review_pages(id, document, max(0, after))
 
 
-def lessons_index(job, model):
-    if os.environ.get("AI_VECTOR_SEARCH") != "1":
-        return {"status": "full_lesson"}
-    payload = job["payload"]
-    rows = []
-    for lesson in payload["lessons"]:
-        for index, block in enumerate(lesson["blocks"]):
-            for language, keys in (("en", ("text", "items", "headers", "rows", "alt")),
-                                   ("bn", ("textBn", "itemsBn", "headersBn", "rowsBn", "altBn"))):
-                values = [block[key] for key in keys if block.get(key)]
-                if values:
-                    text = json.dumps(values, ensure_ascii=False)
-                    rows.append((lesson["id"], index, language, block["sources"], text, sha256(text.encode()).hexdigest()))
-    # Batch each call and write only after all embeddings succeed.
-    vectors = []
-    for start in range(0, len(rows), 50):
-        vectors.extend(model.embeddings([row[4] for row in rows[start:start + 50]]))
-    if len(vectors) != len(rows) or any(len(vector) != 768 for vector in vectors):
-        raise ValueError("invalid_embedding")
-    with store.connection() as db:
-        with db.cursor() as cursor:
-            cursor.executemany("""
-                INSERT INTO ai.lesson_vectors(badge,revision,lesson,block,language,sources,model,content_hash,embedding)
-                VALUES(%s,%s,%s,%s,%s,%s,%s,%s,%s)
-                ON CONFLICT(badge,revision,lesson,block,language,model)
-                DO UPDATE SET content_hash=excluded.content_hash,embedding=excluded.embedding,sources=excluded.sources
-                """, [(payload["badge"], payload["revision"], lesson, index, language, Jsonb(citations),
-                       model.embed_name, fingerprint, vector)
-                      for (lesson, index, language, citations, _, fingerprint), vector in zip(rows, vectors)])
-    return {"status": "indexed", "blocks": len(rows), "dimension": 768, "model": model.embed_name}
-
-
-def retrieve(payload, model):
-    evidence = payload["evidence"]
-    size = len(json.dumps(evidence, ensure_ascii=False))
-    if size <= 36_000 or os.environ.get("AI_VECTOR_SEARCH") != "1":
-        return evidence
-    with store.connection() as db:
-        scope = (payload["badge"], payload["revision"], payload["lesson"], model.embed_name)
-        if not db.execute("""
-            SELECT 1 FROM ai.lesson_vectors WHERE badge=%s AND revision=%s AND lesson=%s AND model=%s LIMIT 1
-            """, scope).fetchone():
-            return evidence
-        query = model.embeddings([f'{payload["titleBn"]} / {payload["title"]}. Foundational recognition and understanding.'])[0]
-        if len(query) != 768:
-            raise ValueError("invalid_embedding")
-        # Portable PostgreSQL stores the same vectors as real[]. This fallback only
-        # scans the selected lesson and keeps the closest translation per block.
-        if db.execute("SELECT to_regtype('vector') IS NOT NULL AS installed").fetchone()["installed"]:
-            candidates = db.execute("""
-                SELECT block,min(embedding::vector <=> %s::real[]::vector) AS distance
-                FROM ai.lesson_vectors WHERE badge=%s AND revision=%s AND lesson=%s AND model=%s
-                GROUP BY block ORDER BY distance,block LIMIT 24
-                """, (query, *scope)).fetchall()
-        else:
-            candidates = db.execute("""
-                SELECT block,min(distance) AS closest FROM ai.lesson_vectors
-                CROSS JOIN LATERAL (
-                    SELECT 1 - sum(x*y) / nullif(sqrt(sum(x*x)*sum(y*y)), 0) AS distance
-                    FROM unnest(embedding, %s::real[]) AS coordinates(x,y)
-                ) AS cosine
-                WHERE badge=%s AND revision=%s AND lesson=%s AND model=%s
-                GROUP BY block ORDER BY closest,block LIMIT 24
-                """, (query, *scope)).fetchall()
-    allowed = {row["block"] for row in candidates}
-    return [item for item in evidence if item["index"] in allowed] or evidence
-
-
-
 def upstream_quota(error):
     while error is not None:
         response = getattr(error, "response", None)
@@ -161,7 +93,7 @@ def upstream_quota(error):
                 seconds = int(value) if value.isdigit() else (
                     parsedate_to_datetime(value) - datetime.now(timezone.utc)
                 ).total_seconds()
-                return max(1, seconds)
+                return max(1, min(86400, seconds))
             except (TypeError, ValueError, OverflowError):
                 return 60
         error = error.__cause__
@@ -176,18 +108,18 @@ def process(job):
             with store.batch_connection():
                 state, result = book_import.ingest(job, model)
         elif kind == "index":
-            state, result = "ready", lessons_index(job, model)
+            state, result = "ready", retrieval.index(job, model)
         else:
+            evidence = retrieval.retrieve(job["payload"], model) if kind == "generate" else None
             store.reserve_call(job)
             version = {"model": model.chat_name, "promptVersion": assessment.PROMPT_VERSION}
             if kind == "generate":
-                questions = assessment.generate(model, job["payload"], retrieve(job["payload"], model))
+                questions = assessment.generate(model, job["payload"], evidence)
                 result = {"questions": questions, "version": version}
             else:
                 frozen = job["payload"].get("version")
-                if not frozen or frozen["model"] != version["model"] or frozen["promptVersion"] not in (
-                    assessment.PROMPT_VERSION, assessment.PREVIOUS_PROMPT_VERSION
-                ):
+                if (not frozen or frozen["model"] != version["model"]
+                        or frozen["promptVersion"] not in assessment.SUPPORTED_PROMPTS):
                     raise ValueError("assessment_version_unavailable")
                 result = {"grades": assessment.grade(model, job["payload"]), "version": frozen}
             state = "ready"
@@ -197,6 +129,9 @@ def process(job):
     except store.Busy as error:
         store.defer(job, delay=error.delay, quota=True)
         raise
+    except retrieval.IndexPending:
+        # Leave replies and the original operation ID resumable. No generation was billed.
+        store.defer(job, delay=5)
     except store.LeaseLost:
         return
     except Exception as error:
@@ -205,8 +140,8 @@ def process(job):
             raise store.Busy(delay) from error
         LOG.warning("AI operation %s failed (%s)", kind, type(error).__name__)
         # Invalid/failed inference is a technical outcome. Completed replies retain their .NET session.
-        if kind in ("import", "index") and job["attempts"] < 3:
-            store.defer(job, delay=10, counted=True)
+        if kind in ("import", "index") and job["attempts"] < 3 and not isinstance(error, ValueError):
+            store.defer(job, delay=10 * 2 ** (job["attempts"] - 1), counted=True)
         else:
             store.finish(job, "failed", {"code": "operation_failed"})
 
@@ -257,4 +192,5 @@ if __name__ == "__main__":
     else:
         import uvicorn
 
-        uvicorn.run(app, host="127.0.0.1", port=args.port, access_log=False)
+        uvicorn.run(app, host=os.environ.get("AI_LISTEN_HOST", "127.0.0.1"),
+                    port=args.port, access_log=False, proxy_headers=False)

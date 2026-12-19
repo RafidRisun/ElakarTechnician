@@ -10,8 +10,8 @@ root = Path(__file__).resolve().parents[1]
 api = root / "backend/ElakarTechnician.Api"
 inventory = root / "backend/ElakarTechnician.Infrastructure/Persistence/BaselineSchema.sql"
 dll = Path(os.environ.get("ELAKAR_TEST_API_DLL", str(api / "bin/Debug/net10.0/ElakarTechnician.Api.dll")))
-psql = root / ".local/pgsql/bin/psql.exe"
-password = (root / ".local/db-password.txt").read_text().strip()
+psql = os.environ.get("ELAKAR_TEST_PSQL") or (root / ".local/pgsql/bin/psql.exe" if os.name == "nt" else "psql")
+password = os.environ.get("ELAKAR_TEST_DB_PASSWORD") or (root / ".local/db-password.txt").read_text().strip()
 port = os.environ.get("ELAKAR_TEST_DB_PORT", "55432")
 env = {**os.environ, "PGPASSWORD": password}
 legacy_files = sorted((api / "Sql").glob("*.sql"))
@@ -73,6 +73,9 @@ try:
     migrations = clean_history.splitlines()
     check(migrations[0].endswith("_InitialCreate") and any(name.endswith("_AddSafetyPilot") for name in migrations),
           "empty database receives both the EF baseline and safety practice storage")
+    check(sql(clean, statement="""SELECT format_type(atttypid, atttypmod) FROM pg_attribute
+        WHERE attrelid='ai.lesson_vectors'::regclass AND attname='embedding'""") == "vector(768)",
+          "lesson retrieval uses native pgvector with exactly 768 dimensions")
     check(sql(clean, statement="SELECT to_regclass('public.schema_migrations') IS NULL") == "t",
           "clean installation uses EF migration history")
 

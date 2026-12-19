@@ -37,9 +37,14 @@ class ProviderContracts(unittest.TestCase):
 
     @patch.dict(os.environ, {"GEMINI_API_KEY": "offline-test", "LANGSMITH_TRACING": "false"})
     def test_embeddings(self):
-        response = types.EmbedContentResponse(embeddings=[types.ContentEmbedding(values=[1.0] * 768)])
+        response = types.EmbedContentResponse(embeddings=[
+            types.ContentEmbedding(values=[value] * 768) for value in (1.0, 2.0)])
         with patch.object(Models, "embed_content", return_value=response) as request:
-            result = assessment.Gemini().embeddings(["One lesson block"])
+            texts = ["প্রথম অংশ", "Second passage"]
+            result = assessment.Gemini().embeddings(texts)
             request.assert_called_once()
-            self.assertEqual(len(result[0]), 768)
-            self.assertEqual(request.call_args.kwargs["config"].output_dimensionality, 768)
+            self.assertEqual([row[0] for row in result], [1.0, 2.0])
+            args = request.call_args.kwargs
+            self.assertEqual([entry.parts[0].text for entry in args["contents"]], texts)
+            self.assertEqual(args["config"].output_dimensionality, 768)
+            self.assertIsNone(args["config"].task_type)

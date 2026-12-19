@@ -17,6 +17,8 @@ def validate():
         value = os.environ.get(key, "")
         if not value.isdecimal() or int(value) < minimum:
             raise SystemExit(f"{key} must be at least {minimum}.")
+    if os.environ.get("AI_VECTOR_SEARCH", "1") not in {"0", "1"}:
+        raise SystemExit("AI_VECTOR_SEARCH must be 0 or 1.")
     if trained := os.environ.get("AI_TESSDATA"):
         from tesserocr import PyTessBaseAPI
         with PyTessBaseAPI(path=trained, lang="ben+eng", psm=3):
