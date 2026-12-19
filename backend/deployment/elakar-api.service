@@ -1,0 +1,22 @@
+[Unit]
+Description=Elakar Technician API
+After=network-online.target postgresql.service
+Wants=network-online.target
+
+[Service]
+User=elakar
+Group=elakar
+WorkingDirectory=/opt/elakar/current/api
+EnvironmentFile=/etc/elakar/api.env
+ExecStart=/usr/bin/dotnet ElakarTechnician.Api.dll
+Restart=on-failure
+RestartSec=5
+UMask=0027
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/elakar/books /var/lib/elakar/media
+
+[Install]
+WantedBy=multi-user.target

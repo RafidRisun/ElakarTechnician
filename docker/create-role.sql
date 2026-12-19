@@ -1,0 +1,4 @@
+\getenv password AI_PASSWORD
+SELECT 'CREATE ROLE elakar_ai LOGIN'
+WHERE NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'elakar_ai') \gexec
+ALTER ROLE elakar_ai WITH LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE PASSWORD :'password';

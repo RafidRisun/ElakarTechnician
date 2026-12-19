@@ -1,0 +1,69 @@
+# Optional local PDF processing and quizzes. Only Python reads the Gemini key.
+x-learning: &learning
+  build:
+    context: backend/ai-learning
+    dockerfile: ../../docker/learning.Dockerfile
+  env_file: ${ELAKAR_LEARNING_ENV:-.local/ai-learning.env}
+  environment:
+    AI_DATABASE_URL: postgresql://elakar_ai@db:5432/elakar
+    PGPASSWORD: ${ELAKAR_AI_PASSWORD:?Set ELAKAR_AI_PASSWORD in .env}
+    AI_SERVICE_TOKEN: ${ELAKAR_AI_TOKEN:?Set ELAKAR_AI_TOKEN in .env}
+    AI_SOURCE_DIRECTORY: /data/books
+    AI_ALLOW_ASSESSMENTS: "1"
+    LANGSMITH_TRACING: "false"
+  volumes:
+    - books:/data/books:ro
+  depends_on:
+    learning-grants:
+      condition: service_completed_successfully
+  restart: on-failure:5
+
+services:
+  api:
+    environment:
+      AiLearning__Url: http://127.0.0.1:8910
+      AiLearning__ServiceToken: ${ELAKAR_AI_TOKEN:?Set ELAKAR_AI_TOKEN in .env}
+      AiLearning__SourceDirectory: /data/books
+      AiLearning__AssessmentsEnabled: "true"
+    volumes:
+      - books:/data/books
+
+  # Migrations run in the API. Grant only after its health check succeeds.
+  learning-grants:
+    image: postgis/postgis:18-3.6
+    depends_on:
+      api:
+        condition: service_healthy
+    environment:
+      PGPASSWORD: ${ELAKAR_DB_PASSWORD:?Set ELAKAR_DB_PASSWORD in .env}
+      AI_PASSWORD: ${ELAKAR_AI_PASSWORD:?Set ELAKAR_AI_PASSWORD in .env}
+    configs:
+      - create-role.sql
+      - grant-learning.sql
+    command: ["psql", "-X", "-h", "db", "-U", "elakar", "-d", "elakar", "-v", "ON_ERROR_STOP=1", "-1", "-f", "/create-role.sql", "-f", "/grant-learning.sql"]
+
+  learning:
+    <<: *learning
+    # FastAPI binds to loopback. Share only the API's network namespace.
+    network_mode: service:api
+    command: ["serve"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import json,urllib.request as u; assert json.load(u.urlopen('http://127.0.0.1:8910/health', timeout=4))['worker']"]
+      interval: 15s
+      start_period: 45s
+      start_interval: 3s
+      timeout: 6s
+      retries: 4
+
+  worker:
+    <<: *learning
+    command: ["worker"]
+
+configs:
+  create-role.sql:
+    file: ./docker/create-role.sql
+  grant-learning.sql:
+    file: ./backend/deployment/grant-learning.sql
+
+volumes:
+  books:

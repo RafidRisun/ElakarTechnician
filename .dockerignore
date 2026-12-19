@@ -1,0 +1,27 @@
+# Send only build inputs. In particular, keep .local, .env, dumps and host
+# dependency trees out of Docker even when the checkout has been used locally.
+**
+!package.json
+!package-lock.json
+!app.json
+!tsconfig.json
+!metro.config.js
+!src/**
+!assets/**
+!docker/nginx.conf
+!scripts/test-api.py
+!scripts/safety_pilot_fixture.py
+!backend/ElakarTechnician.*/**/*.cs
+!backend/ElakarTechnician.*/*.csproj
+!backend/ElakarTechnician.Infrastructure/Persistence/BaselineSchema.sql
+!backend/ElakarTechnician.Api/appsettings.json
+!backend/ElakarTechnician.Api/Sql/*.sql
+!backend/ElakarTechnician.Api/Content/courses.json
+!backend/ElakarTechnician.Api/wwwroot/map.*
+!backend/ElakarTechnician.Api/wwwroot/vendor/**
+!backend/ElakarTechnician.Api/wwwroot/course-assets/*.png
+backend/ElakarTechnician.Api/wwwroot/course-assets/admin-*.png
+**/bin/
+**/obj/
+**/.env*
+**/*.pdf

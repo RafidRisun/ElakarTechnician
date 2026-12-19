@@ -1,18 +1,80 @@
 services:
   db:
     image: postgis/postgis:18-3.6
+    restart: on-failure
     environment:
       POSTGRES_DB: elakar
       POSTGRES_USER: elakar
-      POSTGRES_PASSWORD: ${ELAKAR_DB_PASSWORD:?Set ELAKAR_DB_PASSWORD in .env}
-    ports:
-      - "127.0.0.1:55432:5432"
+      POSTGRES_PASSWORD: ${ELAKAR_DB_PASSWORD:?Set ELAKAR_DB_PASSWORD in .env - see README.md}
     volumes:
       - elakar_db:/var/lib/postgresql
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U elakar -d elakar"]
+      # The temporary server used during first-time PostGIS setup has no TCP listener.
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "elakar", "-d", "elakar"]
       interval: 5s
       timeout: 3s
-      retries: 10
+      retries: 24
+
+  api:
+    build:
+      context: .
+      dockerfile: docker/api.Dockerfile
+    restart: on-failure
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      Urls: http://0.0.0.0:5080
+      ConnectionStrings__Database: Host=db;Database=elakar;Username=elakar
+      PGPASSWORD: ${ELAKAR_DB_PASSWORD:?Set ELAKAR_DB_PASSWORD in .env}
+      Database__MigrateOnStartup: "true"
+      Cors__Origins__0: http://localhost:${ELAKAR_WEB_PORT:-8082}
+      Cors__Origins__1: http://127.0.0.1:${ELAKAR_WEB_PORT:-8082}
+      Demo__Enabled: "true"
+      Sms__Enabled: "false"
+      Badges__PaymentMode: manual
+    volumes:
+      - profile_photos:/app/wwwroot/uploads
+      - course_images:/app/wwwroot/course-assets
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:5080/api/health"]
+      interval: 10s
+      start_period: 30s
+      start_interval: 2s
+      timeout: 5s
+      retries: 6
+
+  api-test:
+    profiles: [tests]
+    build:
+      context: .
+      dockerfile: docker/api.Dockerfile
+      target: test
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      PGHOST: db
+      PGPASSWORD: ${ELAKAR_DB_PASSWORD:?Set ELAKAR_DB_PASSWORD in .env}
+
+  web:
+    build:
+      context: .
+      dockerfile: docker/web.Dockerfile
+    depends_on:
+      api:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${ELAKAR_WEB_PORT:-8082}:80"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO /dev/null http://127.0.0.1/ && wget -qO /dev/null http://127.0.0.1/api/health"]
+      interval: 15s
+      start_period: 10s
+      start_interval: 2s
+      timeout: 5s
+      retries: 4
+
 volumes:
   elakar_db:
+  profile_photos:
+  course_images:

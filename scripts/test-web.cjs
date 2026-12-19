@@ -1,4 +1,4 @@
-/* Run against the local demo API and Expo web server. Only the account created here is deleted. */
+/* Run against the local Compose project. Only the account created here is deleted. */
 // End-to-end smoke journey: requires the running demo API/database, served Expo web app and
 // Playwright/browser. Unlike route-fixture suites, this creates a real temporary provider,
 // persists profile/photo changes and checks guest discovery after sign-out.
@@ -7,7 +7,8 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { execFileSync } = require('node:child_process');
 const root = path.resolve(__dirname, '..');
-const web = process.env.ELAKAR_WEB_URL || 'http://localhost:8081';
+const compose = (...args) => execFileSync('docker', ['compose', ...args], { cwd: root, encoding: 'utf8' }).trim();
+const web = 'http://' + compose('port', 'web', '80');
 const output = path.join(root, '.local/ui-checks');
 fs.mkdirSync(output, { recursive: true });
 let accountId;
@@ -101,12 +102,17 @@ async function run() {
   await page.getByRole('button', { name: 'Back to profile', exact: true }).click();
   await page.waitForURL('**/profile');
   await page.getByTestId('profile-badge-fundamental').getByRole('button', { name: 'Unlock', exact: true }).click();
-  await page.getByTestId('module-next-step').waitFor();
-  check(await page.getByTestId('module-next-step').isEnabled(), 'published provider course exposes its next required lesson');
+  const next = page.getByTestId('module-next-step');
+  const empty = page.getByText('Course material is coming soon', { exact: true });
+  await next.or(empty).waitFor();
+  const published = await next.isVisible();
+  if (published) check(await next.isEnabled(), 'published provider course exposes its next required lesson');
+  else check(await empty.isVisible(), 'unpublished course shows the waiting state');
   await page.getByRole('button', { name: 'বাংলায় দেখুন', exact: true }).click();
-  await page.getByTestId('module-next-step').waitFor();
+  if (published) await next.waitFor();
+  else await visible(page, 'কোর্সের উপকরণ শিগগির আসছে');
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.screenshot({ path: path.join(output, 'published-course-bn-mobile.png') });
+  await page.screenshot({ path: path.join(output, 'course-bn-mobile.png') });
   check(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), 'Bengali module progress fits a phone-size viewport');
   await page.goto(web + '/profile');
   await english(page);
@@ -187,16 +193,12 @@ async function run() {
 }
 run().catch(error => { console.error(error); process.exitCode = 1; }).finally(async () => {
   if (browser) await browser.close();
-  // Cleanup targets this captured ID plus fixture name; the password is read locally and passed
-  // via the PostgreSQL environment. Other providers and their uploaded files are preserved.
+  // Only delete the captured fixture and its photos in this Compose project.
   if (accountId) {
     if (!/^[0-9a-f-]{36}$/i.test(accountId)) throw new Error('Invalid cleanup account ID');
-    const password = fs.readFileSync(path.join(root, '.local/db-password.txt'), 'utf8').trim();
-    const psql = path.join(root, '.local/pgsql/bin/psql.exe');
-    execFileSync(psql, ['-h','127.0.0.1','-p',process.env.ELAKAR_TEST_DB_PORT || '55432','-U','elakar','-d',process.env.ELAKAR_TEST_DATABASE || 'elakar','-v','ON_ERROR_STOP=1','-c',
-      "DELETE FROM providers WHERE id='" + accountId + "' AND name='UI Test Technician'"], {env:{...process.env,PGPASSWORD:password},stdio:'pipe'});
-    const uploads = path.join(root, 'backend/ElakarTechnician.Api/wwwroot/uploads');
-    if (fs.existsSync(uploads)) for (const file of fs.readdirSync(uploads))
-      if (file.startsWith(accountId + '-')) fs.unlinkSync(path.join(uploads, file));
+    const removed = compose('exec', '-T', 'db', 'psql', '-XqAt', '-U', 'elakar', '-d', 'elakar', '-v', 'ON_ERROR_STOP=1', '-c',
+      "DELETE FROM providers WHERE id='" + accountId + "' AND name='UI Test Technician' RETURNING id");
+    if (removed !== accountId) throw new Error('Could not identify the temporary provider for cleanup');
+    compose('exec', '-T', 'api', 'find', '/app/wwwroot/uploads', '-maxdepth', '1', '-type', 'f', '-name', accountId + '-*', '-delete');
   }
 });

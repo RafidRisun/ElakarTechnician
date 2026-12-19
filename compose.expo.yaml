@@ -1,0 +1,27 @@
+# Optional Expo Go access on a trusted network. Bind only the chosen PC address.
+services:
+  web:
+    ports:
+      - "${ELAKAR_LAN_IP:?Set the PC LAN IPv4 address}:${ELAKAR_WEB_PORT:-8082}:80"
+  expo:
+    build:
+      context: .
+      dockerfile: docker/web.Dockerfile
+      target: source
+    depends_on:
+      web:
+        condition: service_healthy
+    environment:
+      REACT_NATIVE_PACKAGER_HOSTNAME: ${ELAKAR_LAN_IP:?Set the PC LAN IPv4 address}
+      EXPO_PUBLIC_API_URL: http://${ELAKAR_LAN_IP}:${ELAKAR_WEB_PORT:-8082}
+      EXPO_NO_TELEMETRY: "1"
+    command: ["npx", "expo", "start", "--go", "--lan", "--port", "8081", "--max-workers", "2"]
+    ports:
+      - "${ELAKAR_LAN_IP}:8081:8081"
+    stdin_open: true
+    tty: true
+    volumes:
+      - expo_account:/root/.expo
+
+volumes:
+  expo_account:

@@ -19,20 +19,17 @@ from urllib.parse import parse_qs, urlparse
 sys.dont_write_bytecode = True
 from safety_pilot_fixture import pilot_checks
 
-# Requires the prepared local PostgreSQL/PostGIS runtime and a built .NET API. Each run
-# selects a fresh database and separate API port; fixture accounts never enter demo storage.
+# Compose supplies the PostGIS service and the published API. Each run creates a
+# disposable database and starts its own API inside the test container.
 root = Path(__file__).resolve().parents[1]
 api_dir = root / "backend/ElakarTechnician.Api"
-pgbin = root / ".local/pgsql/bin"
-password = (root / ".local/db-password.txt").read_text().strip()
-database_port = os.environ.get("ELAKAR_TEST_DB_PORT", "55432")
+database_host = os.environ["PGHOST"]
 database = "elakar_test_" + uuid.uuid4().hex[:12]
 content = root / ".local" / (database + ".json")
 web_root = tempfile.TemporaryDirectory(prefix=database + "_", dir=root / ".local")
 pilot_only = "--safety-pilot" in sys.argv
 log_path = root / ".local" / ("pilot-api-test.log" if pilot_only else "api-test.log")
 base = "http://127.0.0.1:5108/api" if pilot_only else "http://127.0.0.1:5099/api"
-env = {**os.environ, "PGPASSWORD": password}
 server = None
 log = None
 checks = 0
@@ -65,8 +62,8 @@ threading.Thread(target=suggestion_server.serve_forever, daemon=True).start()
 
 # Pass the local database password through the child environment, without logging its value.
 def sql(query, db=database):
-    result = subprocess.run([str(pgbin / "psql.exe"), "-h", "127.0.0.1", "-p", database_port, "-U", "elakar",
-        "-d", db, "-v", "ON_ERROR_STOP=1", "-Atc", query], env=env, capture_output=True, text=True, check=True)
+    result = subprocess.run(["psql", "-X", "-U", "elakar", "-d", db, "-v", "ON_ERROR_STOP=1",
+        "-Atc", query], capture_output=True, text=True, check=True)
     return result.stdout.strip()
 
 def check(condition, label):
@@ -103,7 +100,7 @@ def post(path, data, token=None, status=200):
 def start(payment_mode="demo", bundled_catalog=False, settings=None):
     global server, log
     log = log_path.open("a")
-    server_env = {**env, "ConnectionStrings__Database": f"Host=127.0.0.1;Port={database_port};Database={database};Username=elakar;Password={password}",
+    server_env = {**os.environ, "ConnectionStrings__Database": f"Host={database_host};Database={database};Username=elakar",
         "ContentPath": str(api_dir / "Content/courses.json" if bundled_catalog else content),
         "ASPNETCORE_WEBROOT": web_root.name,
         "Database__MigrateOnStartup": "true",
@@ -112,7 +109,7 @@ def start(payment_mode="demo", bundled_catalog=False, settings=None):
         "PlaceSuggestions__Enabled": "true", "PlaceSuggestions__BaseUrl": f"http://127.0.0.1:{suggestion_server.server_port}/",
         **(settings or {})}
     server = subprocess.Popen(["dotnet", os.environ.get("ELAKAR_TEST_API_DLL", str(api_dir / "bin/Debug/net10.0/ElakarTechnician.Api.dll"))],
-        cwd=api_dir, env=server_env, stdout=log, stderr=log, creationflags=subprocess.CREATE_NO_WINDOW)
+        cwd=api_dir, env=server_env, stdout=log, stderr=log)
     for _ in range(100):
         if server.poll() is not None: raise RuntimeError("Test API stopped. Read .local/api-test.log")
         try:
@@ -320,6 +317,19 @@ try:
     check(persisted["presentAddress"] == "p" * 500 and persisted["permanentAddress"] == "PP" and persisted["workshopAddress"] is None
         and persisted["gender"] == "male" and persisted["dateOfBirth"] == "0001-01-01", "all edited private details survive API restart")
     stop()
+    if "--legacy-catalog" not in sys.argv:
+        start(bundled_catalog=True)
+        check(get("/health")["courseCount"] == 0, "startup does not seed the retired bundled catalog")
+        check(get("/courses/safety", near["token"], status=404)["code"] == "content_not_ready",
+              "safety waits for an approved PDF publication")
+        get("/safety-pilot", near["token"], status=410)
+        post("/auth/logout", {}, near["token"], status=204)
+        get("/me", near["token"], status=401)
+        check(near["profile"]["id"] in [p["id"] for p in search()],
+              "sign-out revokes the session and preserves public discovery")
+        print(f"{checks} integration checks passed against PostgreSQL/PostGIS.", flush=True)
+        sys.exit(0)
+    # Historical regression for a pre-AI binary supplied through ELAKAR_TEST_API_DLL.
     # Replace the empty fixture with tiny legacy courses to verify ordered review, server
     # scoring, retry reset, attempt ownership, idempotent awards and badge-based discovery.
     lesson = {"title": "Test fixture", "titleBn": "পরীক্ষার উপকরণ", "body": "Only for integration testing.", "bodyBn": "শুধু সফটওয়্যার পরীক্ষার জন্য।"}

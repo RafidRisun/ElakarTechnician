@@ -1,0 +1,22 @@
+[Unit]
+Description=Elakar private learning %i
+After=network-online.target postgresql.service
+Wants=network-online.target
+
+[Service]
+User=elakar-ai
+Group=elakar
+WorkingDirectory=/opt/elakar/current/learning
+EnvironmentFile=/etc/elakar/learning.env
+ExecStart=/opt/elakar/venv/bin/python -B service.py %i
+Restart=on-failure
+RestartSec=5
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadOnlyPaths=/var/lib/elakar/books
+
+[Install]
+WantedBy=multi-user.target
