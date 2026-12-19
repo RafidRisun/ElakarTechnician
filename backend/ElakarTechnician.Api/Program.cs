@@ -38,37 +38,15 @@ await using (var startupScope = app.Services.CreateAsyncScope())
 // Middleware runs in this order on the way in. Error handling wraps the later
 // steps; origin/session checks therefore also receive the shared JSON error format.
 app.UseMiddleware<ApiErrorMiddleware>();
-var proxy = builder.Configuration["Proxy:Address"];
-if (builder.Configuration.GetValue<bool>("Proxy:Loopback") || !string.IsNullOrEmpty(proxy))
+if (!string.IsNullOrEmpty(builder.Configuration["Proxy:EdgeToken"]))
+    app.UseMiddleware<WebGatewayMiddleware>();
+else if (builder.Configuration.GetValue<bool>("Proxy:Loopback"))
 {
-    // The TLS edge overwrites untrusted headers. In Docker the immediate
-    // caller is the private nginx container. Trust exactly that one hop.
-    var options = new ForwardedHeadersOptions
+    app.UseForwardedHeaders(new ForwardedHeadersOptions
     {
         ForwardLimit = 1,
         ForwardedHeaders = Microsoft.AspNetCore.HttpOverrides.ForwardedHeaders.XForwardedFor |
                            Microsoft.AspNetCore.HttpOverrides.ForwardedHeaders.XForwardedProto
-    };
-    if (!string.IsNullOrEmpty(proxy))
-    {
-        options.KnownIPNetworks.Clear();
-        options.KnownProxies.Clear();
-        options.KnownProxies.Add(System.Net.IPAddress.Parse(proxy));
-    }
-    app.UseForwardedHeaders(options);
-}
-if (!string.IsNullOrEmpty(proxy))
-{
-    app.Use(async (context, next) =>
-    {
-        // Health probes run over private HTTP. Never issue a session cookie
-        // when the production proxy chain loses the original HTTPS scheme.
-        if (!context.Request.IsHttps && context.Request.Path != "/api/health")
-        {
-            context.Response.StatusCode = StatusCodes.Status400BadRequest;
-            return;
-        }
-        await next(context);
     });
 }
 app.UseCors();

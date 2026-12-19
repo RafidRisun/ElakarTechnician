@@ -106,10 +106,10 @@ services:
     environment:
       ASPNETCORE_ENVIRONMENT: Production
       Urls: http://0.0.0.0:5080
-      AllowedHosts: ${ELAKAR_HOST:?Set the public hostname};127.0.0.1;localhost
-      Proxy__Address: 172.30.81.2
-      Cors__Origins__0: https://${ELAKAR_HOST:?Set the public hostname}
-      Cors__Origins__1: https://${ELAKAR_HOST:?Set the public hostname}
+      AllowedHosts: ${ELAKAR_API_HOST:?Set the VPS hostname};127.0.0.1;localhost
+      Proxy__EdgeToken: ${ELAKAR_EDGE_TOKEN:?Set the shared Vercel proxy token}
+      Cors__Origins__0: https://${ELAKAR_WEB_HOST:?Set the stable Vercel hostname}
+      Cors__Origins__1: https://${ELAKAR_WEB_HOST:?Set the stable Vercel hostname}
       ConnectionStrings__Database: Host=db;Database=elakar;Username=elakar_app
       PGPASSWORD: ${ELAKAR_API_PASSWORD:?Missing runtime password}
       Database__MigrateOnStartup: "false"
@@ -126,7 +126,9 @@ services:
       - profile_photos:/app/wwwroot/uploads
       - course_images:/app/wwwroot/course-assets
       - books:/data/books
-    networks: [gateway, backend]
+    networks: [backend]
+    ports:
+      - "127.0.0.1:${ELAKAR_API_PORT:-18082}:5080"
     healthcheck:
       test: ["CMD", "curl", "-fsS", "http://127.0.0.1:5080/api/health"]
       interval: 15s
@@ -160,34 +162,7 @@ services:
       timeout: 6s
       retries: 5
 
-  web:
-    <<: *runtime
-    build:
-      context: .
-      dockerfile: docker/web.Dockerfile
-    depends_on:
-      api:
-        condition: service_healthy
-    networks:
-      gateway:
-        ipv4_address: 172.30.81.2
-    ports:
-      - "127.0.0.1:${ELAKAR_WEB_PORT:-18082}:80"
-    healthcheck:
-      test: ["CMD-SHELL", "wget -qO /dev/null http://127.0.0.1/admin && wget -qO /dev/null http://127.0.0.1/api/health"]
-      interval: 15s
-      start_period: 15s
-      start_interval: 3s
-      timeout: 5s
-      retries: 5
-
 networks:
-  gateway:
-    ipam:
-      config:
-        - subnet: 172.30.81.0/24
-          # Reserve the lower half for fixed addresses, including the proxy.
-          ip_range: 172.30.81.128/25
   backend: {}
 
 volumes:
