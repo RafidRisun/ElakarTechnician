@@ -98,6 +98,6 @@ export type BadgeInvoice = {
 // Current publications return schema2 ordered groups and a revision token.
 export function isModularCourse(
   course: Course,
-): course is Course & { schemaVersion: 2 } {
-  return course.schemaVersion === 2;
+): course is Course & { schemaVersion: 2 | 3 } {
+  return course.schemaVersion === 2 || course.schemaVersion === 3;
 }

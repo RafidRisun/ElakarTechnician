@@ -51,14 +51,17 @@ export function ModuleProgress({
   disabled: boolean;
   onContinue: () => void;
 }) {
-  const { t, formatNumber } = useI18n();
+  const { t, formatNumber, language } = useI18n();
   // The checklist and percentage share one calculation; combined lesson groups
   // contribute one quiz step rather than multiplying their weight by lesson count.
   const progress = moduleProgress(course, legacyQuizPassed);
   const badge: BadgeType = course.badge;
-  const moduleName = t(
-    badge === "safety" ? "moduleSafety" : "moduleFundamental",
-  );
+  const moduleName =
+    course.schemaVersion === 3
+      ? language === "bn"
+        ? course.titleBn
+        : course.title
+      : t(badge === "safety" ? "moduleSafety" : "moduleFundamental");
   return (
     <>
       <View style={tw`items-center pt-5 pb-6`}>
@@ -98,65 +101,109 @@ export function ModuleProgress({
           />
         </View>
       </View>
-      <View style={tw`flex-row gap-5 mt-7 mb-6`}>
-        {(["lesson", "quiz"] as const).map((kind) => {
-          const statuses =
-            kind === "lesson" ? progress.lessonDone : progress.quizDone;
-          return (
-            <View key={kind} style={tw`flex-1 min-w-0 gap-3`}>
-              <View style={tw`flex-row items-center gap-2 mb-1`}>
-                <ProgressIcon kind={kind === "lesson" ? "book" : "quiz"} />
-                <Text style={tw`text-sm font-bold text-[#343743] flex-shrink`}>
-                  {t(
-                    kind === "lesson" ? "moduleLessonCount" : "moduleQuizCount",
-                    { count: formatNumber(statuses.length) },
-                  )}
-                </Text>
-              </View>
-              {statuses.map((done, index) => {
-                const name = t(
-                  kind === "lesson" ? "moduleLesson" : "moduleQuiz",
-                  { number: formatNumber(index + 1) },
-                );
-                const group =
-                  kind === "quiz" ? course.quizzes?.[index] : undefined;
-                const covered = group?.lessonIds.map(
-                  (id) =>
-                    course.lessons.findIndex((lesson) => lesson.id === id) + 1,
-                );
-                return (
-                  <View
-                    key={index}
-                    testID={`module-${kind}-${index + 1}`}
-                    accessible
-                    accessibilityLabel={`${name} · ${t(done ? "moduleCompleted" : "modulePending")}`}
-                    style={tw`flex-row items-start gap-3 pl-2`}
-                  >
-                    <ProgressIcon kind={done ? "done" : "pending"} />
-                    <View style={tw`flex-1 min-w-0 gap-1`}>
-                      <Text
-                        style={[
-                          tw`text-sm leading-5`,
-                          { color: done ? "#009900" : "#595959" },
-                        ]}
-                      >
-                        {name}
-                      </Text>
-                      {covered && covered.length > 1 && (
-                        <Text style={tw`text-xs leading-4 text-gray-500`}>
-                          {t("moduleQuizLessons", {
-                            range: `${formatNumber(covered[0])}–${formatNumber(covered[covered.length - 1])}`,
-                          })}
-                        </Text>
-                      )}
+      {course.schemaVersion === 3 ? (
+        <View style={tw`gap-3 py-6`}>
+          {course.lessons.map((lesson, index) => (
+            <View
+              key={lesson.id ?? index}
+              style={tw`gap-2 p-3 border border-gray-200 rounded-lg`}
+            >
+              <Text style={tw`font-semibold text-gray-900`}>
+                {language === "bn" ? lesson.titleBn : lesson.title}
+              </Text>
+              <View style={tw`flex-row flex-wrap gap-4`}>
+                {(["lesson", "quiz"] as const).map((kind) => {
+                  const done =
+                    kind === "lesson"
+                      ? progress.lessonDone[index]
+                      : progress.quizDone[index];
+                  const name = t(
+                    kind === "lesson" ? "moduleLesson" : "moduleQuiz",
+                    { number: formatNumber(index + 1) },
+                  );
+                  return (
+                    <View
+                      key={kind}
+                      testID={`module-${kind}-${index + 1}`}
+                      accessible
+                      accessibilityLabel={`${name} · ${t(done ? "moduleCompleted" : "modulePending")}`}
+                      style={tw`flex-row items-center gap-1.5`}
+                    >
+                      <ProgressIcon kind={done ? "done" : "pending"} />
+                      <Text style={tw`text-sm text-gray-600`}>{name}</Text>
                     </View>
-                  </View>
-                );
-              })}
+                  );
+                })}
+              </View>
             </View>
-          );
-        })}
-      </View>
+          ))}
+        </View>
+      ) : (
+        <View style={tw`flex-row gap-5 mt-7 mb-6`}>
+          {(["lesson", "quiz"] as const).map((kind) => {
+            const statuses =
+              kind === "lesson" ? progress.lessonDone : progress.quizDone;
+            return (
+              <View key={kind} style={tw`flex-1 min-w-0 gap-3`}>
+                <View style={tw`flex-row items-center gap-2 mb-1`}>
+                  <ProgressIcon kind={kind === "lesson" ? "book" : "quiz"} />
+                  <Text
+                    style={tw`text-sm font-bold text-[#343743] flex-shrink`}
+                  >
+                    {t(
+                      kind === "lesson"
+                        ? "moduleLessonCount"
+                        : "moduleQuizCount",
+                      { count: formatNumber(statuses.length) },
+                    )}
+                  </Text>
+                </View>
+                {statuses.map((done, index) => {
+                  const name = t(
+                    kind === "lesson" ? "moduleLesson" : "moduleQuiz",
+                    { number: formatNumber(index + 1) },
+                  );
+                  const group =
+                    kind === "quiz" ? course.quizzes?.[index] : undefined;
+                  const covered = group?.lessonIds.map(
+                    (id) =>
+                      course.lessons.findIndex((lesson) => lesson.id === id) +
+                      1,
+                  );
+                  return (
+                    <View
+                      key={index}
+                      testID={`module-${kind}-${index + 1}`}
+                      accessible
+                      accessibilityLabel={`${name} · ${t(done ? "moduleCompleted" : "modulePending")}`}
+                      style={tw`flex-row items-start gap-3 pl-2`}
+                    >
+                      <ProgressIcon kind={done ? "done" : "pending"} />
+                      <View style={tw`flex-1 min-w-0 gap-1`}>
+                        <Text
+                          style={[
+                            tw`text-sm leading-5`,
+                            { color: done ? "#009900" : "#595959" },
+                          ]}
+                        >
+                          {name}
+                        </Text>
+                        {covered && covered.length > 1 && (
+                          <Text style={tw`text-xs leading-4 text-gray-500`}>
+                            {t("moduleQuizLessons", {
+                              range: `${formatNumber(covered[0])}–${formatNumber(covered[covered.length - 1])}`,
+                            })}
+                          </Text>
+                        )}
+                      </View>
+                    </View>
+                  );
+                })}
+              </View>
+            );
+          })}
+        </View>
+      )}
       <HeadingText
         style={tw`text-base font-bold text-center leading-6 mt-3 mb-8`}
       >

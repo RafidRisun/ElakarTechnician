@@ -6,7 +6,7 @@ export const invoiceEn = {
   invoiceView: "View invoice",
   invoiceReference: "Invoice number / reference",
   invoiceProvider: "Provider",
-  invoiceModule: "Badge / module",
+  invoiceModule: "Badge",
   invoiceCreated: "Date issued",
   invoiceAmount: "Amount",
   invoiceMoney: "BDT {amount}",
@@ -37,7 +37,7 @@ export const invoiceBn: Record<keyof typeof invoiceEn, string> = {
   invoiceView: "ইনভয়েস দেখুন",
   invoiceReference: "ইনভয়েস নম্বর / রেফারেন্স",
   invoiceProvider: "টেকনিশিয়ান",
-  invoiceModule: "ব্যাজ / মডিউল",
+  invoiceModule: "ব্যাজ",
   invoiceCreated: "ইস্যুর তারিখ",
   invoiceAmount: "টাকার পরিমাণ",
   invoiceMoney: "৳{amount}",
@@ -55,6 +55,5 @@ export const invoiceBn: Record<keyof typeof invoiceEn, string> = {
   invoiceDownload: "পিডিএফ ডাউনলোড করুন",
   invoicePdfSaved: "পিডিএফ সেভ হয়েছে",
   invoiceDownloadStarted: "পিডিএফ ডাউনলোড শুরু হয়েছে",
-  invoiceDownloadFailed:
-    "পিডিএফ সেভ হয়নি। আবার ডাউনলোড করুন।",
+  invoiceDownloadFailed: "পিডিএফ সেভ হয়নি। আবার ডাউনলোড করুন।",
 };

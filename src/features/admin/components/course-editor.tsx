@@ -16,12 +16,10 @@ import {
   AdminCourse,
   AdminCourseDetail,
   AdminLesson,
-  AdminQuiz,
   adminIssueLocation,
   moveItem,
   newBlock,
   removeLesson,
-  resizeQuestions,
   stableId,
 } from "@/features/admin/admin-model";
 import {
@@ -35,7 +33,8 @@ import type { LessonBlock } from "@/domain/lesson-block";
 
 import { AdminBlockEditor } from "./block-editor";
 import { AdminLoginForm } from "./login-form";
-import { AdminQuizEditor } from "./quiz-editor";
+import PdfSources from "./pdf-sources";
+import SourceReferences from "./source-references";
 import {
   AdminButton,
   AdminConfirm,
@@ -53,7 +52,7 @@ type Confirmation = {
   label: string;
   action: () => void;
 };
-type Tab = "details" | "lessons" | "quizzes" | "preview";
+type Tab = "sources" | "details" | "lessons" | "quizzes" | "preview";
 
 export function AdminCourseEditor({ id }: { id: string }) {
   const { t, language, formatNumber } = useI18n();
@@ -85,13 +84,14 @@ export function AdminCourseEditor({ id }: { id: string }) {
   const [actionError, setError] = useState<unknown>(null);
   const error = actionError ?? resource.error;
   const [notice, setNotice] = useState<"saved" | "published" | null>(null);
-  const [working, setWorking] = useState<"save" | "publish" | null>(null);
+  const [working, setWorking] = useState<"save" | "publish" | "import" | null>(
+    null,
+  );
   const [uploading, setUploading] = useState(false);
   const lock = useRef(false);
   const pageRef = useRef<ElementRef<typeof ScrollView>>(null);
-  const [tab, setTab] = useState<Tab>("lessons");
+  const [tab, setTab] = useState<Tab>("sources");
   const [selectedLesson, setSelectedLesson] = useState("");
-  const [selectedQuiz, setSelectedQuiz] = useState("");
   const [confirmation, setConfirmation] = useState<Confirmation | null>(null);
   const [departureAllowed, setDepartureAllowed] = useState(false);
   const unsaved =
@@ -105,11 +105,6 @@ export function AdminCourseEditor({ id }: { id: string }) {
         result.course.lessons.some((x) => x.id === current)
           ? current
           : (result.course.lessons[0]?.id ?? ""),
-      );
-      setSelectedQuiz((current) =>
-        result.course.quizzes.some((x) => x.id === current)
-          ? current
-          : (result.course.quizzes[0]?.id ?? ""),
       );
     },
     [user],
@@ -174,6 +169,18 @@ export function AdminCourseEditor({ id }: { id: string }) {
   // All controlled form edits replace the working course and re-arm leave
   // protection. Query's confirmed snapshot is never mutated by individual fields.
   const change = (next: AdminCourse) => {
+    if (next.schemaVersion === 3) {
+      next = {
+        ...next,
+        quizzes: next.lessons.map((lesson) => ({
+          id: lesson.id + "-quiz",
+          title: lesson.title,
+          titleBn: lesson.titleBn,
+          lessonIds: [lesson.id],
+          questions: [],
+        })),
+      };
+    }
     setDraft((current) => (current ? { ...current, course: next } : current));
     setNotice(null);
     setDepartureAllowed(false);
@@ -183,7 +190,8 @@ export function AdminCourseEditor({ id }: { id: string }) {
   // Persist the whole private draft with its confirmed concurrency version. A
   // confirmed response becomes the new clean baseline; failures leave edits available.
   const save = async () => {
-    if (lock.current || !course || !detail || uploading) return;
+    if (lock.current || course?.schemaVersion !== 3 || !detail || uploading)
+      return;
     lock.current = true;
     setWorking("save");
     setError(null);
@@ -204,7 +212,14 @@ export function AdminCourseEditor({ id }: { id: string }) {
   // Publication only uses a saved clean draft/version. It is distinct from Save
   // because the backend validates completeness and creates the learner-visible snapshot.
   const publish = async () => {
-    if (lock.current || !course || !detail || unsaved || uploading) return;
+    if (
+      lock.current ||
+      course?.schemaVersion !== 3 ||
+      !detail ||
+      unsaved ||
+      uploading
+    )
+      return;
     lock.current = true;
     setWorking("publish");
     setError(null);
@@ -217,6 +232,29 @@ export function AdminCourseEditor({ id }: { id: string }) {
       }
     } catch (e) {
       if (isCurrentGeneration(generation)) setError(e);
+    } finally {
+      lock.current = false;
+      setWorking(null);
+    }
+  };
+  const applyImport = async (operation: string, position?: number) => {
+    if (lock.current || !detail || unsaved || uploading) return null;
+    lock.current = true;
+    setWorking("import");
+    setError(null);
+    setNotice(null);
+    try {
+      const result = await actions.apply(
+        id,
+        operation,
+        detail.version,
+        position,
+      );
+      if (result) {
+        adopt(result);
+        setTab("lessons");
+      }
+      return result;
     } finally {
       lock.current = false;
       setWorking(null);
@@ -265,21 +303,12 @@ export function AdminCourseEditor({ id }: { id: string }) {
   const bn = language === "bn";
   const lesson =
     course.lessons.find((x) => x.id === selectedLesson) ?? course.lessons[0];
-  const quiz =
-    course.quizzes.find((x) => x.id === selectedQuiz) ?? course.quizzes[0];
   const title = (item: { title: string; titleBn: string }) =>
     (bn ? item.titleBn : item.title) || t("adminUntitled");
   const updateLesson = (next: AdminLesson) =>
     change({
       ...course,
       lessons: course.lessons.map((item) =>
-        item.id === next.id ? next : item,
-      ),
-    });
-  const updateQuiz = (next: AdminQuiz) =>
-    change({
-      ...course,
-      quizzes: course.quizzes.map((item) =>
         item.id === next.id ? next : item,
       ),
     });
@@ -296,27 +325,6 @@ export function AdminCourseEditor({ id }: { id: string }) {
     change({ ...course, lessons: [...course.lessons, item] });
     setSelectedLesson(item.id);
     setTab("lessons");
-  };
-  // Start coverage at the first unassigned lesson with five explicit unanswered
-  // questions. The author can choose a combined range; publication validates full coverage.
-  const addQuiz = () => {
-    const unassigned = course.lessons.find(
-      (item) => !course.quizzes.some((q) => q.lessonIds.includes(item.id)),
-    );
-    const item: AdminQuiz = {
-      id: stableId(
-        "quiz",
-        course.quizzes.map((x) => x.id),
-      ),
-      title: "",
-      titleBn: "",
-      lessonIds: unassigned ? [unassigned.id] : [],
-      attemptSize: 5,
-      questions: resizeQuestions([], 5),
-    };
-    change({ ...course, quizzes: [...course.quizzes, item] });
-    setSelectedQuiz(item.id);
-    setTab("quizzes");
   };
   const blockName = (type: LessonBlock["type"]) =>
     t(
@@ -392,7 +400,7 @@ export function AdminCourseEditor({ id }: { id: string }) {
               }
               secondary
               onPress={() => void save()}
-              disabled={busy || loading || stale}
+              disabled={busy || loading || stale || course.schemaVersion !== 3}
               testID="admin-save-draft"
             />
             <AdminButton
@@ -400,7 +408,13 @@ export function AdminCourseEditor({ id }: { id: string }) {
                 working === "publish" ? t("adminPublishing") : t("adminPublish")
               }
               onPress={() => void publish()}
-              disabled={busy || loading || unsaved || stale}
+              disabled={
+                busy ||
+                loading ||
+                unsaved ||
+                stale ||
+                course.schemaVersion !== 3
+              }
               testID="admin-publish"
             />
           </View>
@@ -466,36 +480,61 @@ export function AdminCourseEditor({ id }: { id: string }) {
       >
         {(
           [
+            ["sources", "aiSources"],
             ["details", "adminDetails"],
             ["lessons", "adminContent"],
             ["quizzes", "adminAssessment"],
             ["preview", "adminPreview"],
           ] as const
-        ).map(([value, key]) => (
-          <Pressable
-            key={value}
-            accessibilityRole="tab"
-            accessibilityState={{ selected: tab === value, disabled: busy }}
-            disabled={busy}
-            onPress={() => setTab(value)}
-            testID={`admin-${value === "preview" ? "preview" : `tab-${value}`}`}
-            style={[
-              tw`px-4 py-3 `,
-              { backgroundColor: tab === value ? "#E7F0F7" : "transparent" },
-            ]}
-          >
-            <AppText
+        )
+          .filter(
+            ([value]) => course.schemaVersion === 3 || value === "sources",
+          )
+          .map(([value, key]) => (
+            <Pressable
+              key={value}
+              accessibilityRole="tab"
+              accessibilityState={{ selected: tab === value, disabled: busy }}
+              disabled={busy}
+              onPress={() => setTab(value)}
+              testID={`admin-${value === "preview" ? "preview" : `tab-${value}`}`}
               style={[
-                tw`text-sm font-semibold`,
-                { color: tab === value ? colors.urmi : "#64748B" },
+                tw`px-4 py-3 `,
+                { backgroundColor: tab === value ? "#E7F0F7" : "transparent" },
               ]}
             >
-              {t(key)}
-            </AppText>
-          </Pressable>
-        ))}
+              <AppText
+                style={[
+                  tw`text-sm font-semibold`,
+                  { color: tab === value ? colors.urmi : "#64748B" },
+                ]}
+              >
+                {t(key)}
+              </AppText>
+            </Pressable>
+          ))}
       </View>
-      {tab === "details" ? (
+      <View
+        style={
+          tab === "sources" || course.schemaVersion !== 3
+            ? undefined
+            : { display: "none" }
+        }
+      >
+        <PdfSources
+          key={user?.id}
+          id={id}
+          version={detail.version}
+          disabled={busy || unsaved || stale}
+          currentLesson={
+            course.schemaVersion === 3 && course.lessons.length === 5 && lesson
+              ? course.lessons.indexOf(lesson)
+              : undefined
+          }
+          onApply={applyImport}
+        />
+      </View>
+      {course.schemaVersion === 3 && tab === "details" ? (
         <AdminPanel title={t("adminDetails")}>
           <AdminPair
             label={t("adminCourseTitle")}
@@ -506,7 +545,7 @@ export function AdminCourseEditor({ id }: { id: string }) {
           />
         </AdminPanel>
       ) : null}
-      {tab === "lessons" ? (
+      {course.schemaVersion === 3 && tab === "lessons" ? (
         <View style={[tw`gap-5`, width >= 1180 && tw`flex-row items-start`]}>
           <View style={[tw`gap-4`, width >= 1180 && { width: 230 }]}>
             <View style={tw`flex-row justify-between items-center`}>
@@ -547,7 +586,7 @@ export function AdminCourseEditor({ id }: { id: string }) {
             <AdminButton
               label={t("adminAddLesson")}
               secondary
-              disabled={busy || course.lessons.length >= 50}
+              disabled={busy || course.lessons.length >= 5}
               onPress={addLesson}
               testID="admin-add-lesson"
             />
@@ -681,6 +720,19 @@ export function AdminCourseEditor({ id }: { id: string }) {
                         })
                       }
                     />
+                    <SourceReferences
+                      key={`${detail.version}-${selectedLesson}-${i}`}
+                      sources={block.sources ?? []}
+                      disabled={busy}
+                      onChange={(sources) =>
+                        updateLesson({
+                          ...lesson,
+                          blocks: lesson.blocks.map((item, n) =>
+                            n === i ? { ...item, sources } : item,
+                          ),
+                        })
+                      }
+                    />
                   </AdminPanel>
                 ))}
                 <AdminPanel title={t("adminAddBlock")}>
@@ -717,104 +769,16 @@ export function AdminCourseEditor({ id }: { id: string }) {
           </View>
         </View>
       ) : null}
-      {tab === "quizzes" ? (
-        <View style={tw`gap-5`}>
-          <AdminPanel title={t("adminAssessment")} detail={t("adminQuizHelp")}>
-            <View style={tw`flex-row flex-wrap gap-3`}>
-              {course.quizzes.map((item, i) => (
-                <AdminButton
-                  key={item.id}
-                  label={`${formatNumber(i + 1)}. ${title(item)}`}
-                  secondary={item.id !== quiz?.id}
-                  disabled={busy}
-                  onPress={() => setSelectedQuiz(item.id)}
-                />
-              ))}
-              <AdminButton
-                label={t("adminAddQuiz")}
-                secondary
-                disabled={
-                  busy || !course.lessons.length || course.quizzes.length >= 50
-                }
-                onPress={addQuiz}
-                testID="admin-add-quiz"
-              />
-            </View>
-          </AdminPanel>
-          {quiz ? (
-            <AdminPanel
-              title={`${t("adminQuiz")} ${formatNumber(course.quizzes.indexOf(quiz) + 1)}`}
-            >
-              <View style={tw`flex-row flex-wrap gap-2 justify-end`}>
-                <AdminButton
-                  label={t("adminMoveUp")}
-                  small
-                  secondary
-                  disabled={busy || course.quizzes.indexOf(quiz) === 0}
-                  onPress={() =>
-                    change({
-                      ...course,
-                      quizzes: moveItem(
-                        course.quizzes,
-                        course.quizzes.indexOf(quiz),
-                        -1,
-                      ),
-                    })
-                  }
-                />
-                <AdminButton
-                  label={t("adminMoveDown")}
-                  small
-                  secondary
-                  disabled={
-                    busy ||
-                    course.quizzes.indexOf(quiz) === course.quizzes.length - 1
-                  }
-                  onPress={() =>
-                    change({
-                      ...course,
-                      quizzes: moveItem(
-                        course.quizzes,
-                        course.quizzes.indexOf(quiz),
-                        1,
-                      ),
-                    })
-                  }
-                />
-                <AdminButton
-                  label={t("adminDelete")}
-                  small
-                  secondary
-                  danger
-                  disabled={busy}
-                  onPress={() =>
-                    setConfirmation({
-                      title: t("adminDeleteQuiz"),
-                      detail: t("adminDeleteQuizDetail"),
-                      label: t("adminDelete"),
-                      action: () => {
-                        const quizzes = course.quizzes.filter(
-                          (item) => item.id !== quiz.id,
-                        );
-                        change({ ...course, quizzes });
-                        setSelectedQuiz(quizzes[0]?.id ?? "");
-                      },
-                    })
-                  }
-                />
-              </View>
-              <AdminQuizEditor
-                key={quiz.id}
-                quiz={quiz}
-                course={course}
-                disabled={busy}
-                onChange={updateQuiz}
-              />
-            </AdminPanel>
-          ) : null}
-        </View>
+      {tab === "quizzes" && course.schemaVersion === 3 ? (
+        <AdminPanel title={t("adminAssessment")} detail={t("aiQuizAdmin")}>
+          {course.lessons.map((item, i) => (
+            <AppText key={item.id}>
+              {t("moduleQuiz", { number: formatNumber(i + 1) })} · {title(item)}
+            </AppText>
+          ))}
+        </AdminPanel>
       ) : null}
-      {tab === "preview" ? (
+      {tab === "preview" && course.schemaVersion === 3 ? (
         <View testID="admin-preview-content" style={tw`gap-6`}>
           <AdminNotice>
             <AppText style={tw`text-sm leading-6`}>
@@ -822,14 +786,17 @@ export function AdminCourseEditor({ id }: { id: string }) {
             </AppText>
           </AdminNotice>
           {!course.lessons.length ? (
-            <AdminPanel title={t("adminPreviewEmpty")} />
+            <AdminPanel
+              title={t("adminPreviewEmpty")}
+              detail={t("aiPreviewEmpty")}
+            />
           ) : (
             course.lessons.map((item, i) => (
               <AdminPanel
                 key={item.id}
                 title={`${formatNumber(i + 1)}. ${title(item)}`}
               >
-                <LessonBlocks blocks={item.blocks} />
+                <LessonBlocks blocks={item.blocks} studio />
               </AdminPanel>
             ))
           )}
@@ -838,6 +805,7 @@ export function AdminCourseEditor({ id }: { id: string }) {
               key={item.id}
               title={`${t("adminQuiz")} ${formatNumber(i + 1)} · ${title(item)}`}
             >
+              <AppText>{t("aiQuizAdmin")}</AppText>
               {item.questions.map((question, q) => (
                 <View key={q} style={tw`gap-2`}>
                   <AppText style={tw`text-base leading-7 font-semibold`}>

@@ -87,3 +87,136 @@ export const uploadAdminImage = (base64: string) =>
     method: "POST",
     body: { base64 },
   });
+
+export type PdfUpload = {
+  id: string;
+  name: string;
+  edition: string;
+  permission: string;
+  size: number;
+  checksum: string;
+  received: number;
+  completed: boolean;
+};
+
+export type PdfPage = {
+  page: number;
+  method: "text" | "mixed" | "ocr";
+  state: "review" | "extracted" | "excluded";
+  warning: string | null;
+  text: string;
+  concept?: string;
+  parts?: {
+    part: number;
+    bytes: number;
+    region: number[] | null;
+    concepts: string;
+  }[];
+};
+
+export type PdfImport = {
+  id: string;
+  draftVersion: number;
+  state: "queued" | "working" | "ready" | "failed";
+  result?: {
+    code?: string;
+    stage?: string;
+    retryAt?: string;
+    notes?: { en: string; bn: string };
+    documents?: {
+      id: string;
+      name: string;
+      state: "ready" | "review" | "failed" | "working";
+      code?: string;
+      pageCount?: number;
+      processed?: number;
+      review?: number;
+      excluded?: number;
+      pages?: PdfPage[];
+    }[];
+  };
+};
+
+const importsPath = (id: string) =>
+  `/courses/${encodeURIComponent(id)}/pdf-imports`;
+const uploadsPath = (id: string) =>
+  `/courses/${encodeURIComponent(id)}/pdf-uploads`;
+
+export const latestPdfImport = (id: string, signal?: AbortSignal) =>
+  adminApi<{ import: PdfImport | null; available: boolean }>(importsPath(id), {
+    signal,
+  });
+
+export const listPdfUploads = (
+  id: string,
+  version: number,
+  signal: AbortSignal,
+) => adminApi<PdfUpload[]>(`${uploadsPath(id)}?version=${version}`, { signal });
+
+export const registerPdfUpload = (
+  id: string,
+  data: Omit<PdfUpload, "received" | "completed"> & { version: number },
+  signal: AbortSignal,
+) =>
+  adminApi<PdfUpload>(uploadsPath(id), { method: "POST", body: data, signal });
+
+export const writePdfChunk = (
+  id: string,
+  file: string,
+  offset: number,
+  body: Blob,
+  signal: AbortSignal,
+) =>
+  adminApi<PdfUpload>(`${uploadsPath(id)}/${file}?offset=${offset}`, {
+    method: "PUT",
+    body,
+    signal,
+    timeoutMs: 90000,
+  });
+
+export const completePdfUpload = (
+  id: string,
+  file: string,
+  signal: AbortSignal,
+) =>
+  adminApi<PdfUpload>(`${uploadsPath(id)}/${file}/complete`, {
+    method: "POST",
+    signal,
+    timeoutMs: 120000,
+  });
+
+export const startPdfImport = (
+  id: string,
+  version: number,
+  operation: string,
+  uploads: string[],
+  signal: AbortSignal,
+) =>
+  adminApi<PdfImport>(importsPath(id), {
+    method: "POST",
+    body: { version, operation, uploads },
+    signal,
+  });
+
+export const readPdfPages = (
+  id: string,
+  operation: string,
+  document: string,
+  after: number,
+  signal: AbortSignal,
+) =>
+  adminApi<{ pages: PdfPage[]; nextAfter: number | null }>(
+    `${importsPath(id)}/${operation}/documents/${document}/pages?after=${after}`,
+    { signal },
+  );
+
+export const applyPdfImport = (
+  id: string,
+  operation: string,
+  version: number,
+  lesson?: number,
+) =>
+  adminApi<AdminCourseDetail>(`${importsPath(id)}/${operation}/apply`, {
+    method: "POST",
+    body: { version, lesson },
+  });

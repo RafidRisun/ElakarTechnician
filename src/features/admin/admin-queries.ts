@@ -4,6 +4,7 @@
  */
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
+  applyPdfImport,
   createAdminCourse,
   getAdminCourse,
   getAdminCourses,
@@ -61,6 +62,8 @@ export function useAdminCourseActions() {
       : null;
   };
   return {
+    apply: (id: string, operation: string, version: number, lesson?: number) =>
+      commit(() => applyPdfImport(id, operation, version, lesson)),
     create: (course: AdminCourse) => commit(() => createAdminCourse(course)),
     save: (course: AdminCourse, version: number) =>
       commit(() => saveAdminCourse(course, version)),

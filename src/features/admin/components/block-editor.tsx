@@ -3,7 +3,7 @@
  * working copy; image upload returns a new asset reference without saving the course draft.
  */
 import { useRef, useState } from "react";
-import { ScrollView, View } from "react-native";
+import { Pressable, ScrollView, View } from "react-native";
 import tw from "twrnc";
 import { AppText } from "@/components/app-ui";
 import { LessonBlocks } from "@/components/lesson-blocks";
@@ -46,7 +46,8 @@ export function AdminBlockEditor({
       const base64 = await chooseAdminImage();
       if (!base64 || !isCurrentGeneration(generation)) return;
       const result = await uploadAdminImage(base64);
-      if (isCurrentGeneration(generation)) onChange({ ...block, ...result });
+      if (isCurrentGeneration(generation))
+        onChange({ ...block, ...result, conceptReviewed: false });
     } catch (e) {
       if (isCurrentGeneration(generation)) {
         if (e instanceof Error && e.message === "invalid_image")
@@ -273,7 +274,27 @@ export function AdminBlockEditor({
     case "image":
       return (
         <View style={tw`gap-4`}>
-          {block.src ? <LessonBlocks blocks={[block]} /> : null}
+          {block.src ? <LessonBlocks blocks={[block]} studio /> : null}
+          {block.src && (
+            <Pressable
+              accessibilityRole="checkbox"
+              accessibilityState={{
+                checked: !!block.conceptReviewed,
+                disabled,
+              }}
+              disabled={disabled}
+              style={tw`flex-row items-start gap-2`}
+              onPress={() =>
+                onChange({ ...block, conceptReviewed: !block.conceptReviewed })
+              }
+            >
+              <AppText accessible={false}>
+                {block.conceptReviewed ? "☑" : "☐"}
+              </AppText>
+              <AppText style={tw`flex-1`}>{t("aiMediaReview")}</AppText>
+            </Pressable>
+          )}
+
           <AdminButton
             label={uploading ? t("adminUploading") : t("adminUpload")}
             secondary

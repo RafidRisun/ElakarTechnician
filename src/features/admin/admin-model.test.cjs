@@ -122,7 +122,7 @@ assert.equal(
 );
 assert.match(model.stableId("lesson", ["lesson"]), /^lesson-[a-z0-9-]+$/);
 const created = model.createCourse("safety", "all");
-assert.equal(created.schemaVersion, 2);
+assert.equal(created.schemaVersion, 3);
 assert.equal(created.service, "all");
 assert.deepEqual(created.lessons, []);
 assert.equal(created.id, "safety-all");

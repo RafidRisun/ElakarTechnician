@@ -36,12 +36,25 @@ export async function requestJson<T>(
   options.signal?.addEventListener("abort", abort);
   if (options.signal?.aborted) controller.abort();
   try {
+    const form =
+      typeof FormData !== "undefined" && options.body instanceof FormData
+        ? options.body
+        : null;
+    const blob =
+      typeof Blob !== "undefined" && options.body instanceof Blob
+        ? options.body
+        : null;
     const response = await fetch(url, {
       method: options.method ?? "GET",
       credentials: options.credentials,
-      headers: { "Content-Type": "application/json", ...options.headers },
+      headers:
+        form || blob
+          ? options.headers
+          : { "Content-Type": "application/json", ...options.headers },
       body:
-        options.body === undefined ? undefined : JSON.stringify(options.body),
+        options.body === undefined
+          ? undefined
+          : (form ?? blob ?? JSON.stringify(options.body)),
       signal: controller.signal,
     });
     if (!response.ok) {

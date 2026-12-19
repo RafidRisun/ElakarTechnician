@@ -10,7 +10,13 @@ import type { LessonBlock } from "@/domain/lesson-block";
 import { Image, ScrollView, View } from "react-native";
 import tw from "twrnc";
 
-export function LessonBlocks({ blocks }: { blocks: LessonBlock[] }) {
+export function LessonBlocks({
+  blocks,
+  studio = false,
+}: {
+  blocks: LessonBlock[];
+  studio?: boolean;
+}) {
   const { language } = useI18n();
   const bn = language === "bn";
   return (
@@ -109,7 +115,14 @@ export function LessonBlocks({ blocks }: { blocks: LessonBlock[] }) {
                 <Image
                   accessible
                   accessibilityLabel={alt}
-                  source={{ uri: API_URL + block.src }}
+                  source={{
+                    uri:
+                      API_URL +
+                      (studio && block.src.startsWith("/course-assets/admin-")
+                        ? "/api/admin/images/" +
+                          block.src.slice("/course-assets/".length)
+                        : block.src),
+                  }}
                   resizeMode="contain"
                   style={{
                     width: "100%",

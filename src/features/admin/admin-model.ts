@@ -28,7 +28,7 @@ export type AdminQuiz = {
   attemptSize?: number;
 };
 export type AdminCourse = {
-  schemaVersion: 2;
+  schemaVersion: 1 | 2 | 3;
   id: string;
   badge: BadgeType;
   service: ServiceCategory | "all";
@@ -74,7 +74,7 @@ export function createCourse(
   service: ServiceCategory | "all",
 ): AdminCourse {
   return {
-    schemaVersion: 2,
+    schemaVersion: 3,
     id: `${badge}-${service.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`,
     badge,
     service,
@@ -265,7 +265,13 @@ export function adminIssueLocation(
   const field = fields[property];
   if (field) parts.push(t(field));
   else if (property === "questions" && questionIndex === null)
-    parts.push(t(quizIndex !== null && course.quizzes[quizIndex]?.attemptSize != null ? "adminBankSize" : "adminQuestionCount"));
+    parts.push(
+      t(
+        quizIndex !== null && course.quizzes[quizIndex]?.attemptSize != null
+          ? "adminBankSize"
+          : "adminQuestionCount",
+      ),
+    );
   else if (property === "blocks" && blockIndex === null)
     parts.push(t("adminContent"));
   else if (

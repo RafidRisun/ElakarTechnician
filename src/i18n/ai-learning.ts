@@ -1,0 +1,113 @@
+export const aiEn = {
+  aiQuizIntro:
+    "Answer five short questions. Four points pass. Partial understanding counts, but an answer that contradicts the lesson earns no point.",
+  aiReplyPrivacy:
+    "Gemini reviews your answers. Write in Bengali, Banglish or English and leave out personal details.",
+  aiUnavailableSetup:
+    "PDF processing is unavailable. Check the server’s Gemini key, private storage and learning services, then restart them.",
+  aiEvidence: "Lesson section {number}",
+  aiReread: "Return to the lesson",
+  aiNext: "Continue",
+  aiSources: "PDF sources",
+  aiSourcesDetail:
+    "Add whole PDF books cleared for AI processing, translation, adaptation and publication. Review the extracted pages before applying the draft. To resume after a reload, choose the same files again.",
+  aiChoosePdfs: "Choose PDFs",
+  aiPreviewPdf: "Open PDF",
+  aiEdition: "Edition or date",
+  aiPermission: "Permission record",
+  aiGenerateDraft: "Generate five lessons",
+  aiReplaceDraft: "Apply all five lessons",
+  aiReplaceLesson: "Replace selected lesson",
+  aiApproveImport:
+    "I have reviewed the sources and understand that applying the draft replaces the selected content.",
+  aiImportQueued: "Waiting for the PDF worker.",
+  aiImportWorking: "Extracting and drafting from the uploaded PDFs.",
+  aiImportReady: "Five draft lessons are ready for review.",
+  aiImportFailed: "The PDF import could not finish.",
+  aiSourcesBlock: "Source references (document ID and PDF page)",
+  aiSourcesFormat: "One reference per line, using document ID:page.",
+  aiImportStale:
+    "The draft changed after this import started. Generate again from the current version.",
+  aiQuizAdmin:
+    "Each lesson has one quiz. Five questions are generated when the technician starts.",
+  aiRemovePdf: "Remove file",
+  aiSourcePage: "Page {page} · {method}",
+  aiSourceWarnings: "Review this page",
+  aiPreviewEmpty: "Import the PDFs to create five lessons.",
+  aiDocumentReady: "Extracted",
+  aiDocumentReview: "Review needed",
+  aiDocumentFailed: "Extraction failed",
+  aiOcrText: "PDF text",
+  aiOcrMixed: "PDF text and OCR",
+  aiOcrScan: "OCR",
+  aiCheckingBytes: "Checking file · {bytes} of {total} bytes",
+  aiUploadedBytes: "Uploaded · {bytes} of {total} bytes",
+  aiPauseUpload: "Pause upload",
+  aiQuotaWait:
+    "Waiting for Gemini capacity. The import will resume automatically.",
+  aiSynthesizing: "Combining the sources into five lessons.",
+  aiPageProgress: "{processed} of {total} pages processed",
+  aiPageTotals: "{total} pages · {review} to review · {excluded} excluded",
+  aiFirstPages: "First pages",
+  aiNextPages: "Next pages",
+  aiVision: "Gemini Vision review",
+  aiPageExcluded: "Excluded from lesson material",
+  aiMediaReview:
+    "I checked that this image contains no formulas or calculations.",
+} as const;
+
+export const aiBn: Record<keyof typeof aiEn, string> = {
+  aiQuizIntro:
+    "পাঁচটি ছোট প্রশ্নে চার নম্বর পেলে পাস করবেন। আংশিকভাবে সঠিক উত্তরে নম্বর পাবেন। পাঠের বিপরীত তথ্য দিলে নম্বর পাবেন না।",
+  aiReplyPrivacy:
+    "জেমিনি আপনার উত্তর মূল্যায়ন করবে। বাংলা, বাংলিশ বা ইংরেজিতে লিখুন। ব্যক্তিগত তথ্য দেবেন না।",
+  aiUnavailableSetup:
+    "পিডিএফ প্রক্রিয়া করা যাচ্ছে না। সার্ভারের জেমিনি এপিআই কী, ব্যক্তিগত ফাইল সংরক্ষণের স্থান ও এআই সেবা যাচাই করে সেবাগুলো আবার চালু করুন।",
+  aiEvidence: "পাঠের অংশ {number}",
+  aiReread: "পাঠে ফিরে যান",
+  aiNext: "এগিয়ে যান",
+  aiSources: "পিডিএফ উৎস",
+  aiSourcesDetail:
+    "এআই দিয়ে প্রক্রিয়াকরণ, অনুবাদ, রূপান্তর ও প্রকাশের অনুমতি আছে এমন সম্পূর্ণ পিডিএফ বই যোগ করুন। খসড়া প্রয়োগের আগে পৃষ্ঠাগুলো যাচাই করুন। পাতা আবার খুললে একই ফাইল বেছে আপলোড চালিয়ে যান।",
+  aiChoosePdfs: "পিডিএফ বাছুন",
+  aiPreviewPdf: "পিডিএফ খুলুন",
+  aiEdition: "সংস্করণ বা তারিখ",
+  aiPermission: "অনুমতির বিবরণ",
+  aiGenerateDraft: "পাঁচটি পাঠ তৈরি করুন",
+  aiReplaceDraft: "পাঁচটি পাঠ প্রয়োগ করুন",
+  aiReplaceLesson: "নির্বাচিত পাঠ বদলান",
+  aiApproveImport:
+    "আমি উৎস যাচাই করেছি এবং বুঝেছি যে খসড়া প্রয়োগ করলে নির্বাচিত কনটেন্ট বদলে যাবে।",
+  aiImportQueued: "পিডিএফ প্রক্রিয়াকরণের জন্য অপেক্ষা করছে।",
+  aiImportWorking: "পিডিএফ থেকে লেখা বের করে খসড়া তৈরি হচ্ছে।",
+  aiImportReady: "পাঁচটি খসড়া পাঠ যাচাইয়ের জন্য তৈরি।",
+  aiImportFailed: "পিডিএফ আমদানি শেষ করা যায়নি।",
+  aiSourcesBlock: "উৎস (নথির আইডি ও পিডিএফ পৃষ্ঠা)",
+  aiSourcesFormat: "প্রতি লাইনে একটি উৎস দিন, নথির আইডি:পৃষ্ঠা আকারে।",
+  aiImportStale:
+    "আমদানি শুরুর পরে খসড়া বদলেছে। বর্তমান সংস্করণ থেকে আবার তৈরি করুন।",
+  aiQuizAdmin:
+    "প্রতিটি পাঠে একটি কুইজ আছে। টেকনিশিয়ান শুরু করলে পাঁচটি প্রশ্ন তৈরি হয়।",
+  aiRemovePdf: "ফাইল সরান",
+  aiSourcePage: "পৃষ্ঠা {page} · {method}",
+  aiSourceWarnings: "এই পৃষ্ঠা যাচাই করুন",
+  aiPreviewEmpty: "পাঁচটি পাঠ তৈরি করতে পিডিএফ আমদানি করুন।",
+  aiDocumentReady: "লেখা সংগ্রহ হয়েছে",
+  aiDocumentReview: "যাচাই প্রয়োজন",
+  aiDocumentFailed: "লেখা সংগ্রহ করা যায়নি",
+  aiOcrText: "পিডিএফের লেখা",
+  aiOcrMixed: "পিডিএফের লেখা ও ওসিআর",
+  aiOcrScan: "ওসিআর",
+  aiCheckingBytes: "ফাইল যাচাই হচ্ছে · {total} বাইটের মধ্যে {bytes}",
+  aiUploadedBytes: "আপলোড হয়েছে · {total} বাইটের মধ্যে {bytes}",
+  aiPauseUpload: "আপলোড বিরতি দিন",
+  aiQuotaWait: "জেমিনির কোটা খালি হলে আমদানি নিজে থেকেই আবার শুরু হবে।",
+  aiSynthesizing: "উৎসগুলো মিলিয়ে পাঁচটি পাঠ তৈরি হচ্ছে।",
+  aiPageProgress: "{total} পৃষ্ঠার মধ্যে {processed} পৃষ্ঠা প্রক্রিয়া হয়েছে",
+  aiPageTotals: "{total} পৃষ্ঠা · {review}টি যাচাই বাকি · {excluded}টি বাদ",
+  aiFirstPages: "প্রথম পৃষ্ঠাগুলো",
+  aiNextPages: "পরের পৃষ্ঠাগুলো",
+  aiVision: "জেমিনি ভিশন দিয়ে যাচাই",
+  aiPageExcluded: "পাঠের উপকরণ থেকে বাদ",
+  aiMediaReview: "আমি যাচাই করেছি, এই ছবিতে কোনো সূত্র বা হিসাব নেই।",
+};

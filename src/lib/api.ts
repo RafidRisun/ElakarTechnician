@@ -12,11 +12,14 @@ import {
   tokenVersion,
 } from "./http/session-token";
 
-// Retained here as the public transport configuration read by the Windows launcher.
-// The Android fallback targets the emulator's host PC. Physical phones need the
-// LAN address supplied through EXPO_PUBLIC_API_URL by the development launcher.
+// The Docker web export uses its own origin. Native builds need a reachable
+// EXPO_PUBLIC_API_URL. The Android fallback targets the emulator's host PC.
 export const API_URL = (
   process.env.EXPO_PUBLIC_API_URL ||
+  (Platform.OS === "web" &&
+    process.env.EXPO_PUBLIC_SAME_ORIGIN === "1" &&
+    typeof window !== "undefined" &&
+    window.location.origin) ||
   (Platform.OS === "android" ? "http://10.0.2.2:5080" : "http://localhost:5080")
 ).replace(/\/$/, "");
 validateApiUrl(API_URL);

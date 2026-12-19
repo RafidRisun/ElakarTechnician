@@ -35,7 +35,9 @@ export default function AdminCourses() {
   const { user, generation, isCurrentGeneration } = useAdmin();
   const [creating, setCreating] = useState(false);
   const [badge, setBadge] = useState<BadgeType>("fundamental");
-  const [service, setService] = useState<ServiceCategory | "all">("all");
+  const [service, setService] = useState<ServiceCategory | "all">(
+    "Electrician",
+  );
   const [title, setTitle] = useState("");
   const [titleBn, setTitleBn] = useState("");
   const [busy, setBusy] = useState(false);
@@ -49,7 +51,7 @@ export default function AdminCourses() {
     setTitle("");
     setTitleBn("");
     setBadge("fundamental");
-    setService("all");
+    setService("Electrician");
     setCreateError(null);
   }
   const lock = useRef(false);
@@ -112,7 +114,10 @@ export default function AdminCourses() {
               label={t("adminBadge")}
               value={badge}
               disabled={busy}
-              onChange={(value) => setBadge(value as BadgeType)}
+              onChange={(value) => {
+                setBadge(value as BadgeType);
+                setService(value === "safety" ? "all" : "Electrician");
+              }}
               options={(["fundamental", "safety"] as const).map((value) => ({
                 value,
                 label: t(value),
@@ -124,9 +129,10 @@ export default function AdminCourses() {
               value={service}
               disabled={busy}
               onChange={(value) => setService(value as ServiceCategory | "all")}
-              options={["all" as const, ...categories.map((x) => x.name)].map(
-                (value) => ({ value, label: serviceName(value) }),
-              )}
+              options={(badge === "safety"
+                ? ["all" as const]
+                : categories.map((x) => x.name)
+              ).map((value) => ({ value, label: serviceName(value) }))}
               testID="admin-create-service"
             />
           </View>

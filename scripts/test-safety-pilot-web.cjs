@@ -28,8 +28,8 @@ async function run() {
     const text = value => page.getByText(value, { exact: true });
     const reply = name => page.getByRole('textbox', { name, exact: true });
     await page.goto(web + '/badge-intro?badge=safety');
-    await button('বিদ্যুৎ বিচ্ছিন্ন করার অনুশীলন').click();
-    await button('অনুশীলন শুরু করুন').click();
+    await button('এআই কুইজ পরীক্ষা করুন').click();
+    await button('কুইজ শুরু করুন').click();
     await text('অনুশীলনের প্রশ্ন 1?').waitFor();
     const first = 'Rong dekhe safe bola jay na.';
     await reply('আপনার উত্তর').fill(first);
@@ -38,6 +38,10 @@ async function run() {
     assert.equal(await reply('Your reply').inputValue(), first);
     await button('Send reply').click();
     await text('Practice question 2?').waitFor();
+    const thread = await page.locator('body').innerText();
+    assert.ok(thread.indexOf('Practice question 1?') < thread.indexOf(first));
+    assert.ok(thread.indexOf(first) < thread.indexOf('Practice question 2?'));
+    assert.ok(!thread.includes('Cloudflare Workers AI'));
     await page.reload();
     await text('অনুশীলনের প্রশ্ন 2?').waitFor();
     await text(first).waitFor();
@@ -50,11 +54,11 @@ async function run() {
       await reply('Your reply').fill('My answer for turn ' + n);
       await button('Send reply').click();
     }
-    await text('Practice score: 4/5').waitFor();
+    await text('Quiz score: 4/5').waitFor();
     assert.equal(await text('Fixture reason').count(), 5);
     assert.equal(await reply('Your reply').count(), 0);
     await button('বাংলায় দেখুন').click();
-    await text('অনুশীলনের স্কোর: ৪/৫').waitFor();
+    await text('কুইজের স্কোর: ৪/৫').waitFor();
     assert.equal(await text('অনুশীলনের কারণ').count(), 5);
     assert.deepEqual(errors, []);
     console.log('PASS bilingual mobile browser practice, language switch, draft, persisted answers, refresh and five-turn feedback');

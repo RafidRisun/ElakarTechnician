@@ -1,6 +1,7 @@
 /**
  * Typed UI translation dictionary. Base strings are combined with feature/admin strings, and the language context performs placeholder substitution for callers.
  */
+import { aiBn, aiEn } from "./ai-learning";
 import { adminBn, adminEn } from "./admin";
 import { reviewBn, reviewEn } from "./badge-review";
 import { featureBn, featureEn } from "./features";
@@ -14,6 +15,7 @@ const en = {
   ...featureEn,
   ...invoiceEn,
   ...pilotEn,
+  ...aiEn,
   back: "Go back",
   brand: "Elakar Technician",
   switchEnglish: "Switch to English",
@@ -103,7 +105,7 @@ const en = {
   price: "BDT 200",
   oneTime: "one time",
   easyPayment: "Easy payment with bKash.",
-  studyModule: "Study module",
+  studyModule: "Study badge lessons",
   lessonOf: "Lesson {current} of {total}",
   remember: "Remember",
   startQuiz: "Start the quiz",
@@ -131,6 +133,7 @@ const bn: Record<TranslationKey, string> = {
   ...featureBn,
   ...invoiceBn,
   ...pilotBn,
+  ...aiBn,
   back: "পেছনে যান",
   brand: "এলাকার টেকনিশিয়ান",
   switchEnglish: "ইংরেজিতে দেখুন",
@@ -219,7 +222,7 @@ const bn: Record<TranslationKey, string> = {
   price: "২০০ টাকা",
   oneTime: "একবারই",
   easyPayment: "বিকাশে সহজ পেমেন্ট।",
-  studyModule: "শেখার মডিউল",
+  studyModule: "ব্যাজের পাঠ",
   lessonOf: "পাঠ {current} / {total}",
   remember: "মনে রাখুন",
   startQuiz: "কুইজ শুরু করুন",

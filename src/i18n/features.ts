@@ -8,7 +8,7 @@ export const featureEn = {
   moduleUnlockTitle: "UNLOCK {module} BADGE!",
   moduleEarnedTitle: "{module} BADGE EARNED!",
   moduleProgress: "Progress ({percent}%)",
-  moduleProgressLabel: "Module progress",
+  moduleProgressLabel: "Badge progress",
   moduleLessonCount: "{count} Lessons",
   moduleQuizCount: "{count} Quizzes",
   moduleLesson: "Lesson {number}",
@@ -28,7 +28,7 @@ export const featureEn = {
   moduleStartQuiz: "Start Quiz {number}",
   moduleDone: "Done",
   modulePayment: "Unlock your badge",
-  viewModule: "View module",
+  viewModule: "View badge",
   presentAddress: "Present address",
   permanentAddress: "Permanent address",
   optionalWorkshopAddress: "Workshop address (optional)",
@@ -169,7 +169,7 @@ export const featureEn = {
     "At least 80% is needed. Review this quiz group's lessons before another attempt.",
   continueLearning: "Continue lessons",
   groupPassedDetail:
-    "Quiz passed! Return to the module to see your progress and continue.",
+    "Quiz passed! Return to the badge to see your progress and continue.",
   courseCompleted:
     "You passed all course quizzes. Return to your profile to see your badge and payment options.",
   reloadCourse: "Reload course",
@@ -196,26 +196,26 @@ export const featureBn: Record<keyof typeof featureEn, string> = {
   moduleUnlockTitle: "{module} ব্যাজ আনলক করুন!",
   moduleEarnedTitle: "{module} ব্যাজ আনলক হয়েছে!",
   moduleProgress: "{percent}% শেষ",
-  moduleProgressLabel: "মডিউলের অগ্রগতি",
-  moduleLessonCount: "{count}টি অধ্যায়",
+  moduleProgressLabel: "ব্যাজের অগ্রগতি",
+  moduleLessonCount: "{count}টি পাঠ",
   moduleQuizCount: "{count}টি কুইজ",
-  moduleLesson: "অধ্যায় {number}",
+  moduleLesson: "পাঠ {number}",
   moduleQuiz: "কুইজ {number}",
-  moduleQuizLessons: "অধ্যায় {range}",
+  moduleQuizLessons: "পাঠ {range}",
   moduleCompleted: "সম্পন্ন",
   modulePending: "বাকি",
   moduleProgressHelp: "ব্যাজ আনলক করতে আপনার অগ্রগতি ১০০% পর্যন্ত নিয়ে যান!",
-  moduleCompleteHelp: "সব অধ্যায় ও কুইজ সম্পন্ন! ব্যাজ আনলক করতে এগিয়ে যান।",
+  moduleCompleteHelp: "সব পাঠ ও কুইজ সম্পন্ন! ব্যাজ আনলক করতে এগিয়ে যান।",
   moduleEarnedHelp:
-    "সকল অধ্যায় ও কুইজ সম্পন্ন। আপনার ব্যাজ প্রোফাইলে দেখা যাচ্ছে!",
-  moduleReviewHelp: "১০০% পৌঁছাতে বর্তমান অধ্যায় ও কুইজগুলো সম্পন্ন করুন।",
+    "সকল পাঠ ও কুইজ সম্পন্ন। আপনার ব্যাজ প্রোফাইলে দেখা যাচ্ছে!",
+  moduleReviewHelp: "১০০% পৌঁছাতে বর্তমান পাঠ ও কুইজগুলো সম্পন্ন করুন।",
   moduleAwardUnavailable:
     "ব্যাজের অবস্থা কনফার্ম করা যায়নি। আবার লোড করে চেষ্টা করুন।",
-  moduleStartLesson: "অধ্যায় {number} শুরু করুন",
+  moduleStartLesson: "পাঠ {number} শুরু করুন",
   moduleStartQuiz: "কুইজ {number} শুরু করুন",
   moduleDone: "শেষ",
   modulePayment: "আপনার ব্যাজ আনলক করুন",
-  viewModule: "মডিউল দেখুন",
+  viewModule: "ব্যাজ দেখুন",
   presentAddress: "বর্তমান ঠিকানা",
   permanentAddress: "স্থায়ী ঠিকানা",
   optionalWorkshopAddress: "ওয়ার্কশপের ঠিকানা (যদি থাকে)",
@@ -235,7 +235,8 @@ export const featureBn: Record<keyof typeof featureEn, string> = {
   signupAreaUnavailable:
     "এই পিনের এলাকার নাম পাওয়া যায়নি। আবার চেষ্টা করুন বা অন্য জায়গায় পিন বসান।",
   signupPhotoTitle: "প্রোফাইলের ছবি যোগ করুন",
-  signupPhotoHelp: "ছবি দিলে গ্রাহক আপনাকে সহজে চিনতে পারবেন। চাইলে পরেও ছবি যোগ করতে পারেন।",
+  signupPhotoHelp:
+    "ছবি দিলে গ্রাহক আপনাকে সহজে চিনতে পারবেন। চাইলে পরেও ছবি যোগ করতে পারেন।",
   signupPhotoPreview: "প্রোফাইলের জন্য নির্বাচিত ছবি",
   signupPhotoRetry:
     "আপনার অ্যাকাউন্ট তৈরি হয়েছে। আবার ছবি আপলোড করুন, অথবা ছবি ছাড়াই প্রোফাইলে যান।",
@@ -298,7 +299,8 @@ export const featureBn: Record<keyof typeof featureEn, string> = {
     "ম্যাপে ট্যাপ করে বা পিন সরিয়ে লোকেশন কনফার্ম করুন। পিন থেকে ৫০০ মিটার পর্যন্ত এলাকা বৃত্তের ভেতরে দেখানো হয়েছে।",
   gpsUnavailable:
     "বর্তমান লোকেশন পাওয়া যায়নি। ম্যাপে পিন বসিয়ে লোকেশন বেছে নিন।",
-  publicLocationNote: "কাছাকাছি টেকনিশিয়ান খুঁজতে ম্যাপের পিন ব্যবহার করা হয়। গ্রাহক শুধু আপনার এলাকার নাম দেখতে পান।",
+  publicLocationNote:
+    "কাছাকাছি টেকনিশিয়ান খুঁজতে ম্যাপের পিন ব্যবহার করা হয়। গ্রাহক শুধু আপনার এলাকার নাম দেখতে পান।",
   noPlaces: "জায়গাটি পাওয়া যায়নি। অন্য নামে খুঁজুন বা ম্যাপে পিন বসান।",
   nearbyTitle: "৫০০ মিটারের মধ্যে টেকনিশিয়ান",
   nearbyOrder:
@@ -316,7 +318,8 @@ export const featureBn: Record<keyof typeof featureEn, string> = {
   verifiedDemo: "ডেমো যাচাই শেষ হয়েছে",
   profileVisible:
     "আপনার দেওয়া লোকেশনের ৫০০ মিটারের মধ্যে কেউ টেকনিশিয়ান খুঁজলে আপনার প্রোফাইল দেখতে পাবেন।",
-  profileHidden: "আশপাশের গ্রাহক যেন আপনাকে খুঁজে পান, সে জন্য ডেমো যাচাই শেষ করুন।",
+  profileHidden:
+    "আশপাশের গ্রাহক যেন আপনাকে খুঁজে পান, সে জন্য ডেমো যাচাই শেষ করুন।",
   editProfile: "প্রোফাইল এডিট করুন",
   fullProfileTitle: "পুরো প্রোফাইল",
   profilePhotoSaveHelp:
@@ -348,13 +351,12 @@ export const featureBn: Record<keyof typeof featureEn, string> = {
   courseQuizCount: "{groups}টি কুইজ · মোট {questions}টি প্রশ্ন",
   groupQuizContext:
     "পরের কুইজ: {title} · {count}টি পাঠ নিয়ে। এগোতে এই কুইজ পাস করুন।",
-  quizReviewRequired:
-    "কুইজ শুরু করার আগে এর পাঠগুলো একে একে পড়ুন।",
+  quizReviewRequired: "কুইজ শুরু করার আগে এর পাঠগুলো একে একে পড়ুন।",
   groupFailedDetail:
     "অন্তত ৮০% নম্বর প্রয়োজন। আবার চেষ্টা করার আগে এই কুইজের পাঠগুলো পড়ুন।",
   continueLearning: "পরের পাঠ পড়ুন",
   groupPassedDetail:
-    "কুইজে পাস করেছেন! কতটা শেষ হলো দেখতে আর পরের ধাপে যেতে মডিউলে ফিরুন।",
+    "কুইজে পাস করেছেন! কতটা শেষ হলো দেখতে আর পরের ধাপে যেতে ব্যাজের পাতায় ফিরুন।",
   courseCompleted:
     "কোর্সের সব কুইজ পাস করেছেন। ব্যাজ ও পেমেন্টের অপশন দেখতে প্রোফাইলে ফিরুন।",
   reloadCourse: "কোর্স আবার লোড করুন",
@@ -376,6 +378,116 @@ export const featureBn: Record<keyof typeof featureEn, string> = {
   mapAttribution: "লোকেশন সার্চ: Nominatim · © OpenStreetMap contributors",
 };
 export const errorMessages: Record<string, [string, string]> = {
+  pdf_storage_unavailable: [
+    "PDF storage is unavailable. Check free disk space and resume the upload.",
+    "পিডিএফ রাখার জায়গা পাওয়া যাচ্ছে না। ডিস্কে খালি জায়গা দেখে আপলোড চালিয়ে যান।",
+  ],
+  pdf_upload_changed: [
+    "The upload changed. Reselect the same file and resume.",
+    "আপলোড বদলেছে। একই ফাইল আবার বেছে চালিয়ে যান।",
+  ],
+  pdf_upload_incomplete: [
+    "Finish uploading each PDF before starting the import.",
+    "আমদানি শুরুর আগে প্রতিটি পিডিএফের আপলোড শেষ করুন।",
+  ],
+  pdf_checksum_mismatch: [
+    "The uploaded bytes do not match the selected PDF.",
+    "আপলোডের ডেটা নির্বাচিত পিডিএফের সঙ্গে মেলেনি।",
+  ],
+  encrypted_or_empty_pdf: [
+    "Choose an unlocked PDF with readable pages.",
+    "পড়ার মতো পৃষ্ঠা আছে এমন পাসওয়ার্ড ছাড়া পিডিএফ বাছুন।",
+  ],
+  mathematical_content: [
+    "Mathematical material was detected. Use conceptual content.",
+    "গাণিতিক উপকরণ পাওয়া গেছে। মূল ধারণাভিত্তিক উপকরণ ব্যবহার করুন।",
+  ],
+  review_ocr: [
+    "Check this reading against the original page.",
+    "মূল পৃষ্ঠার সঙ্গে এই লেখাটি মিলিয়ে দেখুন।",
+  ],
+  ocr_unavailable: [
+    "Local OCR could not read this page.",
+    "স্থানীয় ওসিআরে পৃষ্ঠাটি পড়া যায়নি।",
+  ],
+  vision_conflict: [
+    "Gemini Vision and the local reading disagree. Review the original page.",
+    "জেমিনি ভিশনের ফল ও স্থানীয় লেখার মধ্যে অমিল আছে। মূল পৃষ্ঠা যাচাই করুন।",
+  ],
+  vision_part_unreadable: [
+    "The visual region needs manual review.",
+    "ছবির এই অংশটি নিজে যাচাই করুন।",
+  ],
+
+  encrypted_or_page_limit: [
+    "Use an unlocked PDF with 300 pages or fewer.",
+    "পাসওয়ার্ড ছাড়া সর্বোচ্চ ৩০০ পৃষ্ঠার পিডিএফ দিন।",
+  ],
+  unreadable_pdf: [
+    "The PDF could not be read. Upload a working copy.",
+    "পিডিএফ পড়া যায়নি। একটি সচল কপি আপলোড করুন।",
+  ],
+  no_text: [
+    "No readable text could be extracted. Try a clearer copy.",
+    "পড়ার মতো লেখা পাওয়া যায়নি। আরও পরিষ্কার কপি দিন।",
+  ],
+  pdf_timeout: [
+    "Extraction took too long. Try a shorter PDF.",
+    "লেখা বের করতে অতিরিক্ত সময় লেগেছে। ছোট পিডিএফ দিন।",
+  ],
+  invalid_citations: [
+    "The draft contains unverified source pages. Review the PDFs and try again.",
+    "খসড়ার কিছু উৎস পৃষ্ঠা যাচাই করা যায়নি। পিডিএফগুলো যাচাই করে আবার চেষ্টা করুন।",
+  ],
+
+  ai_unavailable: [
+    "The quiz service is temporarily unavailable. Your saved progress is safe.",
+    "কুইজ সেবা এখন পাওয়া যাচ্ছে না। আপনার অগ্রগতি সংরক্ষিত আছে।",
+  ],
+  ai_pending: [
+    "Your quiz is being processed. Try to resume in a moment.",
+    "কুইজ প্রক্রিয়া চলছে। একটু পরে আবার চালু করুন।",
+  ],
+  ai_busy: [
+    "The quiz service is busy. Try again later.",
+    "কুইজ সেবা ব্যস্ত। পরে আবার চেষ্টা করুন।",
+  ],
+  ai_reply_required: [
+    "Write a reply before continuing.",
+    "এগোনোর আগে উত্তর লিখুন।",
+  ],
+  ai_private_reply: [
+    "Remove contact details from your answer and try again.",
+    "উত্তর থেকে যোগাযোগের তথ্য সরিয়ে আবার চেষ্টা করুন।",
+  ],
+  ai_turn_changed: [
+    "This quiz changed on another device. Check your latest saved answers.",
+    "অন্য ডিভাইসে কুইজটি বদলেছে। সর্বশেষ সংরক্ষিত উত্তর দেখুন।",
+  ],
+  ai_course_required: [
+    "Import PDFs to prepare the replacement lessons.",
+    "নতুন পাঠ তৈরির জন্য পিডিএফ আমদানি করুন।",
+  ],
+  invalid_pdf: [
+    "Check the PDF, size, edition and permission details.",
+    "পিডিএফ, আকার, সংস্করণ ও অনুমতির বিবরণ যাচাই করুন।",
+  ],
+  duplicate_pdf: [
+    "Remove duplicate PDFs.",
+    "একই পিডিএফ একাধিকবার যোগ করবেন না।",
+  ],
+  pdf_size_limit: [
+    "Select fewer or shorter PDFs.",
+    "কম সংখ্যক বা ছোট পিডিএফ বাছুন।",
+  ],
+  pdf_coverage: [
+    "The sources need more material for five lessons.",
+    "পাঁচটি পাঠ তৈরির জন্য আরও উৎস দরকার।",
+  ],
+  pdf_not_ready: [
+    "Wait for the PDF draft to finish.",
+    "পিডিএফ খসড়া তৈরি হওয়া পর্যন্ত অপেক্ষা করুন।",
+  ],
   pilot_unavailable: [
     "AI practice is unavailable. Try again later.",
     "এআই অনুশীলন এখন চালু নেই। পরে আবার চেষ্টা করুন।",

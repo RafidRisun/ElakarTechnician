@@ -8,9 +8,11 @@
     "scheme": "elakarmechanic",
     "userInterfaceStyle": "light",
     "ios": {
+      "bundleIdentifier": "com.elakartechnician.app",
       "icon": "./assets/images/logo.png"
     },
     "android": {
+      "package": "com.elakartechnician.app",
       "adaptiveIcon": {
         "backgroundColor": "#FFFFFF",
         "foregroundImage": "./assets/images/logo.png"

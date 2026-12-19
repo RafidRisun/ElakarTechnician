@@ -10,10 +10,10 @@ export const reviewEn = {
   reviewPrevious: "Previous page",
   reviewNext: "Next page",
   reviewRefresh: "Refresh",
-  reviewCurrent: "Current module",
+  reviewCurrent: "Current badge curriculum",
   reviewCompleted: "Completed",
   reviewIncomplete: "Incomplete",
-  reviewUnavailable: "No published module",
+  reviewUnavailable: "No published lessons",
   reviewRevision: "Revision {revision}",
   reviewProgress:
     "Lessons reviewed {lessons}/{totalLessons} · Quiz groups passed {groups}/{totalGroups}",
@@ -33,7 +33,7 @@ export const reviewEn = {
   reviewConflict:
     "Another administrator changed this badge. Refresh and review the current state before trying again.",
   reviewMissing: "The requested provider or invoice could not be found.",
-  reviewIneligible: "A qualifying module pass is required for this invoice.",
+  reviewIneligible: "Badge qualification is required for this invoice.",
 };
 
 export const reviewBn: Record<keyof typeof reviewEn, string> = {
@@ -48,10 +48,10 @@ export const reviewBn: Record<keyof typeof reviewEn, string> = {
   reviewPrevious: "আগের পাতা",
   reviewNext: "পরের পাতা",
   reviewRefresh: "আবার লোড করুন",
-  reviewCurrent: "বর্তমান মডিউল",
+  reviewCurrent: "বর্তমান ব্যাজের পাঠ",
   reviewCompleted: "সম্পন্ন",
   reviewIncomplete: "অসম্পূর্ণ",
-  reviewUnavailable: "প্রকাশিত মডিউল নেই",
+  reviewUnavailable: "প্রকাশিত পাঠ নেই",
   reviewRevision: "সংস্করণ {revision}",
   reviewProgress:
     "পাঠ শেষ {lessons}/{totalLessons} · কুইজ গ্রুপ পাস {groups}/{totalGroups}",
@@ -71,5 +71,5 @@ export const reviewBn: Record<keyof typeof reviewEn, string> = {
   reviewConflict:
     "অন্য একজন অ্যাডমিন এই ব্যাজের স্ট্যাটাস বদলেছেন। আবার লোড করে দেখে নিন।",
   reviewMissing: "টেকনিশিয়ান বা ইনভয়েসটি পাওয়া যায়নি।",
-  reviewIneligible: "এই ইনভয়েসের জন্য টেকনিশিয়ানকে সংশ্লিষ্ট মডিউলে পাস করতে হবে।",
+  reviewIneligible: "এই ইনভয়েসের জন্য টেকনিশিয়ানকে ব্যাজের জন্য যোগ্য হতে হবে।",
 };
