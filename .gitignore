@@ -3,6 +3,9 @@
 # dependencies
 node_modules/
 
+# Vercel connection and local secrets
+.vercel/
+
 # Expo
 .expo/
 dist/

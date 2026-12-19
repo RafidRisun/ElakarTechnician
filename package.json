@@ -46,6 +46,7 @@
   "devDependencies": {
     "@types/pdfmake": "^0.3.3",
     "@types/react": "~19.3.0",
+    "@vercel/functions": "4.0.5",
     "eslint": "^9.0.0",
     "eslint-config-expo": "~58.0.4",
     "playwright": "^1.62.1",
@@ -60,6 +61,8 @@
     "web": "docker compose up -d --build --wait",
     "lint": "expo lint",
     "typecheck": "tsc --noEmit",
+    "build:vercel": "node scripts/build-vercel.cjs",
+    "test:vercel": "node --experimental-strip-types scripts/test-vercel.mjs",
     "export:web": "expo export --platform web",
     "export:native": "expo export --platform android --platform ios --output-dir dist-native",
     "backend:build": "dotnet build backend/ElakarTechnician.Api",

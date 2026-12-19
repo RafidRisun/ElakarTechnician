@@ -1,0 +1,16 @@
+.local/
+.env*
+*.env
+*.pem
+*.key
+*.dump
+.claude/
+.agents/
+backend/
+docker/
+docs/
+compose*.yaml
+dist*/
+output/
+tmp/
+*.pdf
