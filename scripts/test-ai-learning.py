@@ -347,6 +347,14 @@ def run(client, admin, env, data_dir):
         if badge == "safety":
             check(client.get(asset).status_code == 200, "uploaded media is private in draft and available in publication")
 
+    with store.connection() as db:
+        matches = db.execute("""
+            SELECT count(*) AS total FROM current_lesson_indexes i
+            JOIN ai_learning_work w ON w.course_id=i.course_id AND w.kind='index' AND w.payload=i.payload
+            """).fetchone()
+        check(matches["total"] == (2 if browser_only else 5),
+              "backfill uses the same approved lesson payload as publication")
+
     course = call("GET", "/courses/safety")
     rev = course["revision"]
     check(course["schemaVersion"] == 3 and course["questionCount"] == 25 and course["passScore"] == 4 and
@@ -570,7 +578,7 @@ def main():
                                 read_page = sources.read_page
                                 visits = {}
                                 interrupted = False
-    
+
                                 def interrupt_one_page(reader, render, index, executable):
                                     nonlocal interrupted
                                     key = (str(reader.stream.name), index)
@@ -584,8 +592,9 @@ def main():
                                                 """)
                                         raise store.LeaseLost
                                     return read_page(reader, render, index, executable)
-    
-                                with patch.object(sources, "ocr_page", return_value=mock),                                     patch.object(sources, "read_page", side_effect=interrupt_one_page):
+
+                                with (patch.object(sources, "ocr_page", return_value=mock),
+                                      patch.object(sources, "read_page", side_effect=interrupt_one_page)):
                                     run(client, admin, env, Path(temporary))
                                 check(interrupted and sorted(visits.values()).count(2) == 1 and max(visits.values()) == 2,
                                       "an expired lease resumes the pending page without repeating completed local OCR")
