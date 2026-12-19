@@ -6,6 +6,27 @@ The first release includes manual bKash invoices at **BDT 200 per badge** to **0
 
 **How to read this checklist:** `[x]` means the stated local implementation or specifically described evidence is complete. `[ ]` means work, an external dependency or verification remains. “Partial” means a component exists but the complete capability does not. Checked demo features are not production-release sign-off. This audit inspected source/configuration and existing records; it did not rerun application tests, inspect a live database, access the VPS, send SMS or test devices.
 
+## Large scans and conceptual content (2026-12-13)
+
+Follow the [large-book implementation](ai-learning-plan.md#large-scanned-books) and [December 13 verification](current-plan.md#next-work--large-scanned-books-and-conceptual-lessons-2026-12-13).
+
+- [x] Stream whole PDFs privately across Course Studio, .NET and Python. Verify a physical page 301 citation with synthetic books.
+- [x] Checkpoint OCR and selective Vision across independently valid parts. Verify part size, page references and quota resume with fixtures.
+- [x] Verify oversized and multiple synthetic books, quota waits, upload progress, bilingual preview and exactly five lessons across the source set.
+- [x] Validate conceptual-only lesson and assessment text. Require figure review and retain qualitative tables, citations and score metadata.
+- [ ] Review real Bengali OCR and permitted Gemini Vision with cleared owner material before rollout.
+
+## PDF badge learning replacement (2026-12-12)
+
+The checked catalog and quiz-bank items below record earlier implementation. Follow the [current learning plan](ai-learning-plan.md) and [PRD](prd.md#5-badge-learning-and-administration) for the replacement.
+
+- [ ] Combine supplied PDFs per badge, apply OCR only where needed and preview five bilingual lessons of roughly ten minutes each with source-linked visuals and tables.
+- [x] Show five lesson and quiz pairs for each badge. Remove the intermediate level from both interfaces and languages.
+- [x] Generate five easy questions per attempt. Allow repetition across attempts only. Award one full point for partial understanding and zero for a contradiction or an unrelated reply.
+- [x] Verify the 4/5 threshold, saved replies, lesson-specific retries, the fifth-pass invoice and manual activation with synthetic inputs.
+- [x] Retire old publications and automatic imports. Verify upgrades, clean installs, and historical qualifications, invoices and enabled badges.
+- [ ] Agree on retention and implement cleanup for temporary data before live use.
+
 ## Fully implemented in the current local scope
 
 ### Core interface and discovery
@@ -19,7 +40,7 @@ The first release includes manual bKash invoices at **BDT 200 per badge** to **0
 - [x] Demo result ordering by earned badge count, distance and stable ID, with paginated API results.
 - [x] Public result cards with photo fallback, approximate area, phone, badge artwork and `tel:` contact action; private fields/exact coordinates excluded from discovery responses.
 
-Evidence: [location feature](../src/features/location), [discovery feature](../src/features/discovery), [provider queries](../backend/ElakarTechnician.Api/Features/Providers/ProviderQueries.cs), [provider endpoints](../backend/ElakarTechnician.Api/Features/Providers/ProviderEndpoints.cs), [map integrations](../backend/ElakarTechnician.Api/Infrastructure/Maps). Actual phone dialer behavior still needs device verification below.
+Evidence: [location feature](../src/features/location), [discovery feature](../src/features/discovery), [provider queries](../backend/ElakarTechnician.Infrastructure/Providers/EfNearbyProviderSearch.cs), [provider endpoints](../backend/ElakarTechnician.Api/Features/Providers/ProvidersController.cs), [map integrations](../backend/ElakarTechnician.Api/Infrastructure/Maps). Actual phone dialer behavior still needs device verification below.
 
 ### Provider accounts and profiles
 
@@ -32,7 +53,7 @@ Evidence: [location feature](../src/features/location), [discovery feature](../s
 - [x] Editable personal details/location, native/web birthdate controls, photo preview until Save, Cancel handling and partial photo-save feedback/retry.
 - [x] Public/private account-data separation, session restoration, returning-provider onboarding skip and corrected provider Back navigation.
 
-Evidence: [auth feature](../src/features/auth), [profile feature](../src/features/profile), [auth workflows](../backend/ElakarTechnician.Api/Features/Auth/AuthWorkflows.cs), [session service](../backend/ElakarTechnician.Api/Features/Auth/SessionService.cs), [provider workflows](../backend/ElakarTechnician.Api/Features/Providers/ProviderWorkflows.cs).
+Evidence: [auth feature](../src/features/auth), [profile feature](../src/features/profile), [auth workflows](../backend/ElakarTechnician.Application/Auth), [session service](../backend/ElakarTechnician.Api/Features/Auth/SessionService.cs), [provider workflows](../backend/ElakarTechnician.Application/Providers).
 
 ### Learning and badges — local demo functionality
 
@@ -42,7 +63,7 @@ Evidence: [auth feature](../src/features/auth), [profile feature](../src/feature
 - [x] Final-only qualifying attempts after all groups pass; learner responses exclude correct answer keys.
 - [x] Explicit BDT 200 bKash simulation, pending-payment resume and transactional unique badge awards. No real payment processing.
 
-Evidence: [course sources](course-sources.md), [archive catalog](../backend/ElakarTechnician.Api/Content/courses.json), [learning UI](../src/features/learning), [learning workflows](../backend/ElakarTechnician.Api/Features/Learning/LearningWorkflows.cs). Keep these learning features for the new first-release manual-payment journey; existing simulated awards are not live/manual payment approval.
+Evidence: [course sources](course-sources.md), [archive catalog](../backend/ElakarTechnician.Api/Content/courses.json), [learning UI](../src/features/learning), [learning workflows](../backend/ElakarTechnician.Application/Learning/LearningWorkflows.cs).
 
 ### Course Studio and engineering foundations
 
@@ -52,7 +73,7 @@ Evidence: [course sources](course-sources.md), [archive catalog](../backend/Elak
 - [x] Admin unsaved-draft/session-expiry recovery and account separation.
 - [x] Feature-based frontend/backend structure, account-isolated in-memory React Query caches and separate unsaved drafts.
 - [x] Versioned transactional SQL migrations, API validation/ownership checks, basic IP rate limits and sanitized error/request handling.
-- [x] Local Windows development launcher and existing unit, browser, API/PostGIS, content/admin and SMS transport verification scripts. Script availability is not a fresh passing run.
+- [x] [Local Docker Compose setup](docker-desktop.md) and existing unit, browser, API/PostGIS, content/admin and SMS transport verification scripts. Script availability is not a fresh passing run.
 
 Evidence: [Course Studio guide](admin-dashboard.md), [admin UI](../src/features/admin), [course administration backend](../backend/ElakarTechnician.Api/Features/CourseAdmin), [architecture](architecture.md), [package scripts](../package.json), [historical verification](current-plan.md).
 

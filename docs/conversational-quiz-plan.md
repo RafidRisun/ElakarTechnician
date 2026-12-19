@@ -1,6 +1,8 @@
 # Five-question conversational quizzes
 
-**Feature plan · 27 November 2026**
+**Historical proposal · 27 November 2026**
+
+**Update, 12 December 2026.** The [current learning plan](ai-learning-plan.md) supersedes the model comparison, adaptive six-call flow and retrieval recommendation below. Use Gemini free tier, prepare all five questions together, reveal one at a time and grade once. The owner wants AI qualification after testing with manual payment review. The original practice implementation remains separate.
 
 When a technician taps **Start quiz**, the AI generates an assessment from the lesson they just studied. It asks one open-ended question at a time, reads the technician’s reply, and can use the next question to probe their reasoning. After exactly five answers, it judges which concepts the technician demonstrated. Technicians can answer in বাংলা, Banglish, English, or a mix, regardless of the interface language.
 

@@ -1,12 +1,12 @@
 # Maintain lessons and quizzes in Course Studio
 
-Course Studio is the separate administrator dashboard at **http://192.168.68.105:8081/admin** on this computer's current network. Use the launcher's current LAN address with `http://` and `/admin`, including on the PC itself. Using the same hostname for the app and API keeps browser sign-in cookies working; a localhost alias may differ from the configured LAN API. If the PC's address changes, use the new launcher address. The learner app still runs in Expo Go; course administration is designed for a web browser.
+Open [Course Studio](http://localhost:8082/admin) after starting the [Docker Compose project](docker-desktop.md). Use the same hostname for the whole session. If you changed `ELAKAR_WEB_PORT`, use that port in the address.
 
 ## Review a provider's invoice and badge
 
 1. After signing in and changing the initial password, choose **Providers and badges**. Each row shows the provider's name, phone and latest invoice, including its badge and issue time. Accounts without invoices also appear. Search using the full provider phone number or either badge's exact invoice reference. An older invoice brings up its owner and the row still shows their latest invoice. Use **Show all** to clear a search or **Refresh** to check for new invoices.
-2. Choose **Review badges**. Fundamental and Safety each show the published module for the provider's service, its revision, saved progress and completion. An earlier qualifying pass is listed separately and remains eligible after publication changes. Each badge has its own invoice, so opening the provider by phone also lets you review their other badge.
-3. In manual payment mode, match the transfer in the recipient's bKash records against the provider's invoice reference, amount and recipient. Once you confirm the transfer, choose **Enable badge** on that badge. **Disable badge** removes it from the live provider profile and discovery results while preserving the invoice, module progress and action history. Refreshed results use the updated badge count for ranking.
+2. Choose **Review badges**. Fundamental and Safety each show the published badge curriculum for the provider's service, its revision, saved progress and completion. An earlier qualifying pass is listed separately and remains eligible after publication changes. Each badge has its own invoice, so opening the provider by phone also lets you review their other badge.
+3. In manual payment mode, match the transfer in the recipient's bKash records against the provider's invoice reference, amount and recipient. Once you confirm the transfer, choose **Enable badge** on that badge. **Disable badge** removes it from the live provider profile and discovery results while preserving the invoice, lesson and quiz progress and action history. Refreshed results use the updated badge count for ranking.
 4. If another administrator changes the badge first, refresh and review the latest state before submitting another change. Repeated requests for the current state leave the history intact. Each transition records its invoice, administrator, time, version and previous and resulting states. Demo awards are stored independently.
 
 The payment instructions and support number are in the [manual bKash requirements](manual-bkash-requirements.md).
@@ -15,58 +15,27 @@ The payment instructions and support number are in the [manual bKash requirement
 
 The administrator account is independent of provider accounts. Providers cannot access the editor with their phone/password login. There is no public administrator signup.
 
-For a new installation, start the local database, then run from the project folder:
-
-```powershell
-npm run admin:create -- admin
-```
-
-This creates the database account and writes its generated initial password only to ignored `.local/admin-first-login.txt`. It never prints the password or resets an existing account. To create another administrator, supply another username and a fresh ignored output path:
-
-```powershell
-npm run admin:create -- editor --credentials-file .local/editor-first-login.txt
-```
+For a new Docker database, follow [First admin](docker-desktop.md#first-admin). To create another administrator, choose a different username and fresh credentials paths.
 
 Open the credentials file locally, sign in at `/admin`, and change the password when prompted. Content writes are unavailable until that initial password is changed. New passwords must have 10–128 characters. The Security page lets an administrator change their password later; this revokes other admin sessions. Admin sign-out does not sign out a provider in the same browser.
 
-## Edit an existing course
+## Create or replace badge lessons
 
-1. Choose **Edit course** in the course list. The current five courses have been imported with their IDs, bilingual text, diagrams and combined groups preserved.
-2. In **Lesson content**, choose a lesson. Edit its English and Bengali titles and blocks. Add/move/delete lessons or content blocks using the controls. Text, headings, lists and table cells have fields for both languages.
-3. For an image, choose **Upload PNG or JPEG**, then enter a meaningful image description in both languages. JPEGs are converted to PNG in the browser. Uploads are limited to 3 MiB; the browser also limits images to 4096 pixels per side. Uploading creates a new file and never overwrites an existing published diagram.
-4. In **Quiz groups**, choose the first and last consecutive lesson covered by each quiz. Enter the questions and four choices in both languages and select each correct answer. For a randomized quiz, set the questions per attempt independently for that group. With 30 questions in the bank and the setting at five, each attempt shows five randomly selected questions. Changing the setting preserves the full bank. The passing threshold is 80% of the questions shown.
-5. Use **Preview** and the language toggle to check the same rich content renderer used by learners.
-6. Choose **Save draft**. The draft is stored in PostgreSQL; learners continue to see the published version.
-7. Choose **Publish course** after saving. Publication validates bilingual completeness, answer choices and complete consecutive lesson coverage. Resolve the listed lesson/block/question issues and save again if needed. Successful publication reaches learners immediately without restarting the backend or Expo.
+**Current build and upcoming change.** The steps below describe the current uploader. The [approved large-book workflow](ai-learning-plan.md#large-scanned-books) will remove the file selection and size caps. Admins will upload complete books over 50 MB without splitting them manually. The worker will process parts sequentially, use Gemini Vision when local OCR needs help, and save progress while waiting for quota. Review flagged pages against the original source before applying the five lessons.
 
-Drafts may be incomplete. Unsaved edits have a leave confirmation. Failed requests retain editable content. If another administrator saved a newer version, the editor blocks overwriting it and offers an explicit reload/discard action; copy any edits you want to keep before discarding.
+**Editorial rule from 13 December 2026.** Keep lessons and quizzes conceptual. Check Bengali and English text, tables, figures and captions for formulas, worked examples, calculations and conversions. Omit mathematical material and keep useful conceptual explanations.
 
-## Add a course
+1. In the catalog, open the badge's existing entry or choose **Create course**. Common Safety is shared by all four trades. A fundamentals badge belongs to one trade. Set the Bengali and English titles.
+2. In **PDF sources**, add complete PDFs for the badge, including scanned books over 50 MB. Preview each file and fill in its edition and permission record. Use only supplied files cleared for external AI processing, adaptation, translation and publication. If interrupted, reselect the same files and enter the same metadata to resume from the verified offset.
+3. Choose **Generate five lessons**. The dashboard shows the saved job after reload. Inspect upload and page progress, paginated excerpts, OCR and Gemini Vision warnings, and excluded pages. Quota waits resume automatically. For overlapping material, check the source pages for any conflicts.
+4. Confirm source review and choose **Apply all five lessons** or **Replace selected lesson**. Applying uses the draft version from import. Generate against the latest version if another editor has saved in the meantime.
+5. Edit lesson titles and content in both languages. Each block needs a source document ID and PDF page. Upload a permitted figure as PNG or JPEG, enter its descriptions and cite its source. Figures remain private until their citation-bearing lesson is published. Use qualitative values and headings in tables. Keep both languages free of formulas, equations and numerical exercises. Confirm the formula and calculation review for each uploaded figure.
+6. Preview the five lessons in both languages, check accuracy and reading time, then save and publish. The assessment tab shows the fixed mapping of one generated quiz per lesson.
 
-Choose **Create course**, select a badge and service, and enter both course titles. Each badge/service pair has one course; edit an existing course if that pair already exists. `All services` supplies a fallback where no service-specific published course exists. A new draft is private until it is complete and published.
+Unsaved edits have a leave confirmation. Draft saves leave the published revision available. Changed content gets a new revision with independent learning progress. Earlier qualifications remain eligible, and stored invoices and enabled badges remain available.
 
-Course and lesson/quiz identities remain stable during editing. The editor generates identifiers; ordinary maintenance requires no JSON or SQL editing. Deleting a lesson from a draft keeps quiz questions but requires reviewing their lesson ranges before publication. Reducing a quiz from ten to five questions asks for confirmation before dropping the last five.
+The previous catalog is archived in `Content/courses.json` and historical publication records. API starts leave the replacement catalog in its saved database state. Back up PostgreSQL and uploaded course figures under `backend/ElakarTechnician.Api/wwwroot/course-assets/` before upgrading.
 
-## Versions and existing learner data
+## Verify locally
 
-Importing the original catalog preserves its exact published revision hashes, so it does not restart existing progress. Saving a draft has no learner effect. Publishing identical content preserves the same revision. Publishing changed content uses the existing separate progress for that revision; prior attempts and earned badges remain stored, and eligible pending badge payments remain available.
-
-The live catalog is in PostgreSQL: `courses`, `course_lessons`, `course_quiz_groups`, `course_quiz_questions`, and immutable `course_publications`. Correct answers are available only to authenticated administrators and backend scoring. Provider-facing course responses continue to exclude them.
-
-`Content/courses.json` remains the initial import/archive and developer fixture format. A durable import marker, including an empty-catalog marker, prevents later restarts from overwriting database edits. Editing that file after the initial import does not change live courses.
-
-Back up the PostgreSQL database and `backend/ElakarTechnician.Api/wwwroot/course-assets/`, including ignored `admin-*.png` uploads. Keep old images because earlier publication snapshots can reference them. The source audits/manifests describe the original reviewed release; review the accuracy, translation and safety of later edits before publishing.
-
-## Developer verification
-
-```powershell
-npm run backend:build
-npm run test:admin
-npm run test:badges
-```
-
-The admin test uses disposable databases/APIs and removes only its fixtures. It checks revision hashes, separate authentication, publication/conflicts, uploaded files, failed/empty imports and restart behavior. `ELAKAR_TEST_API_DLL` selects an isolated backend build; `ELAKAR_OLD_API_DLL` selects an actual pre-migration baseline for the upgrade test. This workspace retains that baseline under ignored `.local/course-admin/pre-migration-api`; a fresh checkout without it uses a fresh-install/restart baseline unless the old build is supplied.
-
-For `npm run test:admin:web`, first serve a current web export on `http://localhost:8082` built with `EXPO_PUBLIC_API_URL=http://localhost:5102`. The test starts its disposable API on 5102 and exercises the bilingual dashboard. Browser/export checks do not replace actual device checks for the learner application.
-
-The badge review test uses its own disposable database and API on port 5114. It exercises authorization, the two badge states, concurrent reviews, audit records and public ranking. To exercise both dashboard languages, set `ELAKAR_REVIEW_WEB_EXPORT` to a current web export directory, or `ELAKAR_WEB_URL` to a running app's origin. Run `npm run test:badges -- --browser`. The browser test sends API traffic to the fixture database.
+Follow the [PDF learning setup](../README.md#run-pdf-learning-locally) and run `npm run test:ai-learning:web` against the Expo web export. The fixture uses a disposable database, synthetic PDFs and fake model responses. Release approval still requires owner-cleared sources, reviewer calibration and signed-device checks.

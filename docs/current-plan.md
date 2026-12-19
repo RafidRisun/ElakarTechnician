@@ -1,10 +1,65 @@
 # Current plan: Elakar Technician
 
+## Docker Desktop for local use
+
+The owner selected Docker only for local use. [Docker Desktop setup](docker-desktop.md) replaces the Windows executable and native startup scripts. The existing VPS release path is independent. No saved Windows data is automatically imported.
+
+- [x] Build the Expo export and .NET API with isolated PostGIS storage, automatic migrations and persistent media. Bind only nginx to localhost by default.
+- [x] Verify the browser journey, map and admin routes, media persistence, and the optional learning worker without a live Gemini call.
+- [x] Document Docker Desktop controls, optional Expo Go, private settings and safe restarts.
+
+Docker checks passed for the build, database migrations, 110 API assertions and 18 bilingual browser assertions. Both media volumes retained files across API recreation. The optional Python service verified the worker and both OCR languages. Its database role could write AI work and could not read providers or administrators. The Docker project also passed a full recreation with existing volumes and a second browser run. First admin creation and credentials export worked in a disposable database. Expo Go served an SDK 58 iOS manifest on loopback. Real Gemini calls, SMS delivery and physical phones remain unverified.
+
+## Release handoff (2026-12-14)
+
+The owner requested the full release without a separate pilot. Use the [release guide](release.md) for local Docker settings and deployment. The prior Windows database was backed up and upgraded. Its five historical courses have no active publication. The release targets manual payment review, SMS verification and AI qualification. No book or key ships in the release. The owner supplies credentials, rights-cleared PDFs and the public host. Live model quality, SMS delivery and signed handset builds still require those inputs.
+
+## Large scanned books and conceptual lessons (2026-12-13)
+
+**Implemented and verified locally with synthetic sources.** Start with [P55–P57](product.md#decision-queue), [LR-11 through LR-13](prd.md#5-badge-learning-and-administration) and the [implementation handoff](ai-learning-plan.md#large-scanned-books). Extend the existing schema 3 workflow. The December 12 checks below predate this change.
+
+- [x] Replace whole-book upload limits and full-file queue payloads with resumable transfers to private storage. Update Course Studio, .NET, proxy configuration and citation validation beyond page 300.
+- [x] Checkpoint page extraction. Use local Bengali/English OCR and selective Gemini Vision. Create valid PDF parts locally below the provider ceiling, process one at a time and resume through quota pauses or restarts. Preserve original page references.
+- [x] Merge evidence from every part into one five-lesson draft per badge. Exclude mathematics from lesson content, media, questions, rubrics and feedback. Keep the existing five-question, two-call quiz and 4/5 pass rule.
+- [x] Run synthetic large-file, mixed-language, interruption, citation and conceptual-content checks from the [acceptance plan](ai-learning-plan.md#5-delivery-and-acceptance).
+- [ ] Run the cleared-book pilot with real Bengali OCR and permitted Gemini Vision. Measure worker memory, latency and quiz responsiveness under the intended VPS workload.
+
+The implementation now streams resumable, checksum-verified chunks into private storage. The worker keeps per-page extraction and Vision checkpoints, publishes paginated review excerpts and composes one five-lesson draft from bounded evidence batches. Both services validate conceptual content. The editor requires explicit figure review. The defaults for live quiz access are unchanged. Local .NET build and architecture checks, lint, TypeScript, frontend unit tests, Expo web export, nine Python contract tests, 110 API checks and 14 migration checks passed. The large-book acceptance fixture processed six PDFs and 603 pages, including a 50.6 MB, 301-page book and a 48.7 MB, 298-page image-only scan. It retained 26,594 characters on one page and 668,526 across the import, inspected independently readable Vision parts, resumed a simulated 429 and cited physical page 301. The scan uses mocked Bengali OCR and Vision.
+
+Upload tests covered an interrupted transfer, an acknowledged byte-range replay, a simulated storage failure and a final checksum. An expired worker lease resumed at the pending page with the completed OCR work intact. Course Studio rejected an out-of-range citation on a later edit, a mathematical draft and an unreviewed figure. The existing quiz retained two normal model calls, the 3/5 reread and 4/5 pass thresholds, the fifth-pass invoice and manual activation. Chrome verified upload progress, paginated source review, bilingual draft preview and the saved bilingual quiz journey. The VPS proxy configuration and live assessment rollout remain release work.
+
+## PDF lessons and Gemini assessment (2026-12-12)
+
+**December 12 baseline.** Follow [PRD section 5](prd.md#5-badge-learning-and-administration), [P47–P54](product.md#decision-queue) and the [learning plan](ai-learning-plan.md). They supersede earlier plans for combined groups, variable bank draws and per-PDF lesson counts. Use badge → lesson → quiz throughout both interfaces.
+
+The implementation keeps .NET as the public API and uses private FastAPI for document processing and assessment. Full-lesson context is the default, with pgvector retrieval available when provisioned. See the [architecture](architecture.md#proposed-ai-learning-service) and [PDF shortlist](learning-pdf-sources.md).
+
+- [ ] Start with Common Safety. Combine one or more cleared PDFs, including a scan, into exactly five editable, fundamentals-focused lessons of about ten minutes each. Use OCR as needed and support visuals and tables.
+- [ ] Evaluate the [proposed LangChain integration](ai-learning-plan.md#proposed-langchain-integration) inside FastAPI. Compare lesson-scoped retrieval with full lesson context and verify the two-call quiz flow.
+- [x] Add one quiz per lesson. Generate five easy questions together for each attempt, show individually and grade together. Allow repeats only across attempts. Test resume, partial understanding, contradictions and the 4/5 boundary.
+- [ ] Validate AI qualification and manual payment review. Check input permissions, quotas, privacy and dispute handling before live rollout. Agree on cleanup periods for temporary records.
+- [x] Support the four trade badge slots and retire the old catalog and automatic seeding. Verify fresh installs and upgrades, historical qualifications, invoices and enabled badges.
+- [ ] Publish and review the complete 25-lesson curriculum when cleared owner PDFs are available.
+
+The repository now has schema 3 publications, PDF import and indexing jobs, a private FastAPI service, Course Studio source review, and saved bilingual quiz conversations. Migration 20261212140000 clears old active publication pointers and leaves historical qualifications and invoice records available. API startup no longer seeds the bundled catalog. The old practice endpoint is retired. AI assessment starts default to disabled pending acceptance and operational review. Local verification uses synthetic inputs and a fake model.
+
+Checks completed include the .NET build, architecture checks, lint, TypeScript, frontend unit contracts, Expo web export, six offline PDF and model contracts, 110 API regression checks and 14 migration checks. A separate FastAPI/PostGIS fixture published exactly five lessons from two synthetic PDFs for each of the five badge slots. It verified private draft media, shared and trade-specific access, idempotent imports, simultaneous quiz starts, five-turn grading recovery, the 3/5 and 4/5 thresholds, the fifth-pass BDT 200 invoice and manual activation. The parser tests exercise the scanned-page branch with mocked Bengali OCR, including numerals. In Chrome, the learner switched languages with an unsent reply, reloaded a saved Banglish turn and saw five results. Course Studio uploaded a PDF, applied the generated draft and previewed the lessons in both languages.
+
+Release work includes supplying cleared PDFs for each badge, reviewing Bengali OCR with the actual engine, checking reading time and grounding with a bilingual trade reviewer, comparing real pgvector retrieval with full-lesson context, confirming Gemini project quotas and data terms, and testing signed Android/iOS devices. Assign a grade-appeal reviewer and decide the reply, source and derived-data cleanup periods before enabling live assessment.
+
+## Hosted AI quiz showcase (2026-11-28)
+
+Use the existing signed-in Common Safety exercise as **Test AI Quiz**. Show the question-and-answer history in order, keep the reply composer below the scrollable conversation, and present the outcome with per-answer feedback. Keep the five-question lesson, saved-session behavior and separate badge assessment. Remove the provider-specific copy from the screen.
+
+- Lint, TypeScript, frontend unit tests, backend build and Expo web export passed. The 28-check disposable-database suite passed with a bilingual browser run covering chronological chat, a draft during a language switch, reload and resume, and five verdicts.
+- The VPS release includes the verified web export and a rollback-capable installer. Live inference requires the Workers AI credentials in the API environment. An authenticated run on the VPS is still pending.
+- Nginx returned 413 for a synthetic 1.1 MB request to the photo route. The installer configures a 5 MiB limit for that route to accept a 3 MiB image encoded in JSON and checks a 4 MiB synthetic request. A real authenticated photo upload is still pending.
+
 ## Five-question conversational quizzes (2026-11-27)
 
 The owner selected a live, lesson-based conversation. When the technician starts a quiz, AI asks five open-ended questions and judges understanding from the replies, including Banglish. The [conversational quiz plan](conversational-quiz-plan.md) covers generation, grading, the model cost comparison and rollout.
 
-The first implementation is a practice-only conversation from Common Safety's published Safe Isolation lesson. It asks five questions, accepts Bengali, Banglish and English replies, and displays five judgments with quoted reply evidence. The server saves the latest session per provider, and the regular assessment controls badge progress. See the [local pilot setup](../README.md#try-the-common-safety-ai-pilot). Reviewer calibration, live latency and cost, and the policy for badge grading remain open.
+The first implementation is a practice-only conversation from Common Safety's published Safe Isolation lesson. It asks five questions, accepts Bengali, Banglish and English replies, and displays five judgments with quoted reply evidence. The server saves the latest session per provider, and the regular assessment controls badge progress. This practice route was later retired. See the [replacement setup](../README.md#run-pdf-learning-locally).
 
 Local verification passed 28 focused API checks and a bilingual browser journey against disposable PostgreSQL and an HTTP model fixture. The browser switched languages mid-question, resumed a saved Banglish reply after reload and displayed five verdicts. The API regression run passed 161 checks and the EF migration run passed 11. Backend build, architecture checks, model adapter checks, lint, TypeScript, frontend unit tests and Expo web, Android and iOS exports passed. Live Workers AI inference and physical devices remain unverified.
 
@@ -248,13 +303,9 @@ Verification passes under `.local/module-progress`: 19 progress cases, bilingual
 
 Lint, TypeScript, web export, Android/iOS Hermes exports and current backend build pass. The live iOS bundle serves the module flow with the LAN API and excludes test localhost:5101; API5/SDK58.0.0 remain online at `exp://192.168.68.105:8081`. No phone was connected to receive the reload broadcast, so reopen/reload Expo Go for device confirmation. All disposable test databases/APIs are cleaned up. Existing launcher/account data and unrelated owner work are preserved; no reset, commit/push, branch switch or deployment. Physical-device gestures/rendering remain unverified.
 
-## Completed: one-click Windows launcher (2026-10-25)
+## Retired Windows startup (2026-10-25)
 
-The owner requested an executable to start the backend and Expo. A small Windows Forms launcher now builds from `tools/Launcher` to ignored root `Start Elakar Technician.exe`, using the Windows Framework compiler and existing project dependencies. It detects LAN IPv4, starts/reuses the persistent database and matching servers, builds the current backend, verifies phone bundling and displays a local Expo Go QR. Stop/close affects only launcher-started API/Expo trees; data and reused servers remain. See [design](superpowers/specs/2026-10-25-windows-launcher-design.md) and [plan](superpowers/plans/2026-10-25-windows-launcher.md).
-
-The root executable is built and usable; final GUI startup from stopped database/API/Expo passed. All 46 launcher contracts pass, including owned worker-tree cleanup, preservation of unrelated processes, quoted paths, exact API configuration/SDK 58 virtual-env resolution, QR pixel fidelity and HTTP cancellation. Real warm adoption, occupied unrelated 5080/8081 rejection without stopping their servers, duplicate invocation, GUI Ready/address state and closing-owned-servers while keeping PostgreSQL were verified. Independent review found one Important API-prefix readiness bug; reproducing tests failed before the exact initializer/environment comparison and passed afterward. Cold startup exposed a slow Metro crawl of generated archives; excluding `.local` resolved it with normal watching enabled. Lint, TypeScript, 23-route web/Android export, live iOS bundling and backend build passed. Windows screenshot capture was unavailable; actual controls/status were checked through accessibility and the QR bitmap was checked module-for-module. Physical phone interaction remains unverified by this task.
-
-Existing provider/session/lesson/group-pass/migration record hashes stayed unchanged across restarts, and all four attempts remained. While the app was available, the account completed a badge payment: one award was added and an attempt marked paid. That legitimate concurrent learning activity was preserved; a strict all-table hash comparison was therefore replaced with the scoped comparison above, without restoring or deleting anything. Final launcher PID 37124 owns the current API/Expo, SDK 58.0.0/account `rafidrisun`, and API courseCount 5. Runtime logs/results are under `.local/launcher` and `.local/launcher-development`. No new application dependency, account reset, commit/push or deployment. Unrelated owner source/handoff/PDF changes remain untouched.
+The original [design](superpowers/specs/2026-10-25-windows-launcher-design.md) and [implementation plan](superpowers/plans/2026-10-25-windows-launcher.md) are historical. Use [Docker Desktop](docker-desktop.md) for current startup.
 
 ## Completed: supplied PDF/image trade curriculum (2026-10-25)
 

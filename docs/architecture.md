@@ -1,5 +1,62 @@
 # Elakar Technician architecture
 
+## Proposed AI learning service
+
+### Release configuration (2026-12-14)
+
+The [release guide](release.md) supersedes earlier pilot and service-startup guidance. Local services use [Docker Compose](docker-desktop.md). The optional learning configuration supplies the same private service token to the API and Python. Only the Python processes load the Gemini key from the private settings file. They connect through an AI-only PostgreSQL login. A database session advisory lock admits a single worker and exposes its presence to the authenticated readiness check. Course Studio checks private storage, the worker, the API and database before enabling uploads. Readiness makes no Gemini call.
+
+The Docker image includes Tesseract with the Bengali and English language packs. Vision measures the rendered page without source metadata before considering overlapping regions. The final bilingual draft has a longer model timeout than interactive assessments. Approved embeddings use 768-dimensional PostgreSQL arrays. Large lessons use scoped cosine distance via pgvector where installed or PostgreSQL array arithmetic otherwise. The same lesson and revision filters apply to both. A small lesson can be supplied whole.
+
+Release web builds use the browser's HTTPS origin for API requests. The native build requires an explicit public API URL. Production nginx proxies the public API and media to .NET on loopback. Only a configured local reverse proxy supplies scheme and client IP. FastAPI stays on loopback and the source directory remains outside both public roots.
+
+### Large scanned books and Gemini Vision (2026-12-13)
+
+**Implemented locally.** [LR-11 through LR-13](prd.md#5-badge-learning-and-administration) extend the December 12 implementation below. See [limits, component changes and acceptance](ai-learning-plan.md#large-scanned-books).
+
+- Course Studio uploads whole books through resumable requests to .NET. Replace fixed source size, count, page and text ceilings with private streamed storage, checksum verification and durable job references. Keep each request small enough for the proxy and server. Progress and excerpts must remain readable without returning every page at once.
+- The Python worker uses local Bengali/English OCR and selective Gemini Vision. Create valid independent PDF parts locally for visual processing, each below the provider size ceiling and within its page and token budgets. Process sequentially and record the mapping back to the original file and page. Keep completed parts through restarts and quota waits.
+- Synthesize one five-lesson draft across all sources. Exclude mathematics from all lesson and assessment content, including visuals and feedback. Preserve document citations and score metadata. The quiz continues to retrieve only the approved lesson. Its two normal generation calls are independent of import volume.
+
+### Existing service boundaries
+
+**Replacement implementation, 2026-12-12.** [PRD LR-01 through LR-10](prd.md#5-badge-learning-and-administration) define the replacement. The structure is **badge → five ordered lessons → one quiz per lesson**. One shared Common Safety curriculum and four trade curricula yield 25 lessons and 25 quizzes. The local implementation uses the following service boundaries.
+
+```mermaid
+flowchart LR
+    Admin[Course Studio] --> API[".NET 10 API"]
+    App[Technician app] --> API
+    API -->|Private requests| AI[FastAPI and worker]
+    AI -->|Permitted content| Gemini[Gemini API]
+    API --> Core
+    AI --> Index
+    subgraph PostgreSQL
+        Core["Courses, attempts, invoices, badges and PostGIS"]
+        Index["AI jobs, sections and pgvector"]
+    end
+```
+
+| Boundary | Responsibility and access |
+| --- | --- |
+| Expo and Course Studio | Use the existing authenticated .NET endpoints for content, sessions, progress, invoices and administration. No model credentials or direct database access. |
+| Public .NET 10 API | Authorize uploads, validate drafts, publish immutable revisions, assign allowed lesson IDs, store conversations and enforce eligibility. Validate grading evidence, compute scores and commit progress. Keep all invoice, entitlement and ranking writes here. |
+| Private FastAPI service | Extract PDF text, OCR low-quality pages, combine sources by badge, build bilingual drafts, embed approved blocks, retrieve passages, ask Gemini for questions and evaluate answers. Run long imports in a resumable worker using the same Python package. Only the private service and worker hold model credentials. |
+| PostgreSQL with PostGIS and proposed pgvector | Retain the existing relational catalog and PostGIS discovery data. Use an isolated `ai` schema for extraction, job state and derived vectors. Restrict Python to that schema. .NET supplies approved content through a versioned private contract. Keep EF as the migration authority and provision extensions separately. |
+
+Use authenticated service requests over a private interface. .NET records durable work in the same transaction as the import or publication event. A dispatcher retries by operation ID. Python records the job once and returns status or structured results. Accept results only for the expected operation, draft version or publication hash. No database transaction spans an inference call. Source files stay in private storage outside public uploads.
+
+**Source and publication model.** A badge revision references one or more private PDFs by checksum and document ID. Track extraction method, confidence and page number per page, including figure and table references. Retain document and page provenance per lesson block. Validate exactly five ordered lessons with a one-to-one quiz definition. A quiz definition identifies the lesson and generation rules. Questions are created per attempt. The old course key may remain an internal identifier. No intermediate hierarchy is required.
+
+**Retrieval and scoring.** Index the approved publication separately from raw PDF extraction. Restrict evidence to one badge, revision and lesson before ranking. Freeze five easy, distinct questions and their rubric in one generation request. Enforce uniqueness only within the attempt. Grade together in a second request. A close answer showing partial understanding earns one point. A direct contradiction or unrelated reply earns zero. .NET applies 4/5 per quiz and requires five separate passes before invoice eligibility. Admins control live activation.
+
+**Replacement and record lifetime.** Remove the old catalog from active discovery, seeding, retrieval and assessment. Keep prior qualifications and financial records independent of deleted content. Separate resumable replies and transient OCR files from durable progress. See [record lifetime](ai-learning-plan.md#what-to-keep-and-why) for proposed cleanup rules.
+
+Migration 20261212140000 adds schema 3, resumable quiz sessions, a .NET dispatch queue and the private `ai` schema. The schema stores embeddings as 768-float arrays and uses pgvector cosine distance when the optional extension is provisioned. The default pilot sends complete lessons. Python uses LangChain structured responses, with both the model and prompt version frozen for the grading operation. The .NET API retains sole ownership of grading commits, invoices and entitlements.
+
+Migration 20261213140000 adds admin-owned upload offsets and private document, page and synthesis checkpoints. New imports send file references through the database work records. The PDF content lives in a shared private directory outside the .NET web root. Course Studio uses incremental SHA-256 from `@noble/hashes` so the browser can match the same bytes after reselecting a book, including on the local Docker site. Each upload request carries up to 1 MiB. Python caches extraction by checksum and processing version and serves bounded page excerpts through the .NET Studio API. Older queued work can materialize its previous inline files on first processing. Publication validates PDF citations against completed imports for the same badge. The public API serves uploaded figures only when referenced by an active publication. Admin-authenticated preview can serve draft figures. See the [implementation sequence, data contract and recovery plan](ai-learning-plan.md).
+
+## Existing implementation
+
 **Password recovery (2026-11-24).** Migration 010 extends the shared SMS challenge store to cover password reset. Only the account’s permanent, SMS-verified number can receive a recovery code. The public send response does not disclose eligibility. Confirmation consumes the provider-bound code, updates the password hash and revokes that provider’s web and native sessions in one PostgreSQL transaction. The app then returns to sign-in. Recovery uses the same send caps and cooldown as signup and account verification.
 
 The API records a reservation before queuing a single gateway attempt. The HTTP response returns independently of gateway latency. Requests for unknown or unverified numbers receive the same response and cooldown, without spending the app-wide SMS allowance. If an API process stops during dispatch, the reservation still counts and the server does not automatically resend.
@@ -12,7 +69,7 @@ Updated 2026-11-23 (requirements note; implementation remains unchanged). The Ex
 
 Migration 008 allows variable draw lengths and scores. Each randomized group stores an admin-selected `attemptSize`. Publication checks that it fits the bank. The quiz service shuffles the full bank and records the first `attemptSize` positions. Grading and badge eligibility use the recorded attempt total, including for attempts earned before migration.
 
-**Common Safety AI practice.** The provider-authenticated practice route loads the published Safe Isolation lesson and sends selected lesson text and typed replies to Workers AI. An additive EF migration gives each provider one saved conversation. The Application workflow claims each model step through a versioned PostgreSQL update, commits the submitted reply before inference, and saves the result only while it still owns the claim. Practice has its own score and storage. The published quiz continues to govern badge progression. See the [pilot setup](../README.md#try-the-common-safety-ai-pilot).
+**Retired Common Safety AI practice.** The former Workers AI integration used the published Safe Isolation lesson, saved one practice conversation per provider and kept practice scores separate from qualification. The [current setup](../README.md#run-pdf-learning-locally) covers the replacement.
 
 Mobile-only release boundary (owner-confirmed 2026-10-31): Android/iOS store apps only; no public Expo web-app deployment. Retain web source for development verification. Deploy the HTTPS API, media and backend-served map HTML/JS needed by the native WebView, plus any required privacy/support/account-deletion URL resources. These supporting endpoints do not imply publishing the full web application. The owner has no Elakar-specific domain yet; API hostname choice remains open. The existing website/domain is client-owned; previously reported DNS access does not establish ownership or permission to reuse it for Elakar. Preserve it separately. The earlier three-platform release and blanket badge/payment deferral references below are historical; the 2026-11-23 update above governs manual payment scope.
 
@@ -58,7 +115,7 @@ Frontend source stays in src. The API is alongside it under backend/ElakarTechni
 
 ## Following a feature
 
-Start from its route in `src/app`, which adapts the URL to a feature screen. Each feature under `src/features` owns its screens, API functions, query hooks and local workflow components. Shared visual primitives remain in `src/components`. `src/domain` defines stable service/badge keys, coordinates and rich lesson blocks without importing image metadata. HTTP/error/token mechanics live in `src/lib/http`; the API base initializer remains in `src/lib/api.ts` because the development launcher inspects that exact configuration.
+Start from its route in `src/app`, which adapts the URL to a feature screen. Each feature under `src/features` owns its screens, API functions, query hooks and local workflow components. Shared visual primitives remain in `src/components`. `src/domain` defines stable service/badge keys, coordinates and rich lesson blocks without importing image metadata. HTTP/error/token mechanics live in `src/lib/http`; the API base initializer remains in `src/lib/api.ts` and selects the current web origin for the Docker build.
 
 For discovery, follow `src/app/mechanics.tsx` through `discovery-api.ts` to `ProvidersController`, `FindNearbyProviders`, and `EfNearbyProviderSearch`. PostGIS applies the radius and ordering. The app uses `useInfiniteQuery` with exact coordinate keys and 30-second freshness. Changing the service or pin changes the query, and appended pages deduplicate provider IDs.
 
@@ -175,9 +232,9 @@ Customer place search uses the existing Photon proxy. The inline Search button o
 
 OSM tiles have attribution and ordinary browser caching. Tile, geocoding and suggestion hosts are configurable on the server. The public Photon demo permits moderate use but has no uptime guarantee; select an appropriate/self-hosted service before scaling. No offline tile download, prefetch, or Google Maps is implemented. Full-screen overlays leave zoom controls and attribution above the bottom action. App-owned controls, cards, photos, badges, progress bars and Leaflet UI use sharp corners, except for the language button (6 px radius) and circular map marker. The marker's scoped CSS overrides the map's blanket sharp-corner rule; the geographic 500 m circle also remains a circle.
 
-## Learning and simulated payment
+## Learning, invoices and demo payment
 
-The owner supplied Figma material, followed by complete PDF/image exports on 2026-10-25, and authorized bilingual courses with quizzes after each lesson or explicit combined group, plus Common Safety derived from corrected safety sections. Five courses publish 22 lessons, 17 groups, 140 questions and 21 original diagrams. [Course authoring](course-content.md) records publication and [source coverage](course-sources.md) links the export manifest and editorial corrections. Unavailable badge/service combinations retain the coming-soon fallback. Correct answer keys stay in the backend catalog.
+The owner supplied Figma material, followed by complete PDF/image exports on 2026-10-25, and authorized bilingual courses with quizzes after each lesson or explicit combined group, plus Common Safety derived from corrected safety sections. Five courses contain 22 lessons, 17 groups, 140 original questions plus 140 variants and 21 original diagrams. [Course authoring](course-content.md) records publication and [source coverage](course-sources.md) links the export manifest and editorial corrections. Unavailable badge/service combinations retain the coming-soon fallback. Correct answer keys stay in the backend catalog.
 
 Schema2 courses have stable course/lesson/quiz IDs, badge/service keys, bilingual rich blocks and explicit ordered quiz.lessonIds. Blocks support headings, paragraphs, lists, tables and local images. `ICourseCatalog` is asynchronous and backed by `DatabaseCourseCatalog`: normalized editable `courses`, `course_lessons`, `course_quiz_groups` and `course_quiz_questions` plus immutable serialized `course_publications`. A transactional/advisory-locked `course_catalog_imports` marker imports the bootstrap file once, including empty catalogs, preserving exact existing `Course.Key` hashes. Later restarts never reread/overwrite database edits from JSON. Published snapshots preserve original serialization; draft save and publication lock/version checks reject stale edits. Publication enforces contiguous complete group coverage and bilingual content. Changed published hashes use separate progress; unchanged import/republish keeps the revision.
 
@@ -189,7 +246,7 @@ Lessons must be reviewed in order and each group must pass before the next group
 
 The lesson screen's scroll container is keyed by account, course/revision and derived lesson index. Advancing within a combined group mounts the next long lesson at its beginning; changing only the current lesson to quiz-ready does not reset its scroll. No shared screen component, new dependency or backend behavior is needed.
 
-The pass that completes every quiz group records qualifiesBadge:true and permits a labelled BDT200 bKash simulation. Earlier passes cannot pay. The simulation collects no financial credentials and makes no bKash API call. A transaction locks the account/attempt and inserts one unique provider/badge award. Repeated requests cannot duplicate it. Pending qualifying attempts resume from profile and remain eligible across content revisions. Additive migration003 retains legacy attempt totals/eligibility and existing sessions/accounts/awards.
+Only the pass that completes every quiz group records `qualifiesBadge: true`. In manual mode, it permits a BDT 200 invoice and the separate admin review described above. In demo mode, the labelled simulation collects no financial credentials and makes no bKash API call. A transaction locks the account and attempt and inserts one unique demo award per provider and badge. Pending qualifying attempts resume from Profile and remain eligible across content revisions.
 
 `/badge-intro` is the authenticated module progress hub. `moduleProgress` derives a rounded percentage from the actual lessons plus quiz groups, with each step weighted equally; pending/earned legacy evidence restores the full schema1 module because its quiz endpoint resets review even after success. Schema2 always uses current revision review/pass data, even when a badge was earned on older material. Combined quiz coverage is shown beneath its checklist row. No curriculum, answer keys, database schema or endpoint was added.
 
@@ -199,17 +256,17 @@ At 100%, the hub loads `/me/pending-badges` and opens the qualifying attempt wit
 
 ## Runtime and operations
 
-`tools/Launcher` contains a Windows Forms development launcher compiled by the installed .NET Framework compiler into the ignored root `Start Elakar Technician.exe`. It validates dependencies, detects LAN IPv4, reuses matching services, starts the existing database bootstrap and builds the API into `.local/launcher/backend`. Child Expo runs online in Go mode with normal watching, using the detected API URL. API health, SDK58/project-root identity, exact effective API configuration (including SDK58's virtual environment module), phone-bundle success and locally encoded QR data are checked before Ready. The window owns only the processes it starts; Stop/close cancels startup and stops those API/Expo trees while preserving the database/reused services. It does not replace the app/API or add application dependencies.
+[Docker Compose](../compose.yaml) is the only local runtime. nginx serves the static Expo export on loopback port 8082 by default. It forwards API, map, vendor and media requests to .NET on the project network. Browser sessions stay on one origin. The API waits for PostGIS over TCP, applies migrations and becomes healthy before nginx starts. The Docker build excludes local settings, host databases and user files. [Docker Desktop setup](docker-desktop.md) covers the optional Expo Go service and the private learning service, worker and restricted database grants.
 
 `metro.config.js` extends `expo/metro-config` and excludes the generated `.local` tree from Metro's file map/watch. Local database files, archived dependency trees and exports are not app modules; excluding them avoids slow normal-mode startup while keeping source live reload enabled.
 
 The current frontend uses Expo SDK 58, React Native 0.88 and React 19.3. Use the matching Expo Go runtime and a supported Node version from `package.json`. The custom root header explicitly remains opaque under Router 58. Native safe areas still use `react-native-safe-area-context`; Router 58 no longer measures web insets, so shared web containers and full-screen map overlays use CSS `env(safe-area-inset-*)` values. Map controls retain both the native bottom-inset parameter and CSS browser insets.
 
-The Windows bootstrap creates .local/pgsql and .local/pgdata on port 55432 without changing the existing PostgreSQL service. Credentials are generated locally and ignored. A Docker alternative is provided but untested on this computer.
+Named volumes preserve PostgreSQL data, photos, course images and optional source books separately. Python mounts books read-only. Only nginx publishes a port by default. The Expo Go configuration additionally binds the development server and web address to the selected LAN IP.
 
 EF Core migrations own the schema and record changes in `__EFMigrationsHistory`. The migration command serializes changes with the original advisory lock. It applies remaining legacy scripts, compares the schema with the verified EF baseline, and records adoption in one transaction. The legacy `schema_migrations` table remains as upgrade history. Review the generated SQL for subsequent migrations. See the [README](../README.md#apply-database-migrations).
 
-Back up the database and wwwroot/uploads. Generated runtime data, secrets, photos, bin/obj and exports are Git-ignored. The backend-only course catalog is intentionally source-controlled.
+Back up the database, profile photos, course images, source books and private settings. Generated runtime data, secrets, photos, bin/obj and exports are Git-ignored. The backend-only course catalog is intentionally source-controlled.
 
 Deployment needs HTTPS, cookie-compatible frontend/API origins, matching CORS, selected map/geocoding hosts, backups and device validation. Budget, date and public access remain owner decisions.
 
@@ -230,4 +287,4 @@ All owner answers remain in [product.md](product.md): saved locations, PostGIS, 
 - [Nominatim policy](https://operations.osmfoundation.org/policies/nominatim/)
 - [Photon search-as-you-type service and public demo policy](https://github.com/komoot/photon)
 - [OSM tile policy](https://operations.osmfoundation.org/policies/tiles/)
-- [Official PostGIS Windows releases](https://postgis.net/documentation/getting_started/install_windows/released_versions/)
+- [Docker Compose startup order](https://docs.docker.com/compose/how-tos/startup-order/)

@@ -1,6 +1,8 @@
 # Elakar Technician — Product Requirements Document
 
-Last reviewed: 2026-11-24. Status: consolidated requirements for the existing product and its next Android/iOS release; the store release is not complete. The owner now requires temporary manual bKash invoices/admin badge activation at BDT 200 per badge for the first public release, superseding the previous “Coming soon”/badge deferral.
+**Release decision · 14 December 2026.** Enable the full five-lesson qualification workflow for eligible providers as soon as services are configured and their badge is published. No pilot cohort is required. Show administrators when private processing is unavailable before accepting source selections. Explain Gemini grading and partial credit to learners. Keep the existing manual payment decision with the administrator. See [release configuration](release.md).
+
+Learning requirements updated 2026-12-13. The Android/iOS store release remains incomplete. The first public release includes manual bKash invoices and admin activation at BDT 200 per badge. The AI rollout has its own testing criteria and no confirmed release date.
 
 This PRD brings together the accepted decisions in the [product brief](product.md), [launch brief](pilot-brief.md) and latest [implementation checkpoints](current-plan.md). It does not approve new features, budgets or policies. Dated owner decisions take precedence over older examples and recommendations. The [implementation checklist](implementation-checklist.md) records what is complete, partial, pending and deferred.
 
@@ -16,7 +18,7 @@ The four visible services are Electrician, Fridge Technician, AC Technician and 
 | --- | --- |
 | Customer | Browse without an account, choose a service and location, find matching technicians within exactly 500 metres, and call a selected provider. |
 | Technician/provider | Register, verify phone ownership for the live release, sign in, maintain a profile and saved service location, and remain discoverable without staying online. |
-| Administrator | Use a separate account to maintain bilingual courses and publications; extend the dashboard with provider/invoice search, module completion visibility and manual badge enable/disable controls for first release. Course editing and manual badge administration are available locally. |
+| Administrator | Maintain bilingual badge lessons from supplied PDFs, review drafts and publish. Look up providers and invoices, see quiz progress and manually enable or disable badges after payment review. |
 | Project owner/operator | Operate the backend, maintain backups, handle incidents and support, and control SMS costs. The owner accepted sole operational responsibility on 2026-10-31; public contact details and coverage arrangements remain open. |
 
 ## 3. Delivery scope and current state
@@ -24,7 +26,7 @@ The four visible services are Electrician, Fridge Technician, AC Technician and 
 | Delivery | Scope and status |
 | --- | --- |
 | Existing local demo | Implemented discovery, real phone/password accounts, profiles, simulated phone verification, five bilingual courses, quizzes, progress, simulated badge payments/awards and database-backed Course Studio. Android/iOS/web source exists; physical-device acceptance remains unverified. |
-| Next public release | Real SMS verification/recovery, discovery/profile/contact and existing learning/module journeys, BDT 200 manual bKash invoices with admin-controlled badges, and signed Android/iOS apps on Google Play and the Apple App Store after controlled testing. Incomplete. |
+| Next public release | Real SMS verification/recovery, discovery/profile/contact and badge learning journeys, BDT 200 manual bKash invoices with admin-controlled badges, and signed Android/iOS apps on Google Play and the Apple App Store after controlled testing. Incomplete. |
 | Backend and supporting resources | Owner's Ubuntu VPS with a public HTTPS API, media, native map assets and privacy/support/deletion resources. A public-IP TLS setup is recorded, but the .NET API is not deployed. No public Expo web-app release. |
 | Later payment workstream | Automated bKash gateway integration and reconciliation under the approved distribution/payment arrangements. Manual invoices/admin activation and the live learning/badge journey are now first-release requirements, not deferred. |
 
@@ -49,9 +51,9 @@ These requirements describe the intended core release. Current implementation st
 | FR-09 | Profile management | Keep separate Overview, Full Profile and Edit Profile screens. Permit name, approximate area, private details, photo and saved-location changes; service stays read-only. Photo selection previews until Save. Cancel discards unsaved edits. Disclose partial save/photo failures and retain retry input. |
 | FR-10 | Returning-provider navigation | Restore the session before choosing guest/provider content. Signed-in providers skip Work introductions and go to Profile. Back navigation must not bounce through guest onboarding. |
 | FR-11 | Language and interaction | Preserve Bengali-first/English controls, translated validation/status messages, localized category names and existing typography/styling. Verify critical journeys in both languages on target devices. Preserve canonical API/category/route keys when display wording changes. |
-| FR-12 | Manual invoice and payment instructions | After module completion, Pay creates a persistent BDT 200 invoice with a unique reference for the provider/badge. Show personal bKash Send Money recipient 01671048227 and require the invoice number in the transfer reference. Explain that activation follows manual review and may take some time. Invoices never expire. Show 01671048227 as the support contact for incorrect or duplicate transfers on the invoice and its downloadable PDF in the provider’s selected language. Qualification survives a course update, including when Pay is first pressed after republication. Invoice creation does not charge or unlock. See the [detailed requirement](manual-bkash-requirements.md). |
-| FR-13 | Admin user/invoice list | Extend the separate admin dashboard to list providers, including users without invoices, and show phone, latest invoice reference/associated badge, module completion and badge state. Search by reference or provider phone; keep different badges/modules distinguishable. |
-| FR-14 | Manual badge activation | Admins can enable/disable the selected user's specific badge after checking the payment/module context. Persist and reflect the change in profile, public display and ranking; preserve module progress and invoice history. Provider sessions cannot use admin controls. |
+| FR-12 | Manual invoice and payment instructions | After qualification for a badge, Pay creates a persistent BDT 200 invoice with a unique reference for the provider/badge. Show personal bKash Send Money recipient 01671048227 and require the invoice number in the transfer reference. Explain that activation follows manual review and may take some time. Invoices never expire. Show 01671048227 as the support contact for incorrect or duplicate transfers on the invoice and its downloadable PDF in the provider’s selected language. Qualification survives a course update, including when Pay is first pressed after republication. Invoice creation does not charge or unlock. See the [detailed requirement](manual-bkash-requirements.md). |
+| FR-13 | Admin user/invoice list | Extend the separate admin dashboard to list providers, including users without invoices, and show phone, latest invoice reference/associated badge, lesson and quiz completion and badge state. Search by reference or provider phone; keep different badges distinguishable. |
+| FR-14 | Manual badge activation | Admins can enable/disable the selected user's specific badge after checking the payment and qualification. Persist and reflect the change in profile, public display and ranking; preserve learning progress and invoice history. Provider sessions cannot use admin controls. |
 
 ### Provider information boundary
 
@@ -63,36 +65,50 @@ These requirements describe the intended core release. Current implementation st
 | Exact saved coordinates | Used for provider location management/search; excluded from public result projections. No continuous location tracking. |
 | Passwords, session tokens, SMS credentials and future OTPs | Never public profile data. Preserve password/session hashing, protected transport/storage and server-only gateway configuration; future OTPs must not appear in logs or API responses. |
 
-## 5. Retained learning and administration requirements
+## 5. Badge learning and administration
 
-The local provider and admin journeys support manual badge activation and PDF invoices. The expanded quiz banks contain 280 bilingual questions across the existing 17 groups. Signed-device acceptance and release operations remain open.
+**Confirmed target, 12 December 2026.** The learning hierarchy is **badge → lesson → quiz**. Remove the intermediate module concept and its labels from both languages in the app and Course Studio. The old catalog and question banks describe the existing implementation only.
 
 | ID | Requirement |
 | --- | --- |
-| LR-01 | Retain Common Safety and Electrician, Refrigerator, AC and TV fundamentals: 5 bilingual courses, 22 lessons, 17 quiz groups, 140 original questions plus 140 bilingual variants and 21 source diagrams. Preserve provenance and editorial safety corrections. |
-| LR-02 | Require ordered lesson review and at least 80% per quiz group. A failed group resets only its required review; earlier passes remain saved. Score on the server and exclude answer keys from learner responses. |
-| LR-03 | Persist revision-scoped progress and display lesson/quiz checklists, completion percentage and the next required step. Only the final qualifying attempt after all groups pass can enter the badge invoice flow in manual mode. |
-| LR-04 | The existing BDT 200 bKash step is explicitly simulated locally and makes no real charge. The owner separately approved BDT 200 per badge for the new live manual flow on 2026-11-23. Replace live auto-award simulation with invoices/manual administration; retain owned, transactional and unique live entitlements with separate demo provenance. |
+| LR-01 | Provide one shared Common Safety badge and four service-specific fundamentals badges covering electrical, fridge, AC and TV work. Each technician sees Common Safety and the fundamentals badge for their service. Each badge contains exactly five ordered bilingual lessons, each followed immediately by its own quiz. No combined lessons or additional final exam. |
+| LR-02 | Pass each quiz independently with 4/5 or 5/5. A score of 0–3 requires rereading only that lesson before retry. Keep earlier passes. Do not average scores across lessons or impose an extra automatic failure for a single answer. |
+| LR-03 | Track progress per technician, badge revision and lesson. Show all five lesson and quiz pairs and the next action. Only passing all five quizzes qualifies the technician for the invoice. |
+| LR-04 | Keep the BDT 200 invoice and manual activation workflow. Demo payments and practice results cannot confer a live badge. |
 | LR-05 | Course Studio uses separate admin accounts/sessions, mandatory initial password change, paired Bengali/English editing, images/rich blocks, preview, private drafts, version-conflict handling and validated publication. Providers cannot administer content. |
-| LR-06 | Store editable courses and immutable publications in PostgreSQL. Preserve existing revision keys through the one-time archive import; changed publications receive separate learner progress without deleting existing awards or eligible pending attempts. |
+| LR-06 | Store editable drafts and immutable published revisions in PostgreSQL. Preserve existing qualifications, invoices and awarded badges across replacement. Progress on earlier revisions remains separate. |
 
-See [course sources](course-sources.md), [course authoring](course-content.md) and [Course Studio operations](admin-dashboard.md).
+See the [implementation plan](ai-learning-plan.md) for migration and acceptance. The [source history](course-sources.md), [authoring guide](course-content.md) and [admin guide](admin-dashboard.md) describe the existing system.
 
 ### Temporary manual payment requirement
 
 The [manual bKash requirements](manual-bkash-requirements.md) define the accepted first-release invoice/Send Money/admin flow, exact bilingual instructions, proposed implementation touchpoints, open operational details and acceptance checklist. Automated gateway checkout is not part of this temporary implementation. Price and first-release timing are settled; refund/review policies and permitted native purchase arrangements remain open.
 
-### Randomized quizzes
+### AI-assisted lessons and assessment (2026-12-13)
 
-For the initial expansion, author one additional bilingual question per existing question using the same lesson material and learning objectives. Keep each variant meaningfully distinct and retain the reviewed safety guidance. Across the 17 groups this expands the banks from 140 to 280 questions.
+**Local implementation.** The previous Common Safety practice route has been retired. The replacement uses saved five-question conversations and is disabled for live starts until the rollout conditions are met. The large-book upload, hybrid extraction and conceptual-content boundaries in LR-11 through LR-13 are implemented locally.
 
-Course Studio admins set how many questions each learner sees per attempt for each quiz group. The setting accepts any whole number from one through the number of questions in that group's bank. Changing the setting preserves the authored questions. For example, an admin can publish a bank of 30 with five questions per attempt. The server selects five distinct questions at random from all 30 and presents them in random order.
+**Target.** Use the Gemini API free tier. After testing, AI assessment counts toward qualification. [Reference PDFs](learning-pdf-sources.md) remain research candidates until the owner supplies or selects them and clears their use.
 
-An attempt retains its selection and order across language changes, reloads and submission retries. The server scores the questions shown and requires at least 80% correct. Providers who already qualified keep their eligibility after a change to the bank or the number drawn.
+| ID | Learner or administrator outcome |
+| --- | --- |
+| LR-07 | Admins attach one or more PDFs to a badge. Use their combined content as the sole source for all five lessons. Extract text and automatically run Bengali/English OCR on pages that need it. Focus on fundamentals and aim for about ten minutes of reading per lesson. Allow images, figures and tables. Preserve document and page references, allow editing and preview, and flag insufficient or unreadable sources. |
+| LR-08 | At every new attempt, generate five easy, distinct open-ended questions together from that published lesson. Questions may recur across attempts. Reveal one at a time, retaining questions and submitted replies on resume or language change. Accept Bengali, English, Banglish and mixed replies. |
+| LR-09 | Grade the five replies together. Award one point for a correct, close or mostly relevant answer demonstrating even partial understanding. Award zero for a wholly irrelevant answer or a direct contradiction, even with relevant terminology. Explain each judgment with a lesson reference. Technical or inconclusive results stay pending for recovery. |
+| LR-10 | Retire the existing courses and question banks from the active catalog. Use only new PDF-based lessons for new assessments. Preserve prior eligibility under LR-06. The administrator reviews payment and controls activation under FR-14. AI cannot activate a badge. |
+| LR-11 | Admins can supply complete scanned books, including files over 50 MB, without manual splitting. Remove fixed file-count, per-file, total upload, source-page and extracted-text ceilings. Long imports run in the background, show progress and resume after interruption or quota exhaustion. Never silently truncate a source. |
+| LR-12 | Combine local Bengali/English OCR with selective Gemini Vision for difficult pages and visual material. Automatically produce valid smaller documents for Gemini and process them one at a time. Keep original page references, display uncertain results for review and combine all sources into exactly five lessons per badge. |
+| LR-13 | Keep lessons, illustrations, tables, quiz questions, grading criteria and feedback free of mathematics in both languages. Exclude formulas, equations, computations, numerical problem solving and unit conversions. Allow qualitative comparisons and ordinary identifiers such as lesson numbers and page citations. |
+
+**Proposed rollout checks.** Review bilingual content and extracted diagrams with a trade instructor. Test near-correct answers, contradictions, language equivalence, retries and service failures before enabling AI qualification. Verify all five badge curricula contain 25 lessons and 25 quizzes in total.
+
+### Example of passing and retrying
+
+A technician scores 5/5, 5/5 and 3/5. The first two passes stand. The technician rereads lesson three, scores 4/5 on the retry and can now start lesson four.
 
 ## 6. Technical and operational requirements
 
-- Preserve Expo 58, React Native, TypeScript, Expo Router, shared twrnc UI and the existing feature modules. Keep .NET 10 and PostgreSQL/PostGIS; no rewrite or new service is selected by this document.
+- Preserve Expo 58, React Native, TypeScript, Expo Router, shared twrnc UI and the existing feature modules. Retain .NET 10 and PostgreSQL/PostGIS. A private FastAPI service and pgvector are [proposed for learning](architecture.md#proposed-ai-learning-service).
 - Keep saved server state in account-isolated, in-memory React Query caches and unsaved forms in workflow drafts. Offline persistence and automatic write replay are outside the current scope.
 - Use OpenStreetMap/Leaflet, the Nominatim provider-location integration and the separate Photon customer-search integration. Preserve attribution, explicit submission, caching and configurable hosts; choose suitable production service arrangements before rollout. No Google Maps.
 - Preserve API validation, ownership checks, private/public projections, hashed opaque sessions and transaction/idempotency protection. Complete real identity, proxy/abuse controls and release-specific isolation before enabling production flows.
@@ -109,16 +125,16 @@ The core release is complete only when all applicable launch items in the [check
 
 1. Real verification/recovery works with agreed abuse/spending limits; demo-only accounts and awards do not acquire live privileges.
 2. Guest search, fixed-radius results, profile management and phone contact work on signed Android/iOS builds in Bengali and English, including permission-denied and network-failure states.
-3. Eligible providers can reopen and download their non-expiring BDT 200 invoice with its reference, recipient and transfer-support contact after a course revision. Admins can search users and references, see module completion and enable or disable the correct badge. Invoice creation and demo endpoints cannot bypass review. Badge changes update public display and ranking.
+3. Eligible providers can reopen and download their non-expiring BDT 200 invoice with its reference, recipient and transfer-support contact after a course revision. Admins can search users and references, see lesson and quiz completion and enable or disable the correct badge. Invoice creation and demo endpoints cannot bypass review. Badge changes update public display and ranking.
 4. The actual HTTPS backend/media/map resources, backup restore, rollback, monitoring, privacy/deletion and owner support arrangements are demonstrated.
 5. Controlled testing findings are resolved, required store assets/account/review steps are complete, and approved Google Play/App Store listings are publicly installable.
-6. All 17 groups have reviewed bilingual question banks covering the corresponding lessons. An admin can publish a group with 30 questions and set it to draw five, then change the draw count while keeping all 30. Fresh attempts use the published count and a randomized selection and order. Retries of the same submission yield a consistent score, and publication preserves existing qualifications.
+6. Verify the released badge journey from lesson review through qualification and manual activation. For the new AI catalog, test LR-01 through LR-13, including a resumed attempt, an independent retry and previously earned qualifications after replacement.
 
 The temporary manual payment/admin flow is now a first-launch requirement; automated gateway integration remains deferred. Confirm the permitted distribution/payment arrangements for that manual experience and agree its review/refund policies before live enablement. A local build, Expo Go session, signed test build or store submission alone is not a public release.
 
 ## 8. Success measures
 
-Proposed measures to agree before rollout: registration-to-verification completion, OTP arrival/retry/spend, discovery no-results/errors, Call taps, module completion, invoice/review turnaround, profile/photo failures, crashes and support response. Avoid raw phone numbers, exact locations and private fields in analytics. Targets, measurement tools, cohort size and launch date remain open. No adoption or performance result is claimed by this PRD.
+Proposed measures to agree before rollout: registration-to-verification completion, OTP arrival/retry/spend, discovery no-results/errors, Call taps, badge qualification, invoice/review turnaround, profile/photo failures, crashes and support response. Avoid raw phone numbers, exact locations and private fields in analytics. Targets, measurement tools, cohort size and launch date remain open. No adoption or performance result is claimed by this PRD.
 
 ## 9. Open decisions and dependencies
 
@@ -128,6 +144,7 @@ Proposed measures to agree before rollout: registration-to-verification completi
 | Identity acceptance | Confirm the signup, verification and password recovery journeys on signed Android and iOS builds using real handset delivery. |
 | Manual payment operations | Refund outcomes, review turnaround, exceptional reference replacement and admin overrides. Incorrect or duplicate transfers go to invoice support at 01671048227. Invoices never expire. First-release manual invoices, BDT 200 price, recipient and admin controls are confirmed. |
 | Personal data | Final required fields, consent, retention/deletion/export arrangements and reporting/suspension policy. Preserve current private/public boundaries meanwhile. |
+| AI learning | Confirm source rights, free-tier audience and data restrictions, quotas, reviewer responsibilities, retention periods, evaluation thresholds and rollout timing. The 4/5 pass rule is settled. |
 | Hosting | Finish remaining account/workload/access-recovery and service supervision/deployment choices; revalidate the prepared IP HTTPS endpoint. Client-domain reuse is not authorized. |
 | Distribution | Developer-account readiness, signing custody/build route, devices/testers, store review access and release date. Android/iOS-only public release is already selected. |
 | Operations | Public support contact, coverage/absence procedures, backup/alert arrangements and total cost ceilings. The project owner is already the sole operator/support owner. |
@@ -135,6 +152,6 @@ Proposed measures to agree before rollout: registration-to-verification completi
 
 ## 10. Exclusions and document maintenance
 
-No first-release booking, chat, job payments, ratings, completed-job counts, provider service changing, live tracking, email/social login, additional services, public Expo web deployment or offline learning downloads. Future candidates in the roadmap require separate product decisions.
+No first-release booking, customer-provider chat, job payments, ratings, completed-job counts, provider service changing, live tracking, email/social login, additional services, public Expo web deployment or offline learning downloads. Future candidates in the roadmap require separate product decisions.
 
 Maintain accepted decisions in [product.md](product.md), requirement summaries here, implementation status/evidence in [implementation-checklist.md](implementation-checklist.md), and dated execution/test history in [current-plan.md](current-plan.md). Record architecture changes in [architecture.md](architecture.md). A proposal becomes a requirement only when accepted; a checked implementation item does not substitute for release verification.

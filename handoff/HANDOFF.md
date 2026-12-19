@@ -14,29 +14,9 @@ Read [AGENTS.md](AGENTS.md), [product decisions](docs/product.md), [architecture
 
 For curriculum edits also read [source coverage](docs/course-sources.md), [trade editorial audit](docs/course-trade-audit.md), [publication manifest](docs/course-publication-manifest.json) and [authoring](docs/course-content.md). Preserve all explicit combined groups and corrections accompanying inaccurate source diagrams. Keep answers backend-only. Stable IDs, revisions and ICourseCatalog prepare a future publisher; there is no admin dashboard.
 
-## Setup on Windows
+## Setup in the current checkout
 
-Use Node 24 or package.json's supported engine range, .NET 10, PostgreSQL 18 and PostGIS 3.6. The old system Node 22.12 is unsupported. On the existing PC, supported Node is available at `C:/Users/User/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/bin/node.exe`. A new checkout needs `npm ci` and the README's database prerequisites.
-
-Check existing listeners before starting duplicates. For a stopped local environment, open PowerShell:
-
-```powershell
-cd "D:\Codes\Elakar Mechanic\ElakarMechanic"
-powershell -ExecutionPolicy Bypass -File scripts/start-local.ps1 -DatabaseOnly
-dotnet run --project backend/ElakarTechnician.Api -- --urls http://0.0.0.0:5080
-```
-
-In another terminal with supported Node on PATH:
-
-```powershell
-cd "D:\Codes\Elakar Mechanic\ElakarMechanic"
-$env:EXPO_PUBLIC_API_URL = "http://192.168.68.105:5080"
-npx expo start --go --lan --port 8081 --clear --max-workers 2
-```
-
-Replace the IP with the PC's current LAN address. The phone uses the PC address, not localhost. API health must return `{"status":"ok","demo":true,"courseCount":5}`. Expo Go must support SDK 58. Keep Expo online; last verified account is `rafidrisun`. Check `npx expo whoami` before assuming login is needed. Follow README for LAN permissions/firewall or account mismatch.
-
-The bootstrap reuses persistent `.local/pgdata`; startup/migrations do not erase users. Never repeat the earlier one-time reset. Keep local credentials, uploaded photos, awards and pending attempts intact. The ZIP is not a database backup.
+The project now uses [Docker Desktop](../docs/docker-desktop.md) for local startup. The inventory and results in this document describe the historical ZIP. Its old runtime instructions have been superseded. Keep the original local data and credentials until any transfer is verified. The ZIP is not a database backup.
 
 ## Verification for future changes
 
