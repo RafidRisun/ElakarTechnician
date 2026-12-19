@@ -7,7 +7,7 @@ public static class LearningRules
 {
     public static void RequireRevision(Course course, string? revision)
     {
-        if (course.SchemaVersion == 2 && revision != course.Key)
+        if (course.SchemaVersion >= 2 && revision != course.Key)
             throw new ApiError(409, "content_changed");
     }
 
@@ -15,7 +15,7 @@ public static class LearningRules
     {
         if (index > completed)
             throw new ApiError(409, "review_lessons");
-        var boundary = course.SchemaVersion == 2
+        var boundary = course.SchemaVersion >= 2
             ? course.Quizzes!.FirstOrDefault(group => !passed.Contains(group.Id))
             : null;
         if (boundary is not null && index > FindLesson(course, boundary.LessonIds[^1]))

@@ -19,7 +19,7 @@ public static class ApiServices
     {
         var connection = builder.Configuration.GetConnectionString("Database");
         if (string.IsNullOrWhiteSpace(connection))
-            throw new InvalidOperationException("Set ConnectionStrings__Database or run scripts/start-local.ps1. See README.md.");
+            throw new InvalidOperationException("Start the app with Docker Compose or set ConnectionStrings__Database. See README.md.");
         builder.Services.AddElakarPersistence(connection);
         builder.Services.AddScoped(_ => new ProviderReadMode(
             BadgePaymentMode.IsManual(builder.Configuration), PhoneVerificationMode.IsSms(builder.Configuration)));
@@ -42,6 +42,7 @@ public static class ApiServices
         builder.AddProviderIdentity();
         builder.Services.AddCourseAdminFeature(builder.Environment.WebRootPath);
         builder.Services.AddLearningFeature(builder.Configuration);
+        builder.Services.AddAiLearning(builder.Environment.WebRootPath);
         // These services must be shared within this process: their semaphores and
         // next-request times coordinate all calls to each external place service.
         builder.Services.AddSingleton<IGeocoder, Geocoder>();
@@ -58,6 +59,9 @@ public static class ApiServices
         builder.Services.AddRateLimiter(options =>
         {
             options.RejectionStatusCode = 429;
+            options.AddPolicy("pdf-upload", context => RateLimitPartition.GetConcurrencyLimiter(
+                context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+                _ => new ConcurrencyLimiterOptions { PermitLimit = 4, QueueLimit = 0 }));
             options.AddPolicy("auth", context => RateLimitPartition.GetFixedWindowLimiter(
                 context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
                 _ => new FixedWindowRateLimiterOptions { PermitLimit = 30, Window = TimeSpan.FromMinutes(1), QueueLimit = 0 }));

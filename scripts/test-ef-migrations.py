@@ -89,12 +89,19 @@ try:
         INSERT INTO badge_invoices (provider_id, badge, attempt_id, provider_name, amount_bdt, recipient, support_phone)
         VALUES ('00000000-0000-0000-0000-000000000001', 'safety', '00000000-0000-0000-0000-000000000002',
                 'Migration Fixture', 200, '01700000000', '01700000000');
+        INSERT INTO manual_badges(provider_id,badge,invoice_reference,enabled,version)
+        SELECT provider_id,badge,reference,true,1 FROM badge_invoices;
         SELECT nextval('badge_invoices_reference_seq');
+        INSERT INTO courses(id, schema_version, badge, service, title, title_bn, published_revision)
+        VALUES ('retired-safety', 2, 'safety', 'all', 'Retired fixture', 'Retired fixture', 'fixture-revision');
+        INSERT INTO course_publications(course_id, revision, serialized_content)
+        VALUES ('retired-safety', 'fixture-revision', '{}');
         """)
     invariant = json.loads(sql(legacy, file=inventory))
     installed = json.loads(sql(clean, file=inventory))
     check(invariant["postgis"] == installed["postgis"] and all(
-        all(item in (installed[part] or []) for item in (items or []))
+        all(item in (installed[part] or []) for item in (items or [])
+            if "courses_schema_version_check" not in json.dumps(item))
         for part, items in invariant.items() if part != "postgis"
     ), "the latest EF schema retains every legacy table, column, function, index, default and trigger")
     with ThreadPoolExecutor(max_workers=2) as attempts:
@@ -106,6 +113,18 @@ try:
     next_reference = sql(legacy, statement="SELECT nextval('badge_invoices_reference_seq')")
     check((invoice, next_reference) == ("100001", "100003"),
           "adoption preserves the existing invoice and advances its sequence without a collision")
+    check(sql(legacy, statement="SELECT enabled FROM manual_badges WHERE badge='safety' AND version=1") == "t",
+          "retiring content preserves the previously enabled badge")
+    check(sql(legacy, statement="""
+        SELECT c.published_revision IS NULL AND c.version=2 AND EXISTS(
+            SELECT FROM course_publications p WHERE p.course_id=c.id AND p.revision='fixture-revision'
+        ) AND EXISTS(SELECT FROM quiz_attempts WHERE course_key='fixture-revision' AND score=8)
+        FROM courses c WHERE id='retired-safety'
+        """) == "t", "upgrade retires the old active pointer and preserves its historical snapshot and pass")
+    check(sql(clean, statement="""
+        SELECT to_regclass('ai.operations') IS NOT NULL AND to_regclass('public.ai_quiz_sessions') IS NOT NULL
+            AND to_regclass('ai.book_pages') IS NOT NULL AND to_regclass('public.ai_pdf_uploads') IS NOT NULL
+        """) == "t", "clean upgrade creates private and public learning persistence")
     check(json.loads(sql(legacy, file=inventory)) == installed,
           "adoption upgrades the application to the same complete schema as a clean install")
 

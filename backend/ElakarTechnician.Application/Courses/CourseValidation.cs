@@ -18,6 +18,14 @@ public static partial class CourseValidation
     [GeneratedRegex(@"^/course-assets/[a-zA-Z0-9][a-zA-Z0-9_-]*\.png$")]
     private static partial Regex ImagePath();
     public static bool ValidId(string? id) => id is { Length: >= 1 and <= 100 } && StableId().IsMatch(id);
+    public static bool HasCitation(JsonElement block) =>
+        block.ValueKind == JsonValueKind.Object && block.TryGetProperty("sources", out var sources) &&
+        sources.ValueKind == JsonValueKind.Array && sources.GetArrayLength() is > 0 and <= 30 &&
+        sources.EnumerateArray().All(source => source.ValueKind == JsonValueKind.Object &&
+            source.TryGetProperty("documentId", out var id) && id.ValueKind == JsonValueKind.String && Guid.TryParse(id.GetString(), out _) &&
+            source.TryGetProperty("page", out var page) && page.ValueKind == JsonValueKind.Number &&
+            page.TryGetInt32(out var number) && number > 0);
+
     // Workflow entry point: collect all issues before rejecting the write so the
     // editor can show multiple corrections while preserving the unsaved document.
     public static void Require(Course? course, bool publication, bool allowLegacy = false)
@@ -30,12 +38,15 @@ public static partial class CourseValidation
     // editor to save unfinished text, groups, questions and rich content.
     public static CourseIssue[] Validate(Course? c, bool publication, bool allowLegacy = false)
     {
+        var conceptual = c?.SchemaVersion == Course.AiSchema;
         List<CourseIssue> issues = [];
         void Issue(string path, string en, string bn) => issues.Add(new(path, en, bn));
         void Text(string? value, string path, int max = 100000)
         {
             if (value is null || value.Length > max || publication && string.IsNullOrWhiteSpace(value))
                 Issue(path, publication ? "Enter text in this field (within the length limit)." : "Use text within the length limit.", "এই ঘরে নির্ধারিত সীমার মধ্যে লেখা দিন।");
+            else if (conceptual && ConceptualLearning.ContainsMath(value))
+                Issue(path, "Use conceptual content without mathematics.", "গাণিতিক বিষয় বাদ দিয়ে মূল ধারণা লিখুন।");
         }
         void Id(string? id, string path)
         {
@@ -153,6 +164,10 @@ public static partial class CourseValidation
                     Rows(rowsBn, "rowsBn", headers?.Length);
                     break;
                 case "image":
+                    if (conceptual && publication && (!b.TryGetProperty("conceptReviewed", out var reviewed) ||
+                        reviewed.ValueKind != JsonValueKind.True))
+                        Issue(path + ".conceptReviewed", "Review the image for formulas and calculations before publishing.",
+                            "প্রকাশের আগে ছবিতে সূত্র বা হিসাব আছে কি না যাচাই করুন।");
                     var src = String("src");
                     if (src is not null && src.Length > 0 && !ImagePath().IsMatch(src) || publication && string.IsNullOrWhiteSpace(src))
                         Issue(path + ".src", "Upload a PNG image for this block.", "এই ব্লকের জন্য একটি পিএনজি ছবি আপলোড করুন।");
@@ -177,12 +192,17 @@ public static partial class CourseValidation
             }
         }
         if (c is null) return [new("course", "Provide a course document.", "কোর্সের তথ্য দিন।")];
-        if (c.SchemaVersion != 2 && !(allowLegacy && c.SchemaVersion == 1)) Issue("schemaVersion", "Use course schema version 2.", "কোর্সের স্কিমা সংস্করণ ২ ব্যবহার করুন।");
+        var ai = c.SchemaVersion == Course.AiSchema;
+        if (!ai && c.SchemaVersion != 2 && !(allowLegacy && c.SchemaVersion == 1)) Issue("schemaVersion", "Use course schema version 2.", "কোর্সের স্কিমা সংস্করণ ২ ব্যবহার করুন।");
         if (!Rules.Badges.Contains(c.Badge)) Issue("badge", "Choose a valid badge.", "সঠিক ব্যাজ বাছুন।");
         if (c.Service != "all" && !Rules.Services.Contains(c.Service)) Issue("service", "Choose a valid service.", "সঠিক সার্ভিস বাছুন।");
         Text(c.Title, "title", 500);
         Text(c.TitleBn, "titleBn", 500);
-        if (c.SchemaVersion == 2) Id(c.Id, "id");
+        if (c.SchemaVersion >= 2) Id(c.Id, "id");
+        if (ai && (c.Badge == "safety") != (c.Service == "all"))
+            Issue("service", "Common Safety is shared. Each fundamentals badge belongs to one trade.", "সাধারণ নিরাপত্তা সবার জন্য। প্রতিটি মৌলিক ব্যাজ একটি পেশার জন্য।");
+        if (ai && (c.Lessons is { Length: > 5 } || publication && c.Lessons is not { Length: 5 }))
+            Issue("lessons", "Publish exactly five ordered lessons.", "ক্রম অনুযায়ী ঠিক পাঁচটি পাঠ প্রকাশ করুন।");
         if (c.Lessons is null || c.Lessons.Length > 50 || publication && c.Lessons.Length == 0)
             Issue("lessons", "Use 1–50 lessons for publication.", "প্রকাশের জন্য ১–৫০টি পাঠ দিন।");
         HashSet<string> lessonIds = [];
@@ -209,7 +229,24 @@ public static partial class CourseValidation
                 Issue(path + ".blocks", "Add up to 200 content blocks to the lesson.", "পাঠে সর্বোচ্চ ২০০টি কনটেন্ট ব্লক যোগ করুন।");
                 continue;
             }
-            for (int j = 0; j < lesson.Blocks.Length; j++) Block(lesson.Blocks[j], $"{path}.blocks[{j}]");
+            for (int j = 0; j < lesson.Blocks.Length; j++)
+            {
+                var block = lesson.Blocks[j];
+                var blockPath = $"{path}.blocks[{j}]";
+                Block(block, blockPath);
+                if (ai && publication && !HasCitation(block))
+                    Issue(blockPath, "Cite at least one imported PDF page.", "অন্তত একটি আমদানি করা পিডিএফ পৃষ্ঠা উল্লেখ করুন।");
+            }
+        }
+        if (ai)
+        {
+            if (c.Questions is { Length: > 0 } || c.Quizzes is null || c.Quizzes.Length != (c.Lessons?.Length ?? 0) ||
+                c.Quizzes.Select((quiz, index) => quiz is not null &&
+                    quiz.Id == (c.Lessons![index]?.Id + "-quiz") && ValidId(quiz.Id) &&
+                    quiz.LessonIds is { Length: 1 } && quiz.LessonIds[0] == c.Lessons[index]?.Id &&
+                    quiz.Questions is { Length: 0 } && quiz.AttemptSize is null).Any(valid => !valid))
+                Issue("quizzes", "Each lesson must have its own AI quiz.", "প্রতিটি পাঠের জন্য আলাদা এআই কুইজ থাকতে হবে।");
+            return issues.ToArray();
         }
         // Existing legacy courses retain their ten-question format only when the
         // caller explicitly allows it. Newly created admin courses use schema 2.

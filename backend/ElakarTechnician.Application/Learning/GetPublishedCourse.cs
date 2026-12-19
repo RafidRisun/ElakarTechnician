@@ -22,7 +22,7 @@ public sealed class GetPublishedCourse(IProfileReader profiles, ICourseCatalog c
             (course.Quizzes ?? []).Select(quiz => new PublicQuiz(quiz.Id, quiz.Title, quiz.TitleBn, quiz.LessonIds,
                 quiz.AttemptSize is null ? quiz.Questions.Select(ToPublicQuestion) : [], quiz.AttemptSize)),
             (course.Quizzes ?? []).Where(quiz => passedQuizIds.Contains(quiz.Id)).Select(quiz => quiz.Id),
-            completed, course.Lessons.Length, course.SchemaVersion == 2 ? course.Quizzes!.Sum(quiz => quiz.QuestionCount) : course.Questions!.Length,
-            80, QuizScoring.PassScore(activeQuiz?.QuestionCount ?? course.Questions!.Length), 200);
+            completed, course.Lessons.Length, course.SchemaVersion >= 2 ? course.SchemaVersion == Course.AiSchema ? 25 : course.Quizzes!.Sum(quiz => quiz.QuestionCount) : course.Questions!.Length,
+            80, course.SchemaVersion == Course.AiSchema ? 4 : QuizScoring.PassScore(activeQuiz?.QuestionCount ?? course.Questions!.Length), 200);
     }
 }

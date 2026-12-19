@@ -1,3 +1,4 @@
+using ElakarTechnician.Infrastructure.Persistence;
 using ElakarTechnician.Application.CourseAdmin;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -12,6 +13,7 @@ public static class CourseAdminPersistence
         services.AddScoped<ICourseEditorOperations, CourseEditor>();
         services.AddScoped<ICourseArchiveImport, ArchiveCatalogImporter>();
         services.AddScoped<IBadgeReviewOperations, BadgeReview>();
-        services.AddSingleton<ICourseImageStorage>(new CourseImageStorage(webRootPath));
+        services.AddSingleton<ICourseImageStorage>(provider =>
+            new CourseImageStorage(webRootPath, provider.GetRequiredService<Database>()));
     }
 }

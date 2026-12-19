@@ -12,6 +12,8 @@ public sealed record StoredCourseImage(string Src, int Width, int Height);
 public interface ICourseImageStorage
 {
     Task<StoredCourseImage> Save(string? base64, CancellationToken cancellationToken);
+    Stream? Read(string file);
+    Task<bool> IsPublished(string file);
 }
 
 public interface ICourseEditorOperations
@@ -36,7 +38,8 @@ public sealed class CourseStudio(ICourseEditorOperations drafts, ICourseImageSto
     public Task<AdminCourseDetail> Create(Course? course)
     {
         CourseValidation.Require(course, publication: false);
-        return drafts.Create(course!);
+        if (course!.SchemaVersion != Course.AiSchema) throw new ApiError(409, "ai_course_required");
+        return drafts.Create(course);
     }
 
     public Task<AdminCourseDetail> Save(string id, Course? course, int version) =>
@@ -47,6 +50,8 @@ public sealed class CourseStudio(ICourseEditorOperations drafts, ICourseImageSto
     public Task<StoredCourseImage> UploadImage(string? base64, CancellationToken cancellationToken) =>
         images.Save(base64, cancellationToken);
 
+    public Stream? ReadImage(string file) => images.Read(file);
+
     // The writer supplies the locked current draft, so freshness and content rules
     // run against the same version that will be updated in its transaction.
     public static Course ValidateSave(AdminCourseDetail previous, Course? candidate, int version)
@@ -54,6 +59,7 @@ public sealed class CourseStudio(ICourseEditorOperations drafts, ICourseImageSto
         RequireVersion(previous, version);
         CourseValidation.Require(candidate, publication: false, allowLegacy: previous.Course.SchemaVersion == 1);
         var updated = candidate!;
+        if (updated.SchemaVersion != Course.AiSchema) throw new ApiError(409, "ai_course_required");
         var original = previous.Course;
         if (updated.Id != original.Id || updated.SchemaVersion != original.SchemaVersion ||
             updated.Badge != original.Badge || updated.Service != original.Service)
@@ -69,7 +75,8 @@ public sealed class CourseStudio(ICourseEditorOperations drafts, ICourseImageSto
     public static void ValidatePublication(AdminCourseDetail draft, int version)
     {
         RequireVersion(draft, version);
-        CourseValidation.Require(draft.Course, publication: true, allowLegacy: true);
+        if (draft.Course.SchemaVersion != Course.AiSchema) throw new ApiError(409, "ai_course_required");
+        CourseValidation.Require(draft.Course, publication: true);
     }
 
     private static void RequireVersion(AdminCourseDetail draft, int version)

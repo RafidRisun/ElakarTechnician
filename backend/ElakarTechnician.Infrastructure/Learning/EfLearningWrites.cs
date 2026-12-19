@@ -23,7 +23,7 @@ internal sealed class EfLearningWrites(ElakarDbContext db, LearningOptions optio
         var connection = (NpgsqlConnection)db.Database.GetDbConnection();
         var courseKey = course.Key;
         var completedLessons = await LockProgress(connection, providerId, courseKey);
-        var passedQuizIds = course.SchemaVersion == 2 && index <= completedLessons
+        var passedQuizIds = course.SchemaVersion >= 2 && index <= completedLessons
             ? await ReadPassedQuizIds(db, providerId, courseKey)
             : [];
         RequireLessonAvailable(course, index, completedLessons, passedQuizIds);

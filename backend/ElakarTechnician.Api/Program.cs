@@ -19,7 +19,6 @@ if (command.ValidateContent)
 
 builder.AddApplicationServices();
 var app = builder.Build();
-var bundledCatalog = Path.GetFullPath("Content/courses.json", builder.Environment.ContentRootPath);
 await using (var startupScope = app.Services.CreateAsyncScope())
 {
     var schema = startupScope.ServiceProvider.GetRequiredService<DatabaseSchema>();
@@ -28,8 +27,6 @@ await using (var startupScope = app.Services.CreateAsyncScope())
     if (command.MigrateDatabase) return;
     await schema.EnsureReady();
 
-    // Import once without changing later course edits.
-    await startupScope.ServiceProvider.GetRequiredService<ICourseArchiveImport>().Import(contentPath, contentPath == bundledCatalog);
     if (command.AdminUsername is not null)
     {
         await startupScope.ServiceProvider.GetRequiredService<IAdminBootstrap>().Bootstrap(command.AdminUsername, command.CredentialsFile!);
@@ -41,9 +38,20 @@ await using (var startupScope = app.Services.CreateAsyncScope())
 // Middleware runs in this order on the way in. Error handling wraps the later
 // steps; origin/session checks therefore also receive the shared JSON error format.
 app.UseMiddleware<ApiErrorMiddleware>();
+if (builder.Configuration.GetValue<bool>("Proxy:Loopback"))
+{
+    // Keep the framework's loopback-only trust and one-hop forwarding limit.
+    // nginx overwrites both headers at the public boundary.
+    app.UseForwardedHeaders(new ForwardedHeadersOptions
+    {
+        ForwardedHeaders = Microsoft.AspNetCore.HttpOverrides.ForwardedHeaders.XForwardedFor |
+                           Microsoft.AspNetCore.HttpOverrides.ForwardedHeaders.XForwardedProto
+    });
+}
 app.UseCors();
 app.UseRateLimiter();
 app.UseMiddleware<SessionMiddleware>();
+app.UseMiddleware<PublishedCourseMedia>();
 app.UseStaticFiles();
 app.MapControllers();
 app.Run();

@@ -405,7 +405,7 @@ namespace ElakarTechnician.Infrastructure.Persistence.Migrations
                         {
                             t.HasCheckConstraint("courses_badge_check", "((badge = ANY (ARRAY['fundamental'::text, 'safety'::text])))");
 
-                            t.HasCheckConstraint("courses_schema_version_check", "((schema_version = ANY (ARRAY[1, 2])))");
+                            t.HasCheckConstraint("courses_schema_version_check", "((schema_version = ANY (ARRAY[1, 2, 3])))");
 
                             t.HasCheckConstraint("courses_service_check", "((service = ANY (ARRAY['all'::text, 'Electrician'::text, 'Fridge Mechanic'::text, 'AC Mechanic'::text, 'TV Mechanic'::text])))");
 

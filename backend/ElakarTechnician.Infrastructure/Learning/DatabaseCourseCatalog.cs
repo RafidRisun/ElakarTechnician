@@ -13,6 +13,7 @@ internal sealed class DatabaseCourseCatalog(ElakarDbContext db) : ICourseCatalog
         join publication in db.CoursePublications.AsNoTracking()
             on new { CourseId = course.Id, Revision = course.PublishedRevision }
             equals new { publication.CourseId, Revision = (string?)publication.Revision }
+        where course.SchemaVersion == Course.AiSchema
         select new PublishedCourse
         {
             Id = course.Id,

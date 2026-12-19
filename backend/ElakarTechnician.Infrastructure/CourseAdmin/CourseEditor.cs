@@ -70,6 +70,8 @@ internal sealed class CourseEditor(ElakarDbContext context) : ICourseEditorOpera
         await using var transaction = await context.Database.BeginTransactionAsync();
         var previous = await Read(context, courseId, locked: true);
         var updatedCourse = CourseStudio.ValidateSave(previous, course, version);
+        await AiCourseImports.VerifySources((NpgsqlConnection)context.Database.GetDbConnection(), courseId, updatedCourse,
+            allowIncomplete: true);
         await context.Courses.Where(row => row.Id == courseId).ExecuteUpdateAsync(setters => setters
             .SetProperty(row => row.Title, updatedCourse.Title)
             .SetProperty(row => row.TitleBn, updatedCourse.TitleBn)
@@ -90,7 +92,15 @@ internal sealed class CourseEditor(ElakarDbContext context) : ICourseEditorOpera
         var connection = (NpgsqlConnection)context.Database.GetDbConnection();
         var draft = await Read(context, courseId, locked: true);
         CourseStudio.ValidatePublication(draft, version);
+        await AiCourseImports.VerifySources(connection, courseId, draft.Course);
         await PublishSnapshot(connection, courseId, draft.Course);
+        if (draft.PublishedRevision != draft.Course.Key)
+            await AiCourseImports.Enqueue(connection, Guid.NewGuid(), courseId, version, "index", new
+            {
+                badge = courseId,
+                revision = draft.Course.Key,
+                lessons = draft.Course.Lessons.Select(lesson => new { lesson.Id, lesson.Blocks })
+            });
         await AdvanceVersion(context, courseId);
         var result = await Read(context, courseId);
         await transaction.CommitAsync();

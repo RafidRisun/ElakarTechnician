@@ -11,7 +11,7 @@ internal static class CourseSchema
             entity.ToTable("courses", table =>
             {
                 table.HasCheckConstraint("courses_badge_check", "((badge = ANY (ARRAY['fundamental'::text, 'safety'::text])))");
-                table.HasCheckConstraint("courses_schema_version_check", "((schema_version = ANY (ARRAY[1, 2])))");
+                table.HasCheckConstraint("courses_schema_version_check", "((schema_version = ANY (ARRAY[1, 2, 3])))");
                 table.HasCheckConstraint("courses_service_check", "((service = ANY (ARRAY['all'::text, 'Electrician'::text, 'Fridge Mechanic'::text, 'AC Mechanic'::text, 'TV Mechanic'::text])))");
                 table.HasCheckConstraint("courses_version_check", "((version > 0))");
             });

@@ -20,6 +20,8 @@ public sealed record CourseQuiz(string Id, string Title, string TitleBn, string[
 }
 public sealed record Course(string Badge, string Service, string Title, string TitleBn, Lesson[] Lessons, Question[]? Questions, int SchemaVersion = 1, string? Id = null, CourseQuiz[]? Quizzes = null)
 {
+    public const int AiSchema = 3;
+
     // Key is a content revision, not the stable course ID. Progress is scoped by
     // this SHA-256 hash. Legacy serialization deliberately includes only its original
     // fields; schema 2 hashes the full course. Property order/serialization therefore

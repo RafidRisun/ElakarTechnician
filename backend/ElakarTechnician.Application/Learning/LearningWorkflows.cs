@@ -66,6 +66,7 @@ public sealed class LearningWorkflows(
     {
         var course = await GetCourse(providerId, badge, cancellationToken);
         LearningRules.RequireRevision(course, revision);
+        if (course.SchemaVersion == Course.AiSchema) throw new ApiError(409, "ai_quiz_required");
         var quiz = course.Quizzes?.FirstOrDefault(group => group.Id == quizId);
         return (course, quiz ?? throw new ApiError(404, "not_found"));
     }
