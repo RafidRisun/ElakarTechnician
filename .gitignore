@@ -52,6 +52,16 @@ backend/ElakarTechnician.Api/wwwroot/uploads/
 __pycache__/
 *.py[cod]
 *.private.env
+.env.*
+!.env.example
+*.env
+!*.env.example
+*.dump
+*.sql.gz
+*.tar.gz
+/tmp/
+/output/
+/.claude/settings.json
 
 dist-native/
 
