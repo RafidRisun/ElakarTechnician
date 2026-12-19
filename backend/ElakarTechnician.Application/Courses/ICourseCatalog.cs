@@ -4,6 +4,6 @@ namespace ElakarTechnician.Application.Courses;
 // published database snapshots; the archive implementation supports validation/import.
 public interface ICourseCatalog
 {
-    Task<Course[]> All();
+    Task<int> Count(CancellationToken token);
     Task<Course> Get(string badge, string service);
 }

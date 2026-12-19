@@ -80,7 +80,7 @@ public sealed partial class CourseCatalog : ICourseCatalog
             if (!valid) throw new InvalidDataException("Invalid course content. See docs/course-content.md.");
         }
     }
-    public Task<Course[]> All() => Task.FromResult(Courses);
+    public Task<int> Count(CancellationToken token) => Task.FromResult(Courses.Length);
     // Prefer a service-specific course, then the shared all-services course.
     // An unavailable badge/service combination is reported as content_not_ready.
     public Task<Course> Get(string badge, string service)

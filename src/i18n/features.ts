@@ -488,26 +488,6 @@ export const errorMessages: Record<string, [string, string]> = {
     "Wait for the PDF draft to finish.",
     "পিডিএফ খসড়া তৈরি হওয়া পর্যন্ত অপেক্ষা করুন।",
   ],
-  pilot_unavailable: [
-    "AI practice is unavailable. Try again later.",
-    "এআই অনুশীলন এখন চালু নেই। পরে আবার চেষ্টা করুন।",
-  ],
-  pilot_retry: [
-    "AI practice was interrupted. Resume to continue from your saved replies.",
-    "এআই অনুশীলনে সাময়িক সমস্যা হয়েছে। সেভ করা উত্তরগুলো থেকে আবার অনুশীলন চালিয়ে যান।",
-  ],
-  pilot_conflict: [
-    "This practice was updated elsewhere. Check the latest question before continuing.",
-    "এই অনুশীলন অন্য জায়গা থেকে আপডেট হয়েছে। চালিয়ে যাওয়ার আগে বর্তমান প্রশ্নটি দেখুন।",
-  ],
-  pilot_exhausted: [
-    "The AI couldn’t finish this practice. You can start a new one.",
-    "এআই এই অনুশীলনটি শেষ করতে পারেনি। নতুন অনুশীলন শুরু করতে পারেন।",
-  ],
-  pilot_daily_limit: [
-    "You’ve reached the daily practice limit. You can start another tomorrow.",
-    "আজকের অনুশীলনের সীমা শেষ হয়েছে। আগামীকাল আবার নতুন অনুশীলন শুরু করতে পারবেন।",
-  ],
   otp_code_length: [
     "Enter all six digits of the code.",
     "কোডের ৬টি সংখ্যাই লিখুন।",

@@ -10,7 +10,6 @@ const tests = [
   "scripts/test-http-transport.cjs",
   "src/features/auth/phone-verification.test.cjs",
   "scripts/test-learning-api.cjs",
-  "src/features/learning/safety-pilot.test.cjs",
   "scripts/test-invoice-native.cjs",
   "scripts/test-learning-cache.cjs",
   "scripts/test-learning-hooks.cjs",

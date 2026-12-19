@@ -6,7 +6,6 @@ import { adminBn, adminEn } from "./admin";
 import { reviewBn, reviewEn } from "./badge-review";
 import { featureBn, featureEn } from "./features";
 import { invoiceBn, invoiceEn } from "./invoice";
-import { pilotBn, pilotEn } from "./safety-pilot";
 export type Language = "bn" | "en";
 
 const en = {
@@ -14,7 +13,6 @@ const en = {
   ...reviewEn,
   ...featureEn,
   ...invoiceEn,
-  ...pilotEn,
   ...aiEn,
   back: "Go back",
   brand: "Elakar Technician",
@@ -132,7 +130,6 @@ const bn: Record<TranslationKey, string> = {
   ...reviewBn,
   ...featureBn,
   ...invoiceBn,
-  ...pilotBn,
   ...aiBn,
   back: "পেছনে যান",
   brand: "এলাকার টেকনিশিয়ান",

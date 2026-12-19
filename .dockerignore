@@ -10,7 +10,6 @@
 !assets/**
 !docker/nginx.conf
 !scripts/test-api.py
-!scripts/safety_pilot_fixture.py
 !backend/ElakarTechnician.*/**/*.cs
 !backend/ElakarTechnician.*/*.csproj
 !backend/ElakarTechnician.Infrastructure/Persistence/BaselineSchema.sql

@@ -1,4 +1,12 @@
 export const aiEn = {
+  aiQuizStart: "Start quiz",
+  aiQuizResume: "Continue quiz",
+  aiQuizAgain: "Start a new quiz",
+  aiQuizReply: "Your reply",
+  aiQuizSend: "Send reply",
+  aiQuizScore: "Quiz score: {score}/{total}",
+  aiQuizCredit: "Earned 1 point",
+  aiQuizNoCredit: "Earned 0 points",
   aiQuizIntro:
     "Answer five short questions. Four points pass. Partial understanding counts, but an answer that contradicts the lesson earns no point.",
   aiReplyPrivacy:
@@ -57,6 +65,14 @@ export const aiEn = {
 } as const;
 
 export const aiBn: Record<keyof typeof aiEn, string> = {
+  aiQuizStart: "কুইজ শুরু করুন",
+  aiQuizResume: "কুইজ চালিয়ে যান",
+  aiQuizAgain: "নতুন কুইজ শুরু করুন",
+  aiQuizReply: "আপনার উত্তর",
+  aiQuizSend: "উত্তর পাঠান",
+  aiQuizScore: "কুইজের স্কোর: {score}/{total}",
+  aiQuizCredit: "১ পয়েন্ট পেয়েছেন",
+  aiQuizNoCredit: "০ পয়েন্ট পেয়েছেন",
   aiQuizIntro:
     "পাঁচটি ছোট প্রশ্নে চার নম্বর পেলে পাস করবেন। আংশিকভাবে সঠিক উত্তরে নম্বর পাবেন। পাঠের বিপরীত তথ্য দিলে নম্বর পাবেন না।",
   aiReplyPrivacy:

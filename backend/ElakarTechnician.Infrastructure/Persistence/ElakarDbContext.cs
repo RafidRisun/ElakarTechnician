@@ -39,6 +39,5 @@ public sealed class ElakarDbContext(DbContextOptions<ElakarDbContext> options) :
         IdentitySchema.Configure(model);
         CourseSchema.Configure(model);
         LearningSchema.Configure(model);
-        SafetyPilotRow.Configure(model);
     }
 }

@@ -24,7 +24,6 @@ export function learningKeys(
     course: (badge: string) => [...base, "course", badge] as const,
     attempt: (id: string) => [...base, "attempts", id] as const,
     pending: [...base, "pending-badges"] as const,
-    safetyPilot: [...base, "safety-pilot"] as const,
     invoices: [...base, "invoices"] as const,
     invoice: (reference: string) => [...base, "invoices", reference] as const,
   };

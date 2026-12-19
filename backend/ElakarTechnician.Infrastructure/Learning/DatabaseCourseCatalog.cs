@@ -22,11 +22,7 @@ internal sealed class DatabaseCourseCatalog(ElakarDbContext db) : ICourseCatalog
             Content = publication.SerializedContent,
         };
 
-    public async Task<Course[]> All()
-    {
-        var entries = await Publications().OrderBy(item => item.Id).Select(item => item.Content).ToListAsync();
-        return entries.Select(CourseSerialization.Deserialize).ToArray();
-    }
+    public Task<int> Count(CancellationToken token) => Publications().CountAsync(token);
 
     // Prefer the service's publication, falling back to the shared course.
     public async Task<Course> Get(string badge, string service)

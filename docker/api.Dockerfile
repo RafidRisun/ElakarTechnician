@@ -16,7 +16,7 @@ WORKDIR /tests
 RUN apt-get update && apt-get install -y --no-install-recommends python3 postgresql-client \
     && rm -rf /var/lib/apt/lists/* && install -d -o app -g app .local
 COPY --from=build /publish/ backend/ElakarTechnician.Api/
-COPY scripts/test-api.py scripts/safety_pilot_fixture.py scripts/
+COPY scripts/test-api.py scripts/
 USER app
 ENV ELAKAR_TEST_API_DLL=/tests/backend/ElakarTechnician.Api/ElakarTechnician.Api.dll
 ENTRYPOINT ["python3", "-B", "scripts/test-api.py"]

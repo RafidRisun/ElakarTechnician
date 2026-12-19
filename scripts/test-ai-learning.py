@@ -199,7 +199,7 @@ def run(client, admin, env, data_dir):
     account = call("POST", "/auth/register", status=201, json=provider)
     client.headers["Authorization"] = "Bearer " + account["token"]
     call("GET", "/courses/safety", status=404)
-    call("GET", "/safety-pilot", status=410)
+    call("GET", "/safety-pilot", status=404)
     call("GET", "/admin/courses", status=401)
     check(True, "unpublished badges, retired practice and admin separation")
 

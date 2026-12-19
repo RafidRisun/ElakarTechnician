@@ -17,7 +17,6 @@ from concurrent.futures import ThreadPoolExecutor
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlparse
 sys.dont_write_bytecode = True
-from safety_pilot_fixture import pilot_checks
 
 # Compose supplies the PostGIS service and the published API. Each run creates a
 # disposable database and starts its own API inside the test container.
@@ -27,9 +26,8 @@ database_host = os.environ["PGHOST"]
 database = "elakar_test_" + uuid.uuid4().hex[:12]
 content = root / ".local" / (database + ".json")
 web_root = tempfile.TemporaryDirectory(prefix=database + "_", dir=root / ".local")
-pilot_only = "--safety-pilot" in sys.argv
-log_path = root / ".local" / ("pilot-api-test.log" if pilot_only else "api-test.log")
-base = "http://127.0.0.1:5108/api" if pilot_only else "http://127.0.0.1:5099/api"
+log_path = root / ".local" / "api-test.log"
+base = "http://127.0.0.1:5099/api"
 server = None
 log = None
 checks = 0
@@ -155,10 +153,6 @@ def pass_and_pay(token, badge="fundamental"):
 
 try:
     sql('CREATE DATABASE "' + database + '"', "postgres")
-    if pilot_only:
-        pilot_checks(start, stop, get, post, register, sql, check, base, browser="--browser" in sys.argv)
-        print(f"{checks} safety pilot integration checks passed", flush=True)
-        sys.exit(0)
     # Exercise the additive migration against a real pre-details provider/session.
     sql((api_dir / "Sql/001_initial.sql").read_text())
     sql("CREATE TABLE schema_migrations(name text PRIMARY KEY, applied_at timestamptz NOT NULL DEFAULT now()); "
@@ -322,7 +316,7 @@ try:
         check(get("/health")["courseCount"] == 0, "startup does not seed the retired bundled catalog")
         check(get("/courses/safety", near["token"], status=404)["code"] == "content_not_ready",
               "safety waits for an approved PDF publication")
-        get("/safety-pilot", near["token"], status=410)
+        get("/safety-pilot", near["token"], status=404)
         post("/auth/logout", {}, near["token"], status=204)
         get("/me", near["token"], status=401)
         check(near["profile"]["id"] in [p["id"] for p in search()],
@@ -444,7 +438,6 @@ try:
           and sql("SELECT count(*) FROM course_publications WHERE course_id='common-safety'") == "2",
           "restarting preserves both old and new publications without reapplying the upgrade")
     stop()
-    pilot_checks(start, stop, get, post, register, sql, check, base)
     print(f"\n{checks} integration checks passed against PostgreSQL/PostGIS.", flush=True)
 # Stop fixture services before disconnecting/dropping their database and removing the temp catalog.
 finally:

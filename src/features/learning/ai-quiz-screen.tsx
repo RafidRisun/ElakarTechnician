@@ -219,7 +219,7 @@ function ConversationScreen({
           <>
             <AppText accessibilityLiveRegion="polite">
               {result
-                ? t("pilotScore", {
+                ? t("aiQuizScore", {
                     score: formatNumber(result.score),
                     total: formatNumber(5),
                   })
@@ -274,7 +274,7 @@ function ConversationScreen({
                       testID={`ai-grade-${index}`}
                     >
                       <AppText style={tw`font-semibold`}>
-                        {t(grade.credit ? "pilotCredit" : "pilotNoCredit")}
+                        {t(grade.credit ? "aiQuizCredit" : "aiQuizNoCredit")}
                       </AppText>
                       <AppText>{grade.reason[language]}</AppText>
                       <AppText style={tw`text-sm text-slate-600`}>
@@ -296,7 +296,7 @@ function ConversationScreen({
               <Button label={t("retry")} onPress={() => void query.refetch()} />
             ) : result && !result.passed && ready && !gradedHere ? (
               <Button
-                label={t(working ? "loading" : "pilotAgain")}
+                label={t(working ? "loading" : "aiQuizAgain")}
                 onPress={() => void write("start")}
                 disabled={working}
               />
@@ -317,8 +317,8 @@ function ConversationScreen({
                   {t("aiReplyPrivacy")}
                 </AppText>
                 <AppTextInput
-                  accessibilityLabel={t("pilotReply")}
-                  placeholder={t("pilotReply")}
+                  accessibilityLabel={t("aiQuizReply")}
+                  placeholder={t("aiQuizReply")}
                   value={draft}
                   onChangeText={setDraft}
                   editable={!working}
@@ -328,20 +328,20 @@ function ConversationScreen({
                   style={tw`min-h-12 max-h-28 border border-gray-300 rounded-lg px-3 py-2`}
                 />
                 <Button
-                  label={t(working ? "loading" : "pilotSend")}
+                  label={t(working ? "loading" : "aiQuizSend")}
                   onPress={() => void write("reply")}
                   disabled={working || !draft.trim()}
                 />
               </>
             ) : session ? (
               <Button
-                label={t(working ? "loading" : "pilotResume")}
+                label={t(working ? "loading" : "aiQuizResume")}
                 onPress={() => void write("resume")}
                 disabled={working}
               />
             ) : ready ? (
               <Button
-                label={t(working ? "loading" : "pilotStart")}
+                label={t(working ? "loading" : "aiQuizStart")}
                 onPress={() => void write("start")}
                 disabled={working}
               />

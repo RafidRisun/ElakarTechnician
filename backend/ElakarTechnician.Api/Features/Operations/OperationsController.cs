@@ -8,8 +8,8 @@ namespace ElakarTechnician.Api;
 public sealed class OperationsController(ICourseCatalog catalog, ApiConfigResponse clientConfiguration) : ControllerBase
 {
     [HttpGet("health")]
-    public async Task<HealthResponse> Health() =>
-        new("ok", clientConfiguration.Demo, (await catalog.All()).Length);
+    public async Task<HealthResponse> Health(CancellationToken token) =>
+        new("ok", clientConfiguration.Demo, await catalog.Count(token));
 
     [HttpGet("config")]
     [EnableRateLimiting("api")]

@@ -21,31 +21,6 @@ export type CourseQuiz = {
 };
 export type QuizDraw = { id: string; questions: CourseQuestion[] };
 
-type PilotText = { en: string; bn: string };
-export type PilotSession = {
-  id: string;
-  revision: string;
-  turns: { question: PilotText; answer: string | null }[];
-  grades: { credit: boolean; quote: string; reason: PilotText }[] | null;
-  score: number | null;
-};
-
-export function pilotStep(session: PilotSession | null) {
-  if (!session) return "start";
-  const { turns, grades, score } = session;
-  if (
-    turns.length === 5 &&
-    turns.every((turn) => turn.answer !== null) &&
-    grades?.length === 5 &&
-    score !== null
-  )
-    return "result";
-  if (turns.length <= 5 && turns[turns.length - 1]?.answer === null)
-    return "answer";
-  // Opening generation, a follow-up, and final grading can each be resumed.
-  return "resume";
-}
-
 export type Course = {
   id?: string;
   revision?: string;

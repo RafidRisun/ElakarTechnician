@@ -802,25 +802,6 @@ namespace ElakarTechnician.Infrastructure.Persistence.Migrations
                     b.ToTable("quiz_group_passes", (string)null);
                 });
 
-            modelBuilder.Entity("ElakarTechnician.Infrastructure.Persistence.SafetyPilotRow", b =>
-                {
-                    b.Property<Guid>("ProviderId")
-                        .HasColumnType("uuid")
-                        .HasColumnName("provider_id");
-
-                    b.Property<string>("Conversation")
-                        .IsRequired()
-                        .HasColumnType("jsonb")
-                        .HasColumnName("conversation");
-
-                    b.Property<Guid>("Version")
-                        .HasColumnType("uuid")
-                        .HasColumnName("version");
-
-                    b.HasKey("ProviderId");
-
-                    b.ToTable("safety_pilot_sessions", (string)null);
-                });
 
             modelBuilder.Entity("ElakarTechnician.Infrastructure.Providers.ProviderRow", b =>
                 {
@@ -1119,14 +1100,6 @@ namespace ElakarTechnician.Infrastructure.Persistence.Migrations
                         .HasConstraintName("quiz_group_passes_provider_id_fkey");
                 });
 
-            modelBuilder.Entity("ElakarTechnician.Infrastructure.Persistence.SafetyPilotRow", b =>
-                {
-                    b.HasOne("ElakarTechnician.Infrastructure.Providers.ProviderRow", null)
-                        .WithMany()
-                        .HasForeignKey("ProviderId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-                });
 #pragma warning restore 612, 618
         }
     }
