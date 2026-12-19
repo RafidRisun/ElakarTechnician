@@ -1,14 +1,14 @@
 # Elakar Technician architecture
 
-## Proposed AI learning service
+## AI learning service
 
-### Release configuration (2026-12-14)
+### Release configuration (2026-12-19)
 
-The [release guide](release.md) supersedes earlier pilot and service-startup guidance. Local services use [Docker Compose](docker-desktop.md). The optional learning configuration supplies the same private service token to the API and Python. Only the Python processes load the Gemini key from the private settings file. They connect through an AI-only PostgreSQL login. A database session advisory lock admits a single worker and exposes its presence to the authenticated readiness check. Course Studio checks private storage, the worker, the API and database before enabling uploads. Readiness makes no Gemini call.
+The [Ubuntu deployment](ubuntu-docker.md) supersedes earlier pilot and service-startup guidance. Local services use [Docker Compose](docker-desktop.md). The optional learning configuration supplies the same private service token to the API and Python. Only the Python processes load the Gemini key from the private settings file. They connect through an AI-only PostgreSQL login. A database session advisory lock admits a single worker and exposes its presence to the authenticated readiness check. Course Studio checks private storage, the worker, the API and database before enabling uploads. Readiness makes no Gemini call.
 
-The Docker image includes Tesseract with the Bengali and English language packs. Vision measures the rendered page without source metadata before considering overlapping regions. The final bilingual draft has a longer model timeout than interactive assessments. Approved embeddings use 768-dimensional PostgreSQL arrays. Large lessons use scoped cosine distance via pgvector where installed or PostgreSQL array arithmetic otherwise. The same lesson and revision filters apply to both. A small lesson can be supplied whole.
+The Docker image includes Tesseract with the Bengali and English language packs. Vision measures the rendered page without source metadata before considering overlapping regions. The final bilingual draft has a longer model timeout than interactive assessments. Publishing a course queues indexing of that immutable revision. The worker splits Bengali and English blocks into overlapping passages, including table cells and captions. Each vector carries the model, revision, lesson, block, language, chunk number, citations and a hash of the approved block. An atomic replacement keeps the prior complete index available during a rebuild.
 
-Release web builds use the browser's HTTPS origin for API requests. The native build requires an explicit public API URL. Production nginx proxies the public API and media to .NET on loopback. Only a configured local reverse proxy supplies scheme and client IP. FastAPI stays on loopback and the source directory remains outside both public roots.
+The web-first release serves the static Expo site and Course Studio from Vercel. The browser uses the current `.vercel.app` origin. [Middleware](../middleware.ts) sends API, Leaflet, vendor and media requests to a fixed HTTPS origin on the VPS. Provider and admin cookies remain first-party, HttpOnly and path-scoped. Only the production origin can write. A shared edge token authenticates client IP forwarding before rate limiting. Host nginx terminates upstream TLS and proxies to the .NET container on loopback. The private database, FastAPI and worker have no published ports. Source PDFs stay outside all public roots. The local demo independently serves the frontend from nginx.
 
 ### Large scanned books and Gemini Vision (2026-12-13)
 
@@ -24,8 +24,10 @@ Release web builds use the browser's HTTPS origin for API requests. The native b
 
 ```mermaid
 flowchart LR
-    Admin[Course Studio] --> API[".NET 10 API"]
-    App[Technician app] --> API
+    Admin[Course Studio] --> Vercel[Vercel]
+    App[Public website] --> Vercel
+    Vercel -->|Authenticated HTTPS| Proxy[Ubuntu nginx]
+    Proxy --> API[".NET 10 API"]
     API -->|Private requests| AI[FastAPI and worker]
     AI -->|Permitted content| Gemini[Gemini API]
     API --> Core
@@ -41,7 +43,7 @@ flowchart LR
 | Expo and Course Studio | Use the existing authenticated .NET endpoints for content, sessions, progress, invoices and administration. No model credentials or direct database access. |
 | Public .NET 10 API | Authorize uploads, validate drafts, publish immutable revisions, assign allowed lesson IDs, store conversations and enforce eligibility. Validate grading evidence, compute scores and commit progress. Keep all invoice, entitlement and ranking writes here. |
 | Private FastAPI service | Extract PDF text, OCR low-quality pages, combine sources by badge, build bilingual drafts, embed approved blocks, retrieve passages, ask Gemini for questions and evaluate answers. Run long imports in a resumable worker using the same Python package. Only the private service and worker hold model credentials. |
-| PostgreSQL with PostGIS and proposed pgvector | Retain the existing relational catalog and PostGIS discovery data. Use an isolated `ai` schema for extraction, job state and derived vectors. Restrict Python to that schema. .NET supplies approved content through a versioned private contract. Keep EF as the migration authority and provision extensions separately. |
+| PostgreSQL with PostGIS and pgvector | Retain the existing relational catalog and PostGIS discovery data. Use an isolated `ai` schema for extraction, job state and derived vectors. Restrict Python to that schema. .NET supplies approved content through a versioned private contract. Keep EF as the migration authority and provision extensions separately. |
 
 Use authenticated service requests over a private interface. .NET records durable work in the same transaction as the import or publication event. A dispatcher retries by operation ID. Python records the job once and returns status or structured results. Accept results only for the expected operation, draft version or publication hash. No database transaction spans an inference call. Source files stay in private storage outside public uploads.
 
@@ -51,7 +53,11 @@ Use authenticated service requests over a private interface. .NET records durabl
 
 **Replacement and record lifetime.** Remove the old catalog from active discovery, seeding, retrieval and assessment. Keep prior qualifications and financial records independent of deleted content. Separate resumable replies and transient OCR files from durable progress. See [record lifetime](ai-learning-plan.md#what-to-keep-and-why) for proposed cleanup rules.
 
-Migration 20261212140000 adds schema 3, resumable quiz sessions, a .NET dispatch queue and the private `ai` schema. The schema stores embeddings as 768-float arrays and uses pgvector cosine distance when the optional extension is provisioned. The default pilot sends complete lessons. Python uses LangChain structured responses, with both the model and prompt version frozen for the grading operation. The .NET API retains sole ownership of grading commits, invoices and entitlements.
+Migration 20261212140000 adds schema 3, resumable quiz sessions, a .NET dispatch queue and the private `ai` schema. Migration 20261219140000 converts the previous array column to pgvector `vector(768)` and queues a backfill from the latest approved publications. The Python worker uses Google’s SDK for embeddings and LangChain structured output for generation and grading. The .NET API owns session state, grading commits, invoices and entitlements.
+
+For each new quiz, [retrieval](../backend/ai-learning/retrieval.py) embeds the lesson titles and a learning objective. PostgreSQL scopes the search to the exact badge, revision, lesson and model, then ranks up to 24 distinct blocks by minimum cosine distance. Exact ranking avoids dropping candidates from these small filtered sets. The worker verifies block hashes and sends only matching approved evidence to the question generator. Missing or stale evidence delays generation. Private rubrics and cited evidence stay bound to the attempt for grading. Learner replies never become search queries. Use [reindexing](ubuntu-docker.md#5-acceptance-and-ai-recovery) after a model change.
+
+The dispatcher reuses operation IDs and bounds transport retries. Python persists leases, quota delays and checkpoints in the private schema. A technical failure leaves submitted answers available for retry. Each quiz normally uses one generation call and one grading call in addition to embeddings.
 
 Migration 20261213140000 adds admin-owned upload offsets and private document, page and synthesis checkpoints. New imports send file references through the database work records. The PDF content lives in a shared private directory outside the .NET web root. Course Studio uses incremental SHA-256 from `@noble/hashes` so the browser can match the same bytes after reselecting a book, including on the local Docker site. Each upload request carries up to 1 MiB. Python caches extraction by checksum and processing version and serves bounded page excerpts through the .NET Studio API. Older queued work can materialize its previous inline files on first processing. Publication validates PDF citations against completed imports for the same badge. The public API serves uploaded figures only when referenced by an active publication. Admin-authenticated preview can serve draft figures. See the [implementation sequence, data contract and recovery plan](ai-learning-plan.md).
 
@@ -63,7 +69,7 @@ The API records a reservation before queuing a single gateway attempt. The HTTP 
 
 **Phone verification (2026-11-24).** Migration 009 records real verification on the provider and stores purpose-bound challenges in PostgreSQL. Live signup verifies the code in the transaction that creates the account. Existing providers sign in and verify their registered phone on Profile. Live discovery selects providers with a real verification timestamp. The local demo uses its separate simulated flag. All API instances share the send ledger for the rolling five-per-phone and five-app-wide limits.
 
-Updated 2026-11-23 (requirements note; implementation remains unchanged). The Expo SDK 58 / React Native 0.88 / React 19.3 application is connected to a .NET 10 API and PostgreSQL/PostGIS. The owner's VPS is selected for future hosting; deployment is not implemented. The approved readability refactor groups behavior by feature and uses TanStack React Query v5 for server state.
+Updated 2026-11-23 (requirements note; implementation remains unchanged). The Expo SDK 58 / React Native 0.88 / React 19.3 application is connected to a .NET 10 API and PostgreSQL/PostGIS. The owner selected a VPS for backend hosting. The December Docker plan above covers deployment. The approved readability refactor groups behavior by feature and uses TanStack React Query v5 for server state.
 
 **Manual bKash invoices and quizzes (2026-11-24).** Migration 005 stores one non-expiring invoice per provider and badge. `BadgeInvoices` checks the stored qualifying attempt and can reopen the original invoice after a course update. The provider screen and PDF use the same invoice values. Migration 006 ties per-badge entitlements and admin history to the reviewed invoice. Profile and discovery select their badge source from the server payment mode. Migration 007 stores the ordered question positions for a provider's quiz draw against an immutable course revision. Course Studio supports both fixed quizzes and expanded banks. The versioned bundled catalog upgrade publishes new banks only when the existing publication and draft match the original. See the [current plan](current-plan.md).
 

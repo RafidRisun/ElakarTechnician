@@ -1,5 +1,7 @@
 # Elakar Technician release guide
 
+**Web release.** Follow [Vercel, production Docker Compose and rollback](ubuntu-docker.md) for the current deployment. It includes key placement, private database roles, TLS, backups and acceptance. The older systemd packaging instructions below apply only to installations maintained outside Docker.
+
 ## Start locally with Docker Desktop
 
 1. Follow the [Docker Desktop guide](docker-desktop.md) to start the app. Use [First admin](docker-desktop.md#first-admin) on a new database. A fresh installation has no active publications.
@@ -14,17 +16,17 @@ The local application defaults to five generation calls a minute and 50 per UTC 
 
 For a new PC, follow [Data and recovery](docker-desktop.md#data-and-recovery). Preserve the database, private books, uploaded files and protected configuration together.
 
-## Package the server and web app
+## Legacy systemd release package
 
 Run `npm run release:package` in the source checkout. It produces a timestamped archive and checksum under `.local`. Only published .NET files, the same-origin web export, the Python service, deployment templates and this guide belong in the archive. The server and web artifact contains no credentials, source books or database records. Never upload the project directory or the entire `.local` directory.
 
-## Deploy on a single Linux VPS
+## Legacy systemd installation
 
-The templates assume systemd, nginx with an existing HTTPS certificate, a local PostgreSQL/PostGIS database, .NET 10 ASP.NET Core runtime, Python 3.12 with venv and Tesseract with the `ben` and `eng` language packs. Use an existing production backup and migration procedure when upgrading. Keep the previous release and a restorable database and media backup. A fresh database starts empty.
+The templates assume systemd, nginx with an existing HTTPS certificate, a local PostgreSQL database with PostGIS and pgvector, .NET 10 ASP.NET Core runtime, Python 3.12 with venv and Tesseract with the `ben` and `eng` language packs. Use an existing production backup and migration procedure when upgrading. Keep the previous release and a restorable database and media backup. A fresh database starts empty.
 
 1. Extract the archive under `/opt/elakar/releases/<version>`. Point `/opt/elakar/current` to that release. Only `web/` is the nginx document root. Create unprivileged system users `elakar` and `elakar-ai` with primary group `elakar`. Install Python dependencies into `/opt/elakar/venv` with its pip and `-r /opt/elakar/current/learning/requirements.txt`. Check `tesseract --list-langs` for both languages.
 2. Create `/var/lib/elakar/books` owned by `elakar:elakar` with mode 0750. Create `/var/lib/elakar/media` owned by the API user with mode 0700. On first install copy the packaged `api/wwwroot` contents into that media directory. Each release must use the persistent media directory as its API web root. Set `ASPNETCORE_WEBROOT=/var/lib/elakar/media` in the API environment. Preserve uploaded profiles and course images across releases. Keep source books separate.
-3. Create PostgreSQL login roles `elakar_app` and `elakar_ai` with separate random passwords. Create database `elakar` owned by `elakar_app`. As database administrator, enable PostGIS in that database. Optionally enable pgvector with `CREATE EXTENSION vector` when installed. The built-in PostgreSQL cosine search also works without it. Never grant the AI login access to provider, payment or administrator tables.
+3. Create PostgreSQL login roles `elakar_app` and `elakar_ai` with separate random passwords. Create database `elakar` owned by `elakar_app`. As database administrator, enable PostGIS in that database. Install the pgvector package and run `CREATE EXTENSION IF NOT EXISTS vector;` before migrating. Never grant the AI login access to provider, payment or administrator tables.
 4. Copy `deployment/api.env.example` and `deployment/learning.env.example` to `/etc/elakar/api.env` and `/etc/elakar/learning.env`. Restrict both to root with mode 0600. Replace the domain and database password placeholders. Use URL-safe random database passwords, or URL-encode the password in the Python URL. Use exactly the public HTTPS origin without a trailing slash for both CORS entries.
 
 | Setting | Where to put it |

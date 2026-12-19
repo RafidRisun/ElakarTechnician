@@ -2,11 +2,11 @@
 
 **December 14 handoff.** The owner selected full qualification without a pilot. Use [release configuration](release.md) in place of the earlier staging sequence or pilot conditions below. All five quizzes and admin payment approval still apply. The [Docker learning configuration](docker-desktop.md#pdf-learning-and-quizzes) and deployment templates enable assessments with the configured services. Synthetic checks cannot establish live Gemini accuracy or available quota.
 
-Planning review, 13 December 2026. [PRD](prd.md#5-badge-learning-and-administration) · [Service boundaries](architecture.md#proposed-ai-learning-service) · [PDF shortlist](learning-pdf-sources.md) · [Decisions P47–P57](product.md#decision-queue)
+Planning review, 13 December 2026. [PRD](prd.md#5-badge-learning-and-administration) · [Service boundaries](architecture.md#ai-learning-service) · [PDF shortlist](learning-pdf-sources.md) · [Decisions P47–P57](product.md#decision-queue)
 
 ## Implementation status
 
-Schema 3, catalog retirement, Course Studio's private PDF import, FastAPI with LangChain, and the resumable bilingual quiz are in the repository. See the [local setup](../README.md#run-pdf-learning-locally) and [current verification](current-plan.md#pdf-lessons-and-gemini-assessment-2026-12-12). Both services default to leaving quiz starts disabled. The large-book path below is implemented locally. The December 13 [checkpoint](current-plan.md#next-work--large-scanned-books-and-conceptual-lessons-2026-12-13) records verification and the remaining checks on cleared scans.
+Schema 3, catalog retirement, Course Studio's private PDF import, FastAPI with LangChain, and the resumable bilingual quiz are in the repository. See the [local setup](../README.md#run-pdf-learning-locally) and [current verification](current-plan.md#pdf-lessons-and-gemini-assessment-2026-12-12). The production and local learning Compose configurations enable assessments and pgvector retrieval. The base local Compose setup omits the AI containers. The large-book path below is implemented locally. The December 13 [checkpoint](current-plan.md#large-scanned-books-and-conceptual-lessons-2026-12-13) records verification and the remaining checks on cleared scans.
 
 ## Large scanned books
 
@@ -103,7 +103,7 @@ A mostly relevant answer earns full credit even if incomplete. A direct contradi
 | Owner | Proposed changes |
 | --- | --- |
 | .NET administration | Extend `CourseStudioController`, `CourseValidation` and `CoursePublication`. Add authenticated import, status and apply-to-draft operations. Link multiple documents to a badge draft. Validate the expected draft version. Separate AI quiz definitions from legacy schema 2 bank validation. |
-| .NET learning | Bind start/resume, read and answer operations to the technician, badge revision and lesson. Store ordered turns and a unique final attempt link. Reuse the lease and replay pattern in [SafetyPilot.cs](../backend/ElakarTechnician.Application/Learning/SafetyPilot.cs). Finalize scores and progress once in a locked transaction. Keep AI away from invoice and activation writes. |
+| .NET learning | Bind start/resume, read and answer operations to the technician, badge revision and lesson. Store ordered turns and a unique final attempt link. See [AiQuizzes.cs](../backend/ElakarTechnician.Infrastructure/Learning/AiQuizzes.cs) for leases and replay handling. Finalize scores and progress once in a locked transaction. Keep AI away from invoice and activation writes. |
 | FastAPI | Authenticate private import, status, index, generate and grade requests. Deduplicate operation IDs. Keep extraction jobs and derived vectors in the restricted `ai` schema. .NET delivers approved blocks through a durable publication event. Keep EF as the migration authority. |
 | Course Studio UI | Extend `src/features/admin` with multi-file selection, OCR status, source review, five lesson slots, media editing and bilingual preview. Remove bank-size controls and combined lesson ranges for the replacement. |
 | Technician UI | Reuse [the quiz route](../src/app/quiz.tsx), [lesson renderer](../src/components/lesson-blocks.tsx), chat, provider-scoped cache and language context. Show five ordered pairs and the next action on the badge screen. Replace module wording in both languages, including navigation, admin progress and payment copy. Preserve existing routes where useful. |

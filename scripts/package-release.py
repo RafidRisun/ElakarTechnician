@@ -32,6 +32,7 @@ for name in ("api.env.example", "learning.env.example", "elakar-api.service", "e
              "nginx.conf", "nginx-pdf-uploads.conf", "grant-learning.sql"):
     inputs["deployment/" + name] = root / "backend/deployment" / name
 inputs["README.md"] = root / "docs/release.md"
+inputs["ubuntu-docker.md"] = root / "docs/ubuntu-docker.md"
 archive = build.with_suffix(".tar.gz")
 with tarfile.open(archive, "w:gz") as package:
     for name, path in sorted(inputs.items()):

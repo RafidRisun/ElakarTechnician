@@ -1,10 +1,16 @@
 # Elakar Technician
 
+Bengali-first technician discovery and training on the web, with English support. The Expo app and Course Studio use a .NET 10 API backed by PostgreSQL 18. PostGIS finds nearby technicians. A private FastAPI service and worker use Gemini, LangChain and pgvector for bilingual PDF lessons and quizzes.
+
+[Architecture](docs/architecture.md) · [Local setup](docs/docker-desktop.md) · [Vercel, Ubuntu and recovery](docs/ubuntu-docker.md) · [Course Studio](docs/admin-dashboard.md)
+
+**Deployment** uses [Vercel](vercel.json) for the website and Course Studio. [Production Compose](compose.production.yaml) runs the API, database and private learning services on Ubuntu behind nginx. Keep the Gemini and SMS keys on the VPS in `/etc/elakar/production.env`. The default Compose file below is for local testing only.
+
 ## Run with Docker Desktop
 
-Docker Compose is the local runtime. Start Docker Desktop in Linux container mode. Open PowerShell in this repository, in the folder containing [compose.yaml](compose.yaml). Docker builds the Expo web app, .NET 10 API and PostgreSQL 18 with PostGIS. You only need Docker Desktop to run them.
+Docker Compose is the local runtime. Start Docker Desktop in Linux container mode. Open PowerShell in this repository, in the folder containing [compose.yaml](compose.yaml). Docker builds the Expo web app, .NET 10 API and PostgreSQL 18 with PostGIS and pgvector. You only need Docker Desktop to run them.
 
-**First checkout only** — If `.env` is missing, copy [.env.example](.env.example) to `.env` and fill in `ELAKAR_DB_PASSWORD` with a strong random password. Keep that file private and keep the same password when restarting. This PC already has a generated `.env`.
+**First checkout only** — If `.env` is missing, copy [.env.example](.env.example) to `.env` and fill in `ELAKAR_DB_PASSWORD` with a strong random password. Keep that file private and keep the same password when restarting.
 
 ```powershell
 docker compose up -d --build --wait
@@ -13,7 +19,7 @@ docker compose ps
 
 Open [Elakar Technician](http://localhost:8082), [Course Studio](http://localhost:8082/admin) or the [health check](http://localhost:8082/api/health). In **Docker Desktop → Containers**, expand **elakartechnician**. The three services should be healthy. Use the group controls to stop or start them together. The terminal can close after startup.
 
-A fresh installation has no accounts or publications. Follow the [Docker Desktop guide](docs/docker-desktop.md) for first admin access, optional PDF learning, Expo Go, backups and troubleshooting. See the [release guide](docs/release.md) for production deployment.
+A fresh installation has no accounts or publications. Follow the [Docker Desktop guide](docs/docker-desktop.md) for first admin access, optional PDF learning, Expo Go, backups and troubleshooting. See the [Ubuntu guide](docs/ubuntu-docker.md) for production deployment.
 
 ## About the app
 
@@ -33,7 +39,7 @@ Frontend routes stay in `src/app` and delegate feature behavior to `src/features
 
 React Query owns saved server data; workflow contexts own unsaved drafts. Caches are in-memory and isolated across provider/admin accounts. No automatic write replay or offline storage is added. Native AppState/NetInfo integrates app focus and connectivity.
 
-For developer checks see [Commands](#commands). Local builds use a static web export. After changing application code or dependencies, run `docker compose up -d --build --wait` again.
+The [verification workflow](.github/workflows/verify.yml) checks pull requests and main. Use a short-lived branch for each change, review its diff and checks before merging, and tag the verified commit for release. For developer checks see [Commands](#commands). Local builds use a static web export. After changing application code or dependencies, run `docker compose up -d --build --wait` again.
 
 ## Try it
 
@@ -47,7 +53,7 @@ For developer checks see [Commands](#commands). Local builds use a static web ex
 
 No fake listings or earned badges are inserted automatically. Tests clean up their fixtures.
 
-## Android and iOS
+## Android and iOS development (deferred release)
 
 For local phone testing use the [optional Expo Go container](docs/docker-desktop.md#expo-go-on-a-phone). The default Docker site is available on this PC only.
 
@@ -61,7 +67,7 @@ Location/photo permissions are configured in app.json. Native sessions use Secur
 
 ### Apply database migrations
 
-The Compose API runs migrations automatically after the database is healthy. To apply migrations explicitly to the Docker database, run `docker compose run --rm --build api --migrate-database`. For a separate production database, follow the [release guide](docs/release.md). A new database gets the EF Core baseline. An existing Elakar database is upgraded from its recorded SQL history, checked against the verified baseline, and then adopted without replaying the initial EF DDL. Back up an existing database and its upload folders before upgrading. The API otherwise requires the current schema at startup.
+The local Compose API runs migrations automatically after the database is healthy. To apply migrations explicitly to the Docker database, run `docker compose run --rm --build api --migrate-database`. For the production database, follow the [Ubuntu guide](docs/ubuntu-docker.md). A new database gets the EF Core baseline. An existing Elakar database is upgraded from its recorded SQL history, checked against the verified baseline, and then adopted without replaying the initial EF DDL. Back up an existing database and its upload folders before upgrading. The API otherwise requires the current schema at startup.
 
 Use an identity with schema-change permissions for migration. For future hosted upgrades, generate and review SQL from the deployed migration to the release migration and apply it separately from the API process. The runtime identity needs read access to the EF history table. The API uses PostgreSQL's `public` schema.
 
@@ -92,6 +98,8 @@ The following developer checks use Node 24 and `npm ci`. The browser journey use
     npm run lint
     npm run typecheck
     npm run test:unit
+    npm run build:vercel
+    npm run test:vercel -- dist
     npm run export:web
     npm run export:native
 

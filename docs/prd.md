@@ -1,6 +1,8 @@
 # Elakar Technician — Product Requirements Document
 
-**Release decision · 14 December 2026.** Enable the full five-lesson qualification workflow for eligible providers as soon as services are configured and their badge is published. No pilot cohort is required. Show administrators when private processing is unavailable before accepting source selections. Explain Gemini grading and partial credit to learners. Keep the existing manual payment decision with the administrator. See [release configuration](release.md).
+**Web release · 19 December 2026.** Launch the public Expo website and Course Studio on the default Vercel address. Deploy the backend and database on Ubuntu with [Docker Compose](ubuntu-docker.md). Defer app store submissions. This updates the distribution decisions in older planning documents.
+
+**Learning decision · 14 December 2026.** Enable the full five-lesson qualification workflow for eligible providers as soon as services are configured and their badge is published. No pilot cohort is required. Show administrators when private processing is unavailable before accepting source selections. Explain Gemini grading and partial credit to learners. Keep the existing manual payment decision with the administrator. See [release configuration](release.md).
 
 Learning requirements updated 2026-12-13. The Android/iOS store release remains incomplete. The first public release includes manual bKash invoices and admin activation at BDT 200 per badge. The AI rollout has its own testing criteria and no confirmed release date.
 
@@ -26,8 +28,8 @@ The four visible services are Electrician, Fridge Technician, AC Technician and 
 | Delivery | Scope and status |
 | --- | --- |
 | Existing local demo | Implemented discovery, real phone/password accounts, profiles, simulated phone verification, five bilingual courses, quizzes, progress, simulated badge payments/awards and database-backed Course Studio. Android/iOS/web source exists; physical-device acceptance remains unverified. |
-| Next public release | Real SMS verification/recovery, discovery/profile/contact and badge learning journeys, BDT 200 manual bKash invoices with admin-controlled badges, and signed Android/iOS apps on Google Play and the Apple App Store after controlled testing. Incomplete. |
-| Backend and supporting resources | Owner's Ubuntu VPS with a public HTTPS API, media, native map assets and privacy/support/deletion resources. A public-IP TLS setup is recorded, but the .NET API is not deployed. No public Expo web-app release. |
+| Next public release | Real SMS verification/recovery, discovery/profile/contact and badge learning journeys, BDT 200 manual bKash invoices with admin-controlled badges, and a public Vercel web release after controlled testing. Live acceptance remains open. |
+| Backend and supporting resources | Owner's Ubuntu VPS with a public HTTPS API, media, native map assets and privacy/support/deletion resources. A public-IP TLS setup is recorded, but the .NET API is not deployed. Vercel handles the frontend. |
 | Later payment workstream | Automated bKash gateway integration and reconciliation under the approved distribution/payment arrangements. Manual invoices/admin activation and the live learning/badge journey are now first-release requirements, not deferred. |
 
 The local demo has SMS sending disabled by default. Live signup requires a one-time code. Existing providers can verify their registered number and recover their password using that number after verification. The owner reported one separate VPS-to-handset SMS test. Integrated handset delivery remains a release check.
@@ -108,7 +110,7 @@ A technician scores 5/5, 5/5 and 3/5. The first two passes stand. The technician
 
 ## 6. Technical and operational requirements
 
-- Preserve Expo 58, React Native, TypeScript, Expo Router, shared twrnc UI and the existing feature modules. Retain .NET 10 and PostgreSQL/PostGIS. A private FastAPI service and pgvector are [proposed for learning](architecture.md#proposed-ai-learning-service).
+- Preserve Expo 58, React Native, TypeScript, Expo Router, shared twrnc UI and the existing feature modules. Retain .NET 10 and PostgreSQL/PostGIS. A private FastAPI service and pgvector are [used for learning](architecture.md#ai-learning-service).
 - Keep saved server state in account-isolated, in-memory React Query caches and unsaved forms in workflow drafts. Offline persistence and automatic write replay are outside the current scope.
 - Use OpenStreetMap/Leaflet, the Nominatim provider-location integration and the separate Photon customer-search integration. Preserve attribution, explicit submission, caching and configurable hosts; choose suitable production service arrangements before rollout. No Google Maps.
 - Preserve API validation, ownership checks, private/public projections, hashed opaque sessions and transaction/idempotency protection. Complete real identity, proxy/abuse controls and release-specific isolation before enabling production flows.
@@ -146,7 +148,7 @@ Proposed measures to agree before rollout: registration-to-verification completi
 | Personal data | Final required fields, consent, retention/deletion/export arrangements and reporting/suspension policy. Preserve current private/public boundaries meanwhile. |
 | AI learning | Confirm source rights, free-tier audience and data restrictions, quotas, reviewer responsibilities, retention periods, evaluation thresholds and rollout timing. The 4/5 pass rule is settled. |
 | Hosting | Finish remaining account/workload/access-recovery and service supervision/deployment choices; revalidate the prepared IP HTTPS endpoint. Client-domain reuse is not authorized. |
-| Distribution | Developer-account readiness, signing custody/build route, devices/testers, store review access and release date. Android/iOS-only public release is already selected. |
+| Distribution | Developer-account readiness, signing custody/build route, devices/testers, store review access and release date. Web first. Google Play and App Store distribution are deferred. |
 | Operations | Public support contact, coverage/absence procedures, backup/alert arrangements and total cost ceilings. The project owner is already the sole operator/support owner. |
 | Live badges and future gateway | Complete content/safety review and the badge/refund/revocation policy for live manual activation; confirm permitted native purchase arrangements before enabling this release experience. Automated gateway/merchant integration and automated reconciliation remain later work. |
 

@@ -1,8 +1,36 @@
 # Current plan: Elakar Technician
 
+## Vercel web release, Ubuntu backend and grounded assessment
+
+The public website and Course Studio ship first on the stable `.vercel.app`
+address. The backend runs on Ubuntu with Docker. This decision supersedes
+older mobile-only plans. Preserve Bengali and English, administrator publication
+and manual badge approval. Defer Google Play and App Store submission.
+
+- [x] Preserve the original history and working files. Group changes into
+  focused commits and keep local output and secrets out of the release.
+- [x] Remove the retired Workers AI clients, routes and runtime while preserving
+  historical records and migrations.
+- [x] Implement pgvector retrieval of approved bilingual lessons by model,
+  lesson and revision. Check stale evidence, citations, reindexing and retries.
+- [x] Split the Vercel static site and authenticated routing middleware from
+  [production Compose](../compose.production.yaml). Keep Gemini and SMS keys on
+  the VPS. Document [deployment and recovery](ubuntu-docker.md).
+- [x] Verify disposable migrations, database restore, service restart, TLS
+  routes, web session handling and offline PDF-to-badge qualification.
+- [ ] Verify hosted CI, Vercel-to-VPS routing, IP certificate renewal, live
+  Gemini and sms.bd, quota and resource limits, production backups and the
+  public Bengali and English web journeys. Preserve the prior site during cutover.
+
+Local release checks include 110 API checks, 18 general browser checks,
+15 migration checks, 12 phone checks, 73 SMS checks, 15 Python tests and the
+bilingual Course Studio and quiz browser fixtures. Model and SMS responses
+were simulated. The npm production audit still reports three moderate
+findings in the Expo dependency chain. No live deployment was performed.
+
 ## Docker Desktop for local use
 
-The owner selected Docker only for local use. [Docker Desktop setup](docker-desktop.md) replaces the Windows executable and native startup scripts. The existing VPS release path is independent. No saved Windows data is automatically imported.
+The original local Docker decision preceded the Ubuntu release plan above. [Docker Desktop setup](docker-desktop.md) replaces the Windows executable and native startup scripts. The existing VPS release path is independent. No saved Windows data is automatically imported.
 
 - [x] Build the Expo export and .NET API with isolated PostGIS storage, automatic migrations and persistent media. Bind only nginx to localhost by default.
 - [x] Verify the browser journey, map and admin routes, media persistence, and the optional learning worker without a live Gemini call.
@@ -32,7 +60,7 @@ Upload tests covered an interrupted transfer, an acknowledged byte-range replay,
 
 **December 12 baseline.** Follow [PRD section 5](prd.md#5-badge-learning-and-administration), [P47–P54](product.md#decision-queue) and the [learning plan](ai-learning-plan.md). They supersede earlier plans for combined groups, variable bank draws and per-PDF lesson counts. Use badge → lesson → quiz throughout both interfaces.
 
-The implementation keeps .NET as the public API and uses private FastAPI for document processing and assessment. Full-lesson context is the default, with pgvector retrieval available when provisioned. See the [architecture](architecture.md#proposed-ai-learning-service) and [PDF shortlist](learning-pdf-sources.md).
+The implementation keeps .NET as the public API and uses private FastAPI for document processing and assessment. The December 19 release now uses pgvector retrieval by default. See the [architecture](architecture.md#ai-learning-service) and [PDF shortlist](learning-pdf-sources.md).
 
 - [ ] Start with Common Safety. Combine one or more cleared PDFs, including a scan, into exactly five editable, fundamentals-focused lessons of about ten minutes each. Use OCR as needed and support visuals and tables.
 - [ ] Evaluate the [proposed LangChain integration](ai-learning-plan.md#proposed-langchain-integration) inside FastAPI. Compare lesson-scoped retrieval with full lesson context and verify the two-call quiz flow.

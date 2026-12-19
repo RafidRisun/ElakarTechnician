@@ -1,6 +1,6 @@
 # Elakar Technician on Docker Desktop
 
-Use Docker Desktop with Linux containers. The default setup stays on this PC, with simulated phone verification, SMS disabled and manual badge payment review. It runs a static Expo web export, Course Studio, the .NET API and PostgreSQL/PostGIS. There is no separate Windows startup program.
+Use Docker Desktop with Linux containers. The default setup stays on this PC, with simulated phone verification, SMS disabled and manual badge payment review. It runs a static Expo web export, Course Studio, the .NET API and PostgreSQL with PostGIS and pgvector. There is no separate Windows startup program.
 
 ## Start the app
 
@@ -21,7 +21,7 @@ docker compose ps
 | --- | --- | --- |
 | web | nginx serves the Expo export and forwards API, map and media requests | [App](http://localhost:8082) · [Course Studio](http://localhost:8082/admin) · [Map](http://localhost:8082/map.html) |
 | api | .NET 10 applies EF migrations and handles requests | Through the web address |
-| db | PostgreSQL 18 with PostGIS 3.6 | Private Docker network. Use `docker compose exec db psql -U elakar -d elakar` if needed. |
+| db | PostgreSQL 18 with PostGIS 3.6 and pgvector | Private Docker network. Use `docker compose exec db psql -U elakar -d elakar` if needed. |
 
 ## Daily use
 
@@ -52,7 +52,7 @@ Open `.local/docker-admin-first-login.json` privately before replacing the API c
 
 ## PDF learning and quizzes
 
-The app works without a Gemini key. To import books or enable AI assessments, set `ELAKAR_AI_PASSWORD` and `ELAKAR_AI_TOKEN` in `.env` to two different random 64-character hex strings. The prepared PC already has both. If `.local/ai-learning.env` is missing, create the `.local` directory and copy [the private settings template](../backend/ai-learning/local.env.example) there under that filename. Keep existing settings. Set `GEMINI_API_KEY` only in this private file and review the daily and minute budgets.
+The app works without a Gemini key. To import books or enable AI assessments, set `ELAKAR_AI_PASSWORD` and `ELAKAR_AI_TOKEN` in `.env` to two different random 64-character hex strings. If `.local/ai-learning.env` is missing, create the `.local` directory and copy [the private settings template](../backend/ai-learning/local.env.example) there under that filename. Keep existing settings. Set `GEMINI_API_KEY` only in this private file and review the daily and minute budgets. Keep AI_VECTOR_SEARCH=1 to retrieve approved lesson blocks. On an older checkout, back up first and rebuild the database image before applying migrations. The new image supplies the required vector extension.
 
 ```powershell
 docker compose -f compose.yaml -f compose.learning.yaml up -d --build --wait
