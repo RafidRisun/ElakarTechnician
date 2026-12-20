@@ -1,5 +1,29 @@
 # Current plan: Elakar Technician
 
+## Organize the private learning service
+
+Keep FastAPI and the worker in one Python package with separate entry points.
+The HTTP adapter owns authentication and status codes. Application code owns
+operation dispatch, retries, quiz assessment, publication retrieval and import
+workflows. Keep provider SDKs, PDF tools and SQL behind those workflows.
+
+- [x] Separate runtime configuration and dependency construction from imports.
+- [x] Preserve the .NET contract, operation IDs, checkpoint formats, prompt
+  versions, vector scopes, Bengali and English content, and job lease behavior.
+- [x] Package the service for Docker and the existing systemd bundle. Keep
+  service startup, worker and readiness commands compatible.
+- [x] Exercise the dependency boundaries, authenticated endpoints, provider
+  fixtures, PostgreSQL journeys, release archive and container restart.
+
+The [package guide](../backend/ai-learning/README.md) maps the two processes
+to their shared workflows. Local checks covered 36 offline tests, Ruff, mypy,
+the installable wheel, release archive, PostgreSQL with pgvector, a 603-page
+synthetic import with interrupted processing, both languages in the browser
+and a production Compose restart. Gemini and OCR responses in the large-book
+test were simulated. Live provider quality and real scans still need evaluation.
+No data migration or frontend change is required. Restore the matching images
+or release bundle together for a rollback.
+
 ## Vercel web release, Ubuntu backend and grounded assessment
 
 The public website and Course Studio ship first on the stable `.vercel.app`
@@ -18,11 +42,12 @@ and manual badge approval. Defer Google Play and App Store submission.
   the VPS. Document [deployment and recovery](ubuntu-docker.md).
 - [x] Verify disposable migrations, database restore, service restart, TLS
   routes, web session handling and offline PDF-to-badge qualification.
-- [ ] Verify hosted CI, Vercel-to-VPS routing, IP certificate renewal, live
+- [x] Verify the initial release candidate in [hosted CI](https://github.com/RafidRisun/ElakarTechnician/actions/runs/50524491614).
+- [ ] Verify Vercel-to-VPS routing, IP certificate renewal, live
   Gemini and sms.bd, quota and resource limits, production backups and the
   public Bengali and English web journeys. Preserve the prior site during cutover.
 
-Local release checks include 110 API checks, 18 general browser checks,
+The original release candidate checks included 110 API checks, 18 general browser checks,
 15 migration checks, 12 phone checks, 73 SMS checks, 15 Python tests and the
 bilingual Course Studio and quiz browser fixtures. Model and SMS responses
 were simulated. The npm production audit still reports three moderate

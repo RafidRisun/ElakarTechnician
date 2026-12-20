@@ -2,6 +2,12 @@
 
 ## AI learning service
 
+### Python package boundaries
+
+The [learning package](../backend/ai-learning/README.md) exposes two processes. The [FastAPI factory](../backend/ai-learning/elakar_learning/api/app.py) protects the private routes and the [worker](../backend/ai-learning/elakar_learning/worker.py) polls PostgreSQL for import and indexing jobs. Both use the same [application service](../backend/ai-learning/elakar_learning/application/service.py) and [processor](../backend/ai-learning/elakar_learning/application/processor.py). The HTTP process handles interactive generation and grading.
+
+[Startup](../backend/ai-learning/elakar_learning/bootstrap.py) connects the application interfaces to the Gemini, PDF and PostgreSQL adapters. The domain defines the operation types, validated model responses and bilingual content rules. The application owns retries, checkpoints and evidence selection. Tests can supply a deterministic model without changing global state or replacing the database.
+
 ### Release configuration (2026-12-19)
 
 The [Ubuntu deployment](ubuntu-docker.md) supersedes earlier pilot and service-startup guidance. Local services use [Docker Compose](docker-desktop.md). The optional learning configuration supplies the same private service token to the API and Python. Only the Python processes load the Gemini key from the private settings file. They connect through an AI-only PostgreSQL login. A database session advisory lock admits a single worker and exposes its presence to the authenticated readiness check. Course Studio checks private storage, the worker, the API and database before enabling uploads. Readiness makes no Gemini call.
@@ -55,7 +61,7 @@ Use authenticated service requests over a private interface. .NET records durabl
 
 Migration 20261212140000 adds schema 3, resumable quiz sessions, a .NET dispatch queue and the private `ai` schema. Migration 20261219140000 converts the previous array column to pgvector `vector(768)` and queues a backfill from the latest approved publications. The Python worker uses Google’s SDK for embeddings and LangChain structured output for generation and grading. The .NET API owns session state, grading commits, invoices and entitlements.
 
-For each new quiz, [retrieval](../backend/ai-learning/retrieval.py) embeds the lesson titles and a learning objective. PostgreSQL scopes the search to the exact badge, revision, lesson and model, then ranks up to 24 distinct blocks by minimum cosine distance. Exact ranking avoids dropping candidates from these small filtered sets. The worker verifies block hashes and sends only matching approved evidence to the question generator. Missing or stale evidence delays generation. Private rubrics and cited evidence stay bound to the attempt for grading. Learner replies never become search queries. Use [reindexing](ubuntu-docker.md#5-acceptance-and-ai-recovery) after a model change.
+For each new quiz, [retrieval](../backend/ai-learning/elakar_learning/application/retrieval.py) embeds the lesson titles and a learning objective. PostgreSQL scopes the search to the exact badge, revision, lesson and model, then ranks up to 24 distinct blocks by minimum cosine distance. Exact ranking avoids dropping candidates from these small filtered sets. The generation workflow verifies block hashes and sends only matching approved evidence to the question generator. Missing or stale evidence delays generation. Private rubrics and cited evidence stay bound to the attempt for grading. Learner replies never become search queries. Use [reindexing](ubuntu-docker.md#5-acceptance-and-ai-recovery) after a model change.
 
 The dispatcher reuses operation IDs and bounds transport retries. Python persists leases, quota delays and checkpoints in the private schema. A technical failure leaves submitted answers available for retry. Each quiz normally uses one generation call and one grading call in addition to embeddings.
 

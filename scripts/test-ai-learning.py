@@ -30,11 +30,16 @@ root = Path(__file__).resolve().parents[1]
 api = root / "backend/ElakarTechnician.Api"
 api_dll = Path(os.environ.get("ELAKAR_TEST_API_DLL", api / "bin/Debug/net10.0/ElakarTechnician.Api.dll"))
 sys.path.insert(0, str(root / "backend/ai-learning"))
-import assessment
-import sources
-import service
-import retrieval
-import store
+from elakar_learning.api.app import create_app
+from elakar_learning.application.retrieval import LessonRetrieval
+from elakar_learning.bootstrap import build_service
+from elakar_learning.config import Settings
+from elakar_learning.domain import schemas
+from elakar_learning.domain.operations import Busy, IndexPending, LeaseLost
+from elakar_learning.infrastructure import pdf as sources
+from elakar_learning.infrastructure.postgres.database import Database
+from elakar_learning.infrastructure.postgres.vectors import VectorRepository
+from elakar_learning.worker import run_worker
 
 
 def check(condition, label):
@@ -54,7 +59,7 @@ def pdf(variant):
     page = writer.add_blank_page(600, 800)
     stream = DecodedStreamObject()
     text = f"{variant} training sample with five foundation topics and examples from the source."
-    stream.set_data(f"BT /F1 11 Tf 30 760 Td ".encode() +
+    stream.set_data(b"BT /F1 11 Tf 30 760 Td " +
                     " ".join(f"({text} {number}) Tj 0 -16 Td" for number in range(10)).encode() + b" ET")
     page[NameObject("/Contents")] = writer._add_object(stream)
     page[NameObject("/Resources")] = DictionaryObject({
@@ -114,34 +119,30 @@ def large_book(variant, page_count, *, scan_size=0, scan_only=False):
     return output.getvalue()
 
 
-class QuotaFixture(Exception):
-    code = 429
-    response = SimpleNamespace(headers={"retry-after": "2"}, status_code=429)
-
-
 class FakeGemini:
     chat_name = "fixture-model"
     embed_name = "synthetic-integration"
 
+    def __init__(self):
+        self.calls = {"Draft": 0, "Questions": 0, "Grades": 0, "EvidenceNotes": 0}
+        self.visual_calls = []
+        self.quota_once = False
+        self.fail_next_grade = False
+
     def embeddings(self, texts):
         return [[1.0] + [0.0] * 767 for _ in texts]
-
-    calls = {"Draft": 0, "Questions": 0, "Grades": 0, "EvidenceNotes": 0}
-    visual_calls = []
-    quota_once = False
-    fail_next_grade = False
 
     def visual(self, _schema, _instructions, path, data):
         part = (len(PdfReader(path).pages), path.stat().st_size, data["originalPage"], data["region"])
         if self.quota_once and self.visual_calls:
-            FakeGemini.quota_once = False
-            raise QuotaFixture
+            self.quota_once = False
+            raise Busy(2)
         self.visual_calls.append(part)
         return {"concepts": "A qualitative diagram label.", "uncertain": False, "conflict": True, "mathematicalOnly": False}
 
     def structured(self, schema, _instructions, payload):
         self.calls[schema.__name__] += 1
-        if schema is assessment.EvidenceNotes:
+        if schema is schemas.EvidenceNotes:
             choices = [source for evidence in payload for source in evidence.get("sources", [evidence])]
             source = max(choices, key=lambda item: item["page"])
             citation = {key: source[key] for key in ("documentId", "page")}
@@ -151,7 +152,7 @@ class FakeGemini:
                 {"text": "An essential purpose and identification detail from the selected passages. " * 6,
                  "sources": [citation]},
             ]}
-        if schema is assessment.Draft:
+        if schema is schemas.Draft:
             choices = [source for page in payload["pages"] for source in page.get("sources", [page])]
             source = max(choices, key=lambda item: item["page"])
             return {"sufficient": True, "notes": {"en": "Fixture review", "bn": "পরীক্ষার জন্য যাচাই"},
@@ -164,20 +165,20 @@ class FakeGemini:
                         "rowsBn": [["মিটার", "অবস্থা শনাক্ত করা"]],
                         "sources": [{"documentId": source["documentId"], "page": source["page"]}],
                     }] if number == 2 else [])]} for number in range(1, 6)]}
-        if schema is assessment.Questions:
+        if schema is schemas.Questions:
             assert 1 <= len(payload["evidence"]) <= 2
             return {"questions": [{"text": {"en": f"Question {number}", "bn": f"প্রশ্ন {number}"},
                                     "objective": f"Objective {number}", "rubric": "Private fixture rubric", "evidence": [0]}
                                   for number in range(1, 6)]}
-        if FakeGemini.fail_next_grade:
-            FakeGemini.fail_next_grade = False
+        if self.fail_next_grade:
+            self.fail_next_grade = False
             raise TimeoutError
         return {"grades": [{"credit": not reply.startswith(("Contradiction", "Unrelated")),
                             "reason": {"en": "Fixture explanation", "bn": "পরীক্ষার ব্যাখ্যা"}, "block": 0}
                            for reply in payload["replies"]]}
 
 
-def run(client, admin, env, data_dir):
+def run(client, admin, env, data_dir, storage, model, web_port):
     def call(method, path, sender=client, status=200, **kwargs):
         response = sender.request(method, path, **kwargs)
         if response.status_code == 429 and status != 429 and not response.content:
@@ -226,11 +227,7 @@ def run(client, admin, env, data_dir):
                      ("whole-scanned.pdf", large_book("Scan", 298, scan_size=48_600_000, scan_only=True))]
             files.extend((f"Source-{i}.pdf", pdf(f"Source {i}")) for i in range(4))
             assert len(files[0][1]) > 50_000_000 and 48_600_000 < len(files[1][1]) < 50_000_000
-            FakeGemini.quota_once = True
-            # Simulate an oversized *rendered* page even when the source's 50 MB
-            # of invisible resources disappear during sanitization.
-            validate = sources.valid_part
-            sources.valid_part = lambda path, budget: path.name != "region-1.pdf" and validate(path, budget)
+            model.quota_once = True
         else:
             files = [(f"{label}.pdf", pdf(label)) for label in ("One", "Two")]
         upload_path = f"/admin/courses/{id}/pdf-uploads"
@@ -241,7 +238,7 @@ def run(client, admin, env, data_dir):
                         "edition": "Fixture edition", "permission": "Synthetic test only",
                         "size": len(data), "checksum": hashlib.sha256(data).hexdigest()}
             if not approved and badge == "safety":
-                private = Path(os.environ["AI_SOURCE_DIRECTORY"])
+                private = Path(env["AiLearning__SourceDirectory"])
                 private.write_bytes(b"Simulated unavailable storage")
                 call("POST", upload_path, admin, status=507, json=metadata)
                 private.unlink()
@@ -278,7 +275,7 @@ def run(client, admin, env, data_dir):
                 if processed // 100 > progress_mark:
                     progress_mark = processed // 100
                     print(f"Large-book worker checkpointed {processed} pages", flush=True)
-                with store.connection() as db:
+                with storage.connection() as db:
                     state = db.execute("SELECT result->>'stage' AS stage FROM ai.operations WHERE id=%s", (operation,)).fetchone()
                 waited |= bool(state and state["stage"] == "quota_wait")
             time.sleep(1.5 if is_large else 1)
@@ -299,7 +296,7 @@ def run(client, admin, env, data_dir):
             by_end = call("GET", f"{path}/{operation}/documents/{source_id}/pages", admin, params={"after": 300})
             assert by_end["pages"][0]["page"] == 301 and by_end["nextAfter"] is None
             assert imported["result"]["lessons"][0]["blocks"][0]["sources"][0]["page"] == 301
-            with store.connection() as db:
+            with storage.connection() as db:
                 local = db.execute("""
                     SELECT length(data->>'text') AS length FROM ai.book_pages WHERE checksum=%s AND page=3
                     """, (documents[0]["checksum"],)).fetchone()
@@ -308,11 +305,10 @@ def run(client, admin, env, data_dir):
                     """, ([doc["checksum"] for doc in documents],)).fetchone()["length"]
             check(local["length"] > 20_000 and full_length > 500_000,
                   f"raw extraction keeps {local['length']} characters on one page and {full_length} across the import")
-            assert FakeGemini.calls["EvidenceNotes"] > 1 and waited
-            assert len(FakeGemini.visual_calls) == 4
-            sources.valid_part = validate
+            assert model.calls["EvidenceNotes"] > 1 and waited
+            assert len(model.visual_calls) == 4
             assert all(pages == 1 and size < 50_000_000 and page == 1 and region
-                       for pages, size, page, region in FakeGemini.visual_calls)
+                       for pages, size, page, region in model.visual_calls)
             check(True, "large books keep all pages, resume a quota-blocked region and cite original page 301")
         else:
             assert page_review["nextAfter"] is None
@@ -347,7 +343,7 @@ def run(client, admin, env, data_dir):
         if badge == "safety":
             check(client.get(asset).status_code == 200, "uploaded media is private in draft and available in publication")
 
-    with store.connection() as db:
+    with storage.connection() as db:
         matches = db.execute("""
             SELECT count(*) AS total FROM current_lesson_indexes i
             JOIN ai_learning_work w ON w.course_id=i.course_id AND w.kind='index' AND w.payload=i.payload
@@ -360,9 +356,9 @@ def run(client, admin, env, data_dir):
     check(course["schemaVersion"] == 3 and course["questionCount"] == 25 and course["passScore"] == 4 and
           call("GET", "/courses/fundamental")["id"] == "fundamental-electrician",
           "provider sees shared safety and their trade with the fixed thresholds")
-    check(FakeGemini.calls["Draft"] == (2 if browser_only else 5), "repeated imports reuse durable operation IDs")
+    check(model.calls["Draft"] == (2 if browser_only else 5), "repeated imports reuse durable operation IDs")
     if browser_only:
-        run_browser(client, call, provider, rev, admin_password, data_dir)
+        run_browser(client, call, provider, rev, admin_password, data_dir, web_port)
         return
     start = {"revision": rev, "requestId": str(uuid.uuid4())}
     path = "/courses/safety/quizzes/lesson-1-quiz/conversation"
@@ -375,7 +371,7 @@ def run(client, admin, env, data_dir):
         path = f"/courses/safety/quizzes/lesson-{index + 1}-quiz/conversation"
         call("POST", f"/courses/safety/lessons/{index}", params={"revision": rev})
         request = {"revision": rev, "requestId": str(uuid.uuid4())}
-        before = FakeGemini.calls.copy()
+        before = model.calls.copy()
         if race:
             with ThreadPoolExecutor(max_workers=2) as pool:
                 responses = list(pool.map(lambda _: client.post(path, json=request), range(2)))
@@ -390,7 +386,7 @@ def run(client, admin, env, data_dir):
         for position, reply in enumerate(replies):
             answer = {"revision": rev, "requestId": str(uuid.uuid4()), "position": position, "reply": reply}
             if fail_once and position == 4:
-                FakeGemini.fail_next_grade = True
+                model.fail_next_grade = True
                 call("POST", f"{path}/{session}/reply", status=503, json=answer)
                 snapshot = call("GET", path, params={"revision": rev})["session"]
                 check(snapshot["stage"] == "grading" and snapshot["turns"][-1]["answer"] == reply,
@@ -401,8 +397,8 @@ def run(client, admin, env, data_dir):
             replay = call("POST", f"{path}/{session}/reply", json=answer)
             assert replay == result
             assert len(result["turns"]) == min(position + 2, 5)
-        check(FakeGemini.calls["Questions"] - before["Questions"] == 1 and
-              FakeGemini.calls["Grades"] - before["Grades"] == (2 if fail_once else 1),
+        check(model.calls["Questions"] - before["Questions"] == 1 and
+              model.calls["Grades"] - before["Grades"] == (2 if fail_once else 1),
               "one generation and one grading invocation in the normal path")
         return result["attempt"]
 
@@ -425,15 +421,15 @@ def run(client, admin, env, data_dir):
                    json={"reference": invoice["reference"], "enabled": True, "version": invoice["version"]})
     check(enabled["enabled"] and "safety" in call("GET", "/me")["badges"], "manual admin review activates the earned badge")
     if "--browser" in sys.argv:
-        run_browser(client, call, provider, rev, admin_password, data_dir)
+        run_browser(client, call, provider, rev, admin_password, data_dir, web_port)
 
 
-def run_browser(client, call, provider, rev, admin_password, data_dir):
+def run_browser(client, call, provider, rev, admin_password, data_dir, web_port):
     browser_account = call("POST", "/auth/register", status=201, json={**provider, "phone": "01700000025"})
     client.headers["Authorization"] = "Bearer " + browser_account["token"]
     call("POST", "/courses/safety/lessons/0", params={"revision": rev})
     native_admin = call("POST", "/admin/login", json={"username": "ai-fixture", "password": admin_password})
-    browser_check(client.base_url, native_admin["token"], browser_account["token"], data_dir)
+    browser_check(client.base_url, native_admin["token"], browser_account["token"], data_dir, web_port)
 
 
 class ExportHandler(SimpleHTTPRequestHandler):
@@ -452,13 +448,13 @@ class ExportHandler(SimpleHTTPRequestHandler):
         pass
 
 
-def browser_check(api_url, admin, provider, data_dir):
+def browser_check(api_url, admin, provider, data_dir, web_port):
     export = Path(os.environ.get("ELAKAR_AI_WEB_EXPORT", root / ".local/ai-learning-web"))
     if not (export / "quiz.html").is_file():
         raise RuntimeError("Export the Expo web app before the browser test")
     source = data_dir / "synthetic.pdf"
     source.write_bytes(pdf("Browser"))
-    with ThreadingHTTPServer(("127.0.0.1", int(os.environ["ELAKAR_FIXTURE_WEB_PORT"])),
+    with ThreadingHTTPServer(("127.0.0.1", web_port),
                              partial(ExportHandler, directory=export)) as web:
         threading.Thread(target=web.serve_forever, daemon=True).start()
         try:
@@ -471,39 +467,45 @@ def browser_check(api_url, admin, provider, data_dir):
             web.shutdown()
 
 
-def vector_check():
+def vector_check(operations, storage):
     """Exercise both translations, the lesson boundary and the 24-block search."""
     model = SimpleNamespace(embed_name="offline-768", embeddings=lambda texts: [
         [1.0, 10.0 if "unrelated" in text else 0.0] + [0.0] * 766 for text in texts])
     blocks = [{"text": "unrelated" if i == 0 else "label", "textBn": "unrelated" if i == 0 else "বাংলা",
                "sources": [{"documentId": "offline", "page": 1}]} for i in range(25)]
     scope = {"badge": "offline", "revision": "v1"}
-    with patch.dict(os.environ, AI_VECTOR_SEARCH="1"):
-        job = {"payload": {**scope, "lessons": [{"id": "a", "blocks": blocks},
-                                               {"id": "b", "blocks": [blocks[1]]}]}}
-        result = retrieval.index(job, model)
+    retrieval = LessonRetrieval(model, VectorRepository(storage), operations, enabled=True)
+    operation_id = uuid.uuid4()
+    operations.register(operation_id, "index", {**scope, "lessons": [
+        {"id": "a", "blocks": blocks}, {"id": "b", "blocks": [blocks[1]]}]})
+    job = operations.claim()
+    assert job["id"] == operation_id
+    try:
+        result = retrieval.index(job)
         assert result["chunks"] == 52
         evidence = [{"index": i, "block": block} for i, block in enumerate(blocks)]
         payload = {**scope, "lesson": "a", "title": "label", "titleBn": "বাংলা", "evidence": evidence}
-        assert retrieval.retrieve(payload, model) == evidence[1:]
+        assert retrieval.retrieve(payload) == evidence[1:]
         # The index must also rank short lessons and never fall back to raw
         # evidence on a revision mismatch, stale block or failed reindex.
         for change in ({"revision": "v2"}, {"lesson": "other"}, {"badge": "other"},
                        {"evidence": [{"index": i, "block": {}} for i in range(25)]}):
             try:
-                retrieval.retrieve({**payload, **change}, model)
-            except retrieval.IndexPending:
+                retrieval.retrieve({**payload, **change})
+            except IndexPending:
                 continue
             raise AssertionError("unexpected evidence fallback")
         with patch.object(model, "embeddings", return_value=[[float("nan")] * 768]):
             try:
-                retrieval.index(job, model)
+                retrieval.index(job)
             except ValueError:
                 pass
             else:
                 raise AssertionError("invalid embeddings accepted")
-        assert retrieval.retrieve(payload, model) == evidence[1:]
+        assert retrieval.retrieve(payload) == evidence[1:]
         check(True, "pgvector ranks short bilingual lessons, rejects stale evidence and survives failed reindexing")
+    finally:
+        operations.finish(job, "ready", {"status": "indexed"})
 
 
 def main():
@@ -519,15 +521,18 @@ def main():
         process = None
         server = None
         try:
-            assessment.Gemini = FakeGemini
-            os.environ.update(ELAKAR_FIXTURE_WEB_PORT=str(web_port), AI_DATABASE_URL=psycopg.conninfo.make_conninfo(dbname=database, **conn),
-                              AI_SERVICE_TOKEN=uuid.uuid4().hex, AI_ALLOW_ASSESSMENTS="1",
-                              AI_DAILY_CALL_LIMIT="120", AI_MINUTE_CALL_LIMIT="120", AI_VECTOR_SEARCH="1")
             with tempfile.TemporaryDirectory(dir=root / ".local", prefix="ai-learning-") as temporary:
                 sources_dir = Path(temporary) / "private-sources"
                 web_root = Path(temporary) / "web"
                 web_root.mkdir()
-                os.environ["AI_SOURCE_DIRECTORY"] = str(sources_dir)
+                settings = Settings(
+                    database_url=psycopg.conninfo.make_conninfo(dbname=database, **conn),
+                    service_token=uuid.uuid4().hex, source_directory=sources_dir,
+                    daily_limit=120, minute_limit=120, assessments=True)
+                storage = Database(settings.database_url)
+                model = FakeGemini()
+                service = build_service(settings, model=model)
+                app = create_app(service, settings.service_token)
                 origin = f"http://127.0.0.1:{api_port}"
                 env = {**os.environ, "ConnectionStrings__Database":
                        f"Host=127.0.0.1;Port={pg_port};Database={database};Username=elakar;Password={password}",
@@ -536,21 +541,13 @@ def main():
                        "Cors__Origins__0": origin, "Cors__Origins__1": f"http://127.0.0.1:{web_port}",
                        "AiLearning__AssessmentsEnabled": "true",
                        "AiLearning__Url": f"http://127.0.0.1:{private_port}",
-                       "AiLearning__ServiceToken": os.environ["AI_SERVICE_TOKEN"]}
-                server = Server(Config(service.app, host="127.0.0.1", port=private_port, access_log=False, log_level="warning"))
+                       "AiLearning__ServiceToken": settings.service_token}
+                server = Server(Config(app, host="127.0.0.1", port=private_port, access_log=False, log_level="warning"))
                 threading.Thread(target=server.run, daemon=True).start()
                 stop = threading.Event()
 
-                def do_work():
-                    with service.worker_session():
-                        while not stop.wait(.5):
-                            try:
-                                if job := store.claim():
-                                    service.process(job)
-                            except (psycopg.errors.UndefinedTable, psycopg.OperationalError, store.Busy):
-                                pass
-
-                worker = threading.Thread(target=do_work, daemon=True)
+                worker = threading.Thread(target=run_worker, args=(service,),
+                                          kwargs={"stop": stop, "interval": .5}, daemon=True)
                 flavor = "large" if "--large-books" in sys.argv else "web" if "--browser" in sys.argv or "--browser-only" in sys.argv else "api"
                 log_path = root / f".local/ai-learning-{flavor}.log"
                 with log_path.open("w", encoding="utf8") as log:
@@ -570,7 +567,7 @@ def main():
                         else:
                             raise TimeoutError("Waiting for local API")
                         assert not service.health()["worker"]
-                        vector_check()
+                        vector_check(service.operations, storage)
                         worker.start()
                         try:
                             if "--large-books" in sys.argv:
@@ -585,21 +582,28 @@ def main():
                                     visits[key] = visits.get(key, 0) + 1
                                     if index == 3 and not interrupted:
                                         interrupted = True
-                                        with store.connection() as db:
+                                        with storage.connection() as db:
                                             db.execute("""
                                                 UPDATE ai.operations SET lease_until=now()-interval '1 minute',
                                                     created_at=now()-interval '45 minutes' WHERE kind='import' AND state='working'
                                                 """)
-                                        raise store.LeaseLost
+                                        raise LeaseLost
                                     return read_page(reader, render, index, executable)
 
-                                with (patch.object(sources, "ocr_page", return_value=mock),
+                                validate = sources.valid_part
+
+                                def simulate_oversized_page(path, budget):
+                                    # Force a split even when rendering removes the oversized hidden resources.
+                                    return path.name != "region-1.pdf" and validate(path, budget)
+
+                                with (patch.object(sources, "valid_part", simulate_oversized_page),
+                                      patch.object(sources, "ocr_page", return_value=mock),
                                       patch.object(sources, "read_page", side_effect=interrupt_one_page)):
-                                    run(client, admin, env, Path(temporary))
+                                    run(client, admin, env, Path(temporary), storage, model, web_port)
                                 check(interrupted and sorted(visits.values()).count(2) == 1 and max(visits.values()) == 2,
                                       "an expired lease resumes the pending page without repeating completed local OCR")
                             else:
-                                run(client, admin, env, Path(temporary))
+                                run(client, admin, env, Path(temporary), storage, model, web_port)
                         finally:
                             stop.set()
                             worker.join(timeout=20)

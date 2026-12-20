@@ -1,3 +1,4 @@
 **
-!*.py
+!elakar_learning/**/*.py
+!service.py
 !requirements.txt

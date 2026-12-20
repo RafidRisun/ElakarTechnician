@@ -83,6 +83,8 @@ The initial migration creates the PostgreSQL scoring function and phone trigger 
 
 Follow [Docker learning setup](docs/docker-desktop.md#pdf-learning-and-quizzes). The optional Compose file starts FastAPI and a worker with a private PostgreSQL login, Bengali and English OCR, and protected book storage. The main app runs without model credentials.
 
+The [learning service guide](backend/ai-learning/README.md) maps each workflow to its Python modules and explains how to run the offline test suite.
+
 ## Commands
 
 From the repository root, run the integration suite in Docker. It uses a disposable database in the PostGIS container and a separate API process. The app database is preserved.

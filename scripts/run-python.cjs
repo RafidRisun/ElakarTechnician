@@ -13,5 +13,5 @@ if (fs.existsSync(deps) && !env.ELAKAR_PYTHON) {
   env.PYTHONPATH = [deps, env.PYTHONPATH].filter(Boolean).join(path.delimiter);
 }
 const result = spawnSync(executable, ['-X', 'utf8', ...process.argv.slice(2)], { stdio: 'inherit', env });
-if (result.error) console.error('Python 3.10+ is required. Install it or set ELAKAR_PYTHON to its executable.');
+if (result.error) console.error('Install Python 3.12 or set ELAKAR_PYTHON to its executable.');
 process.exit(result.status ?? 1);

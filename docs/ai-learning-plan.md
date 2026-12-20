@@ -14,13 +14,13 @@ Schema 3, catalog retirement, Course Studio's private PDF import, FastAPI with L
 
 ### Replaced limits and implemented behavior
 
-| Current path | Current behavior | Required change |
+| Current component | Previous behavior | Implemented change |
 | --- | --- | --- |
 | `src/features/admin/components/pdf-sources.web.tsx`, `admin-api.ts`, `src/i18n/ai-learning.ts` | Five files, 8 MB each, 24 MB combined, one multipart request | Remove selection caps and obsolete copy in both languages. Show byte progress, document and page progress, quota waits and recoverable failures. Keep edition and permissions per file. |
 | `CourseStudioController.cs` and `AiCourseImports.cs` | Same checks, 25 MB request/form limits, full file contents in work payloads | Use an authenticated upload session with resumable byte ranges, checksums and explicit completion. Configure the proxy, ASP.NET and client for each transfer request. Store private file references in the job. |
-| `backend/ai-learning/sources.py`, `service.py` | 300 pages per PDF, 500 extracted pages per import, 20,000 characters per page, 500,000 combined characters, 600-second extraction deadline | Stream or paginate processing, split long text without loss, persist completed pages and remove the overall time cutoff. Retain recoverable per-operation timeouts. |
+| [PDF processing](../backend/ai-learning/elakar_learning/infrastructure/pdf.py), [book imports](../backend/ai-learning/elakar_learning/application/imports.py) | 300 pages per PDF, 500 extracted pages per import, 20,000 characters per page, 500,000 combined characters, 600-second extraction deadline | Stream or paginate processing, split long text without loss, persist completed pages and remove the overall time cutoff. Retain recoverable per-operation timeouts. |
 | `CourseValidation.cs` | Citation page capped at 300 | Validate against the actual source document and its original physical page count, also on publication and later edits. |
-| `store.py`, `AiWorkDispatcher.cs`, `assessment.py` | Whole-document extraction cache, 20-minute worker lease, bounded HTTP response buffer and one all-pages draft request | Store progress by stage and range, renew or release leases between batches, paginate excerpts and assemble drafts from bounded evidence. |
+| [Document storage](../backend/ai-learning/elakar_learning/infrastructure/postgres/documents.py), `AiWorkDispatcher.cs`, [authoring](../backend/ai-learning/elakar_learning/application/authoring.py) | Whole-document extraction cache, 20-minute worker lease, bounded HTTP response buffer and one all-pages draft request | Store progress by stage and range, renew or release leases between batches, paginate excerpts and assemble drafts from bounded evidence. |
 
 ### Import sequence
 
@@ -135,13 +135,13 @@ Local cleanup controls Elakar’s copies. Check Gemini’s handling separately b
 
 ## 5. Delivery and acceptance
 
-**Acceptance for P55–P57.** The [December 13 checkpoint](current-plan.md#next-work--large-scanned-books-and-conceptual-lessons-2026-12-13) records the synthetic verification and remaining live checks.
+**Acceptance for P55–P57.** The [December 13 checkpoint](current-plan.md#large-scanned-books-and-conceptual-lessons-2026-12-13) records the synthetic verification and remaining live checks.
 
 - Use a cleared 48.6 MB, 298-page image-only book or a synthetic equivalent. Also test a PDF over 50 MB with more than 300 pages, a single oversized page, more than five files, over 500 pages combined and text exceeding both old character limits. Confirm no page disappears, even when explicitly excluded from the curriculum.
 - Capture the actual provider-bound parts with a fake client. Check independent readability, measured size, page count, sequential processing and original citations beyond page 300. Verify ordinary reliable text skips Vision. Test a failed OCR page, diagram and conflicting visual interpretation.
 - Interrupt an upload, restart the worker mid-book, cross the old deadline and lease, and simulate 429, low disk space and duplicate delivery. Verify resumption, no duplicate drafts or repeated completed work, preserved review state and responsive quizzes.
 - Verify bilingual Course Studio progress, citations and review. Include a formula-only page, a mixed diagram and a qualitative table. Test editor validation and generated lessons, questions, rubrics and feedback in both languages. Confirm exactly five lessons across all parts and unchanged quiz scoring.
-- Run `python backend/ai-learning/test_contracts.py`, `npm run test:ai-learning` and `npm run test:ai-learning:web` alongside the applicable checks below. Record real Bengali OCR and permitted Gemini Vision results separately from mocked responses.
+- Run the [offline Python suite](../backend/ai-learning/README.md#develop-and-test), `npm run test:ai-learning` and `npm run test:ai-learning:web` alongside the applicable checks below. Record real Bengali OCR and permitted Gemini Vision results separately from mocked responses.
 
 1. **Common Safety pilot.** Use cleared source PDFs and synthetic replies. Test one text PDF, several overlapping PDFs, scanned Bengali and mixed pages. Confirm five lessons per badge for every successful import. Check citations, images, tables, extraction failures and recovery. Measure VPS memory, time and model usage.
 2. **Assessment tests.** Verify no duplicate questions in one attempt, allowed repetition across attempts, one generation and one grading request in the normal path, and no cross-lesson material. Test close, mixed-language, contradictory and unrelated replies. Confirm 4/5 passes even with one contradiction, 3/5 retries and no qualification until quiz five passes.

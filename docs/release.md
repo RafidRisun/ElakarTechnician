@@ -51,7 +51,7 @@ systemd-run --wait --collect --pipe -p User=elakar -p WorkingDirectory="$PWD/api
   -p EnvironmentFile=/etc/elakar/api.env /usr/bin/dotnet ElakarTechnician.Api.dll \
   --create-admin admin --credentials-file /var/lib/elakar/admin/first-login.txt
 systemd-run --wait --collect --pipe -p User=elakar-ai -p WorkingDirectory="$PWD/learning" \
-  -p EnvironmentFile=/etc/elakar/learning.env /opt/elakar/venv/bin/python -B service.py check
+  -p EnvironmentFile=/etc/elakar/learning.env /opt/elakar/venv/bin/python -B -m elakar_learning check
 systemctl enable --now elakar-learning@serve elakar-learning@worker elakar-api
 curl -fsS http://127.0.0.1:8910/health
 curl -fsS http://127.0.0.1:5080/api/health

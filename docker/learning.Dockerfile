@@ -6,6 +6,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && install -d -o 1654 -g 1654 /data/books
 COPY requirements.txt ./
 RUN pip install --no-cache-dir -r requirements.txt
-COPY assessment.py book_import.py conceptual.py runtime_config.py retrieval.py service.py sources.py store.py ./
+COPY elakar_learning/ ./elakar_learning/
+COPY service.py ./
 USER 1654:1654
-ENTRYPOINT ["python", "-B", "-u", "service.py"]
+ENTRYPOINT ["python", "-B", "-u", "-m", "elakar_learning"]

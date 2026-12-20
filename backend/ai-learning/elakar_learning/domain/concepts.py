@@ -1,7 +1,7 @@
 """Conservative checks for explicit mathematics. Identifiers and specifications can contain digits."""
+
 import re
 import unicodedata
-
 
 RULE = """Use qualitative concepts only. In both languages omit formulas, equations, arithmetic,
 worked calculations, numerical exercises, numerical problem solving and unit conversions.
