@@ -8,6 +8,7 @@ export const config = {
     "/uploads/:path*",
     "/course-assets/:path*",
     "/vendor/:path*",
+    "/map",
     "/map.html",
     "/map.js",
   ],
@@ -43,7 +44,8 @@ export default function middleware(request: Request) {
 
   // Assign the path on a fixed origin. Never resolve an incoming URL as a
   // destination. Retain the query string, including resumable upload offsets.
-  target.pathname = source.pathname;
+  // Vercel clean URLs redirect /map.html to /map. The VPS serves the HTML file.
+  target.pathname = source.pathname === "/map" ? "/map.html" : source.pathname;
   target.search = source.search;
   const headers = new Headers();
   for (const key of [

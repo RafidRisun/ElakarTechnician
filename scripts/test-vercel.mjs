@@ -30,6 +30,15 @@ process.env.ELAKAR_API_ORIGIN = upstream;
 process.env.VERCEL_ENV = "preview";
 assert.equal(request("/api/config").status, 503);
 process.env.VERCEL_ENV = "production";
+// Vercel redirects the iframe's /map.html to /map before matching middleware.
+// The VPS still serves the original document and needs the full iframe query.
+const mapQuery = "?language=bn&latitude=23.81&longitude=90.41&layout=fullscreen" +
+  "&bottomInset=0&parentOrigin=https%3A%2F%2Ffixture.vercel.app";
+assert.ok(config.matcher.includes("/map"), "The clean map URL must reach middleware");
+assert.equal(
+  request("/map" + mapQuery).headers.get("x-middleware-rewrite"),
+  upstream + "/map.html" + mapQuery,
+);
 for (const path of [
   "/api/admin/courses/one/pdf-uploads/abc?offset=1048576",
   "/map.html?language=bn&parentOrigin=https%3A%2F%2Ffixture.vercel.app",

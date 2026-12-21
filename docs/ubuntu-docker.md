@@ -190,10 +190,14 @@ curl -sS -o /dev/null -w '%{http_code}\n' https://api.example.com/api/config
 # Replace this with your stable Vercel address after deploying Production.
 site=https://elakar-demo.vercel.app
 curl -fsS "$site/api/config"
-curl -fsS -o /dev/null "$site/map.html"
+curl -fsSL "$site/map.html?language=bn&layout=fullscreen" | grep -F 'src="/map.js"'
 curl -fsS -o /dev/null "$site/vendor/leaflet/leaflet.js"
 curl -fsS -o /dev/null "$site/admin"
 ```
+
+The map check follows Vercel's redirect from `/map.html` to `/map` and verifies
+the returned document loads the map script. Middleware sends `/map` to the
+VPS as `/map.html` with the original query string.
 
 A 404 at the VPS root is intentional. Open the Vercel root for the public
 site and `/admin` there for Course Studio. The [host proxy](../docker/host-nginx.conf)
